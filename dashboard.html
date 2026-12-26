@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akriti Photo Studio Dashboard</title>
+<style>
+body {
+ margin:0;
+ background:#111;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+}
+header {
+ background:#222;
+ padding:22px;
+ color:gold;
+}
+.card {
+ background:#252525;
+ margin:25px auto;
+ padding:25px;
+ width:85%;
+ max-width:380px;
+ border-radius:15px;
+}
+h2 {color:gold}
+button {
+ background:gold;
+ border:0;
+ padding:13px 25px;
+ border-radius:7px;
+ font-weight:bold;
+ cursor:pointer;
+}
+</style>
+</head>
+<body>
+<header>
+<h2>Akriti Photo Studio</h2>
+<p>Customer Dashboard</p>
+</header>
+
+<div class="card">
+<h2>Welcome!</h2>
+<p id="customerName">Loading...</p>
+<p id="customerEmail"></p>
+<button id="logoutBtn">Logout</button>
+</div>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+
+import {
+ getAuth,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+ authDomain: "akriti-photo-studio.firebaseapp.com",
+ projectId: "akriti-photo-studio",
+ storageBucket: "akriti-photo-studio.firebasestorage.app",
+ messagingSenderId: "189183338386",
+ appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+ if(user) {
+  document.getElementById("customerName").textContent =
+   "Name: " + (user.displayName || "Customer");
+
+  document.getElementById("customerEmail").textContent =
+   "Email: " + user.email;
+ } else {
+  window.location.href = "login.html";
+ }
+});
+
+document.getElementById("logoutBtn").onclick = async () => {
+ await signOut(auth);
+ window.location.href = "login.html";
+};
+</script>
+</body>
+</html>
