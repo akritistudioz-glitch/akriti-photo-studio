@@ -36,12 +36,12 @@ document.getElementById("bookingForm").addEventListener("submit", event => {
 
 const razorpayButton = document.getElementById("razorpayButton");
 razorpayButton.addEventListener("click", event => {
-  if (!PAYMENT_CONFIG.razorpayPaymentLink) {
+  if (!PAYMENT_CONFIG."https://rzp.io/rzp/40IerCeb", ) {
     event.preventDefault();
     alert("Razorpay payment link abhi add nahi hua hai. Studio se booking amount confirm karne ke baad script.js mein payment link add karein.");
     return;
   }
-  razorpayButton.href = PAYMENT_CONFIG.razorpayPaymentLink;
+  razorpayButton.href = PAYMENT_CONFIG.razorpayPaymentLink;"https://rzp.io/rzp/40IerCeb",
 });
 
 const upiButton = document.getElementById("upiButton");
