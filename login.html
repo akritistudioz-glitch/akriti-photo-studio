@@ -1,129 +1,21 @@
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Akriti Photo Studio - Login</title>
-<style>
-body {
-  margin:0;
-  font-family:Arial;
-  background:#111;
-  color:white;
-  display:grid;
-  place-items:center;
-  min-height:100vh;
-}
-.box {
-  background:#222;
-  padding:25px;
-  border-radius:15px;
-  width:85%;
-  max-width:350px;
-}
-h2 {color:gold;text-align:center}
-input,button {
-  box-sizing:border-box;
-  width:100%;
-  padding:13px;
-  margin:9px 0;
-  border-radius:7px;
-}
-input {border:1px solid #777}
-button {
-  background:gold;
-  border:0;
-  font-weight:bold;
-}
-a {color:gold;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="box">
-<h2>Akriti Photo Studio</h2>
-<div id="register">
-<h3>Create Account</h3>
-<input id="name" placeholder="Your Name">
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="register()">Register</button>
-<p>Already registered? <a onclick="showLogin()">Login</a></p>
-</div>
-<div id="login" hidden>
-<h3>Login</h3>
-<input id="loginEmail" type="email" placeholder="Email">
-<input id="loginPassword" type="password" placeholder="Password">
-<button onclick="loginUser()">Login</button>
-<p>New user? <a onclick="showRegister()">Register</a></p>
-<button onclick="resetPassword()">Forgot Password</button>
-</div>
-<p id="message"></p>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import {
- getAuth, createUserWithEmailAndPassword,
- signInWithEmailAndPassword, sendPasswordResetEmail,
- updateProfile
-} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-
-
-  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4", 
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
   authDomain: "akriti-photo-studio.firebaseapp.com",
   projectId: "akriti-photo-studio",
   storageBucket: "akriti-photo-studio.firebasestorage.app",
-  messagingSenderId: "189183338386", 
+  messagingSenderId: "189183338386",
   appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
- measurementId: "G-Z2R6N5YZ10" 
-  
+  measurementId: "G-Z2R6N5YZ10"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-window.showLogin = () => {
- document.getElementById("register").hidden=true;
- document.getElementById("login").hidden=false;
-};
-window.showRegister = () => {
- document.getElementById("login").hidden=true;
- document.getElementById("register").hidden=false;
-};
-window.register = async () => {
- const name=document.getElementById("name").value.trim();
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- try {
-  if(!name) throw new Error("Name is required");
-  const result=await createUserWithEmailAndPassword(auth,email,password);
-  await updateProfile(result.user,{displayName:name});
-  document.getElementById("message").textContent="Account created successfully!";
- } catch(e) {
-  document.getElementById("message").textContent=e.message;
- }
-};
-window.loginUser = async () => {
- try {
-  await signInWithEmailAndPassword(
-   auth,
-   document.getElementById("loginEmail").value.trim(),
-   document.getElementById("loginPassword").value
-  );
-  document.getElementById("message").textContent="Login successful!";
- } catch(e) {
-  document.getElementById("message").textContent=e.message;
- }
-};
-window.resetPassword = async () => {
- try {
-  await sendPasswordResetEmail(auth,document.getElementById("loginEmail").value.trim());
-  document.getElementById("message").textContent="Password reset email sent!";
- } catch(e) {
-  document.getElementById("message").textContent=e.message;
- }
-};
-</script>
-</body>
-</html>
+const analytics = getAnalytics(app);
