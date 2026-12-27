@@ -1,6 +1,6 @@
 // Add your live payment details here after your Razorpay account and UPI are ready.
 const PAYMENT_CONFIG = {
-  razorpayPaymentLink: "", "https://rzp.io/rzp/40IerCeb", 
+  razorpayPaymentLink: "https://rzp.io/rzp/40IerCeb",
   upiId: ""                // Example: yourname@bank
 };
 
