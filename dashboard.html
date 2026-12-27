@@ -4,200 +4,295 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akriti Studio Dashboard</title>
+<title>Akriti Photo Studio Dashboard</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #eaf7ff;
-  color: #183b56;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eaf7ff;
+ color:#183b56;
 }
-
-header {
-  background: #168bcb;
-  color: white;
-  padding: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+header{
+ background:#168bcb;
+ color:white;
+ padding:18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
 }
-
-header h2 {
-  margin: 0;
-  font-size: 19px;
+header h2{margin:0;font-size:19px}
+button{
+ border:0;
+ border-radius:8px;
+ padding:12px 17px;
+ cursor:pointer;
 }
-
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 17px;
-  cursor: pointer;
+.logout{background:white;color:#168bcb}
+main{max-width:850px;margin:auto;padding:20px}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:14px;
+ margin-bottom:18px;
+ box-shadow:0 3px 12px #d5eaf7;
 }
-
-.logout {
-  background: white;
-  color: #168bcb;
-  font-weight: bold;
+h2,h3{color:#168bcb}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ margin:9px 0;
+ border:1px solid #c9deeb;
+ border-radius:7px;
+ font-size:15px;
 }
-
-main {
-  max-width: 850px;
-  margin: auto;
-  padding: 20px;
+.submit{
+ background:#168bcb;
+ color:white;
+ width:100%;
+ font-weight:bold;
 }
-
-.welcome, .card, .profile {
-  background: white;
-  padding: 22px;
-  border-radius: 14px;
-  margin-bottom: 18px;
-  box-shadow: 0 3px 12px #d5eaf7;
+.booking{
+ border:1px solid #d5eaf7;
+ padding:14px;
+ border-radius:9px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
 }
-
-.welcome h1, .card h3 {
-  color: #168bcb;
+.studio{
+ text-align:center;
+ background:#168bcb;
+ color:white;
+ padding:25px;
+ border-radius:14px;
 }
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
-}
-
-.number {
-  font-size: 30px;
-  font-weight: bold;
-  color: #168bcb;
-}
-
-.profile p {
-  overflow-wrap: anywhere;
-}
-
-.studio {
-  text-align: center;
-  background: #168bcb;
-  color: white;
-  padding: 25px;
-  border-radius: 14px;
-  margin-top: 20px;
-}
-
-.studio a {
-  color: white;
-}
-
-@media(max-width:500px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
-}
+.studio a{color:white}
+#message{font-weight:bold}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h2>AKRITI STUDIO</h2>
-  <button class="logout" id="logoutBtn">Logout</button>
+<h2>AKRITI STUDIO</h2>
+<button class="logout" id="logoutBtn">Logout</button>
 </header>
 
 <main>
 
-  <section class="welcome">
-    <h1>Welcome!</h1>
-    <p id="userName">Loading user...</p>
-    <p>Welcome to your Akriti Studio Dashboard.</p>
-  </section>
+<div class="card">
+<h2>Welcome!</h2>
+<p id="userName">Loading...</p>
+<p id="userEmail"></p>
+</div>
 
-  <div class="cards">
+<div class="card">
+<h2>📸 Online Booking</h2>
 
-    <div class="card">
-      <h3>📸 My Bookings</h3>
-      <div class="number">0</div>
-      <p>Your bookings</p>
-    </div>
+<form id="bookingForm">
 
-    <div class="card">
-      <h3>💳 Payments</h3>
-      <div class="number">0</div>
-      <p>Payment records</p>
-    </div>
+<label>Choose Service</label>
+<select id="service" required>
+<option value="">Select Service</option>
+<option>Wedding Photography</option>
+<option>Pre Wedding Shoot</option>
+<option>Birthday Photography</option>
+<option>Video Shooting</option>
+<option>Photo Editing</option>
+<option>Other Photography</option>
+</select>
 
-    <div class="card">
-      <h3>📅 Booking History</h3>
-      <p>No bookings available.</p>
-    </div>
+<label>Booking Date</label>
+<input type="date" id="bookingDate" required>
 
-    <div class="card">
-      <h3>✅ Payment Status</h3>
-      <p>No payments available.</p>
-    </div>
+<label>Mobile Number</label>
+<input type="tel" id="mobile"
+placeholder="Enter 10 digit mobile number"
+pattern="[0-9]{10}" maxlength="10" required>
 
-  </div>
+<label>Address / Details</label>
+<textarea id="details"
+placeholder="Enter your address or booking details"
+rows="3"></textarea>
 
-  <section class="profile">
-    <h2>My Profile</h2>
-    <p><b>Name:</b> <span id="profileName">Loading...</span></p>
-    <p><b>Email:</b> <span id="profileEmail">Loading...</span></p>
-  </section>
+<button class="submit" type="submit">
+Submit Booking
+</button>
 
-  <section class="studio">
-    <h2>AKRITI PHOTO STUDIO</h2>
-    <p>Professional Photography & Videography</p>
-    <a href="index.html">Visit Website</a>
-  </section>
+<p id="message"></p>
+</form>
+</div>
+
+<div class="card">
+<h2>📅 My Booking History</h2>
+<div id="bookingList">Loading bookings...</div>
+</div>
+
+<div class="studio">
+<h2 style="color:white">AKRITI PHOTO STUDIO</h2>
+<p>Professional Photography & Videography</p>
+<a href="index.html">Visit Website</a>
+</div>
 
 </main>
 
 <script type="module">
-import { initializeApp } from
+import {initializeApp} from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
-  getAuth,
-  onAuthStateChanged,
-  signOut
+ getAuth,onAuthStateChanged,signOut
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
-  authDomain: "akriti-photo-studio.firebaseapp.com",
-  projectId: "akriti-photo-studio",
-  storageBucket: "akriti-photo-studio.firebasestorage.app",
-  messagingSenderId: "189183338386",
-  appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
-  measurementId: "G-Z2R6N5YZ10"
+import {
+ getFirestore,collection,addDoc,query,
+ where,getDocs,serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+ authDomain:"akriti-photo-studio.firebaseapp.com",
+ projectId:"akriti-photo-studio",
+ storageBucket:"akriti-photo-studio.firebasestorage.app",
+ messagingSenderId:"189183338386",
+ appId:"1:189183338386:web:c7421ea3bd24833ff9434b",
+ measurementId:"G-Z2R6N5YZ10"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    window.location.replace("login.html");
-    return;
-  }
+let currentUser=null;
 
-  const name = user.displayName || "User";
+const form=document.getElementById("bookingForm");
+const message=document.getElementById("message");
+const bookingList=document.getElementById("bookingList");
 
-  document.getElementById("userName").textContent =
-    "Hello, " + name;
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  window.location.replace("login.html");
+  return;
+ }
 
-  document.getElementById("profileName").textContent =
-    name;
+ currentUser=user;
 
-  document.getElementById("profileEmail").textContent =
-    user.email || "";
+ document.getElementById("userName").textContent=
+ "Hello, "+(user.displayName||"Customer");
+
+ document.getElementById("userEmail").textContent=
+ user.email||"";
+
+ await loadBookings();
 });
 
-document.getElementById("logoutBtn").onclick = async () => {
-  await signOut(auth);
-  window.location.replace("login.html");
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(!currentUser){
+  message.textContent="Please login first.";
+  return;
+ }
+
+ const service=document.getElementById("service").value;
+ const bookingDate=document.getElementById("bookingDate").value;
+ const mobile=document.getElementById("mobile").value.trim();
+ const details=document.getElementById("details").value.trim();
+
+ if(!/^[0-9]{10}$/.test(mobile)){
+  message.style.color="red";
+  message.textContent="Enter valid 10 digit mobile number.";
+  return;
+ }
+
+ if(bookingDate < new Date().toISOString().split("T")[0]){
+  message.style.color="red";
+  message.textContent="Please select a future date.";
+  return;
+ }
+
+ const submitBtn=form.querySelector("button[type=submit]");
+ submitBtn.disabled=true;
+ message.style.color="#168bcb";
+ message.textContent="Submitting booking...";
+
+ try{
+  await addDoc(collection(db,"bookings"),{
+   uid:currentUser.uid,
+   name:currentUser.displayName||"Customer",
+   email:currentUser.email||"",
+   service:service,
+   bookingDate:bookingDate,
+   mobile:mobile,
+   details:details,
+   status:"Pending",
+   createdAt:serverTimestamp()
+  });
+
+  message.style.color="green";
+  message.textContent="Booking submitted successfully!";
+
+  form.reset();
+  await loadBookings();
+
+ }catch(error){
+  message.style.color="red";
+  message.textContent="Error: "+error.message;
+ }finally{
+  submitBtn.disabled=false;
+ }
+});
+
+async function loadBookings(){
+ if(!currentUser)return;
+
+ bookingList.textContent="Loading...";
+
+ try{
+  const q=query(
+   collection(db,"bookings"),
+   where("uid","==",currentUser.uid)
+  );
+
+  const snapshot=await getDocs(q);
+
+  bookingList.innerHTML="";
+
+  if(snapshot.empty){
+   bookingList.textContent="No bookings yet.";
+   return;
+  }
+
+  snapshot.forEach(docSnap=>{
+   const b=docSnap.data();
+
+   const item=document.createElement("div");
+   item.className="booking";
+
+   const title=document.createElement("h3");
+   title.textContent=b.service||"Booking";
+
+   const date=document.createElement("p");
+   date.textContent="Date: "+(b.bookingDate||"");
+
+   const status=document.createElement("p");
+   status.textContent="Status: "+(b.status||"Pending");
+
+   item.append(title,date,status);
+   bookingList.appendChild(item);
+  });
+
+ }catch(error){
+  bookingList.textContent="Could not load bookings: "+error.message;
+ }
+}
+
+document.getElementById("logoutBtn").onclick=async()=>{
+ await signOut(auth);
+ window.location.replace("login.html");
 };
 </script>
 
