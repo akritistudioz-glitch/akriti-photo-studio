@@ -151,7 +151,15 @@ form.addEventListener("submit", async (e) => {
       await signInWithEmailAndPassword(auth, email, password);
     }
 
-    window.location.href = "dashboard.html";
+    window.location.href = message.style.color = "green";
+
+message.textContent = registerMode
+  ? "Registration Successful!"
+  : "Login Successful!";
+
+setTimeout(() => {
+  window.location.href = "dashboard.html";
+}, 2000);
 
   } catch (error) {
     message.textContent = error.message;
