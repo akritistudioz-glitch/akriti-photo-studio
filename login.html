@@ -153,9 +153,15 @@ form.addEventListener("submit", async (e) => {
 
     window.location.href = message.style.color = "green";
 
-message.textContent = registerMode
+message.textContent = isRegister
   ? "Registration Successful!"
   : "Login Successful!";
+
+document.getElementById("submitBtn").disabled = true;
+
+setTimeout(() => {
+  window.location.href = "dashboard.html";
+}, 2000);
 
 setTimeout(() => {
   window.location.href = "dashboard.html";
