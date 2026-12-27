@@ -41,7 +41,7 @@ razorpayButton.addEventListener("click", event => {
     alert("Razorpay payment link abhi add nahi hua hai. Studio se booking amount confirm karne ke baad script.js mein payment link add karein.");
     return;
   }
-  razorpayButton.href = PAYMENT_CONFIG.razorpayPaymentLink;"https://rzp.io/rzp/40IerCeb",
+  razorpayButton.href = PAYMENT_CONFIG.razorpayPaymentLink; "https://rzp.io/rzp/40IerCeb",
 });
 
 const upiButton = document.getElementById("upiButton");
