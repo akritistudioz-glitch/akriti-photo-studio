@@ -1,11 +1,79 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akriti Studio - Login</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f3f8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+.box {
+  background: white;
+  padding: 28px;
+  border-radius: 15px;
+  width: 85%;
+  max-width: 360px;
+  box-shadow: 0 4px 20px #0002;
+}
+h2 { text-align: center; color: #5426a8; }
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  box-sizing: border-box;
+  border-radius: 7px;
+}
+input { border: 1px solid #ccc; }
+button {
+  border: none;
+  background: #642db5;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+p { text-align: center; }
+a { color: #642db5; cursor: pointer; }
+#message { font-size: 14px; color: #d00; }
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Akriti Studio</h2>
+<h3 id="heading">Create Account</h3>
+
+<form id="authForm">
+<input id="name" type="text" placeholder="Your Name">
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Password (Minimum 6 characters)" minlength="6" required>
+<button id="submitBtn" type="submit">Register</button>
+</form>
+
+<p id="message"></p>
+<p id="toggleText">Already have an account?
+<a id="toggle">Login</a></p>
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
   authDomain: "akriti-photo-studio.firebaseapp.com",
@@ -16,6 +84,69 @@ const firebaseConfig = {
   measurementId: "G-Z2R6N5YZ10"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+const auth = getAuth(app);
+
+let isLogin = false;
+
+const form = document.getElementById("authForm");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const message = document.getElementById("message");
+const heading = document.getElementById("heading");
+const submitBtn = document.getElementById("submitBtn");
+const toggle = document.getElementById("toggle");
+const toggleText = document.getElementById("toggleText");
+
+toggle.onclick = () => {
+  isLogin = !isLogin;
+  heading.textContent = isLogin ? "Login" : "Create Account";
+  submitBtn.textContent = isLogin ? "Login" : "Register";
+  nameInput.style.display = isLogin ? "none" : "block";
+  toggle.textContent = isLogin ? "Register" : "Login";
+  toggleText.firstChild.textContent =
+    isLogin ? "New user? " : "Already have an account? ";
+  message.textContent = "";
+};
+
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  message.style.color = "red";
+  message.textContent = "Please wait...";
+
+  try {
+    if (isLogin) {
+      await signInWithEmailAndPassword(
+        auth,
+        emailInput.value.trim(),
+        passwordInput.value
+      );
+    } else {
+      const credential = await createUserWithEmailAndPassword(
+        auth,
+        emailInput.value.trim(),
+        passwordInput.value
+      );
+
+      const name = nameInput.value.trim();
+      if (name) {
+        await updateProfile(credential.user, {
+          displayName: name
+        });
+      }
+    }
+
+    message.style.color = "green";
+    message.textContent = "Success! Redirecting...";
+    window.location.href = "index.html";
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent = error.message;
+  }
+};
+</script>
+
+</body>
+</html>
