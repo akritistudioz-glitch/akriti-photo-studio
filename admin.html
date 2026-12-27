@@ -1,1 +1,88 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akriti Studio Admin</title>
+<style>
+body{font-family:Arial;background:#f3f1f8;margin:0;padding:20px}
+.container{max-width:700px;margin:auto}
+header{background:#642db5;color:white;padding:20px;border-radius:12px}
+.card{background:white;padding:20px;margin-top:15px;border-radius:12px}
+button{background:#642db5;color:white;padding:12px;border:0;border-radius:7px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h2>Akriti Studio</h2>
+<p>Admin Dashboard</p>
+</header>
+<div class="card">
+<h3>Admin Login Status</h3>
+<p id="status">Checking...</p>
+<button id="logout" hidden>Logout</button>
+</div>
+<div class="card">
+<h3>Registered Users</h3>
+<div id="users">Loading...</div>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+authDomain:"akriti-photo-studio.firebaseapp.com",
+projectId:"akriti-photo-studio",
+storageBucket:"akriti-photo-studio.firebasestorage.app",
+messagingSenderId:"189183338386",
+appId:"1:189183338386:web:c7421ea3bd24833ff9434b"
+};
+
+const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const status=document.getElementById("status");
+const users=document.getElementById("users");
+const logout=document.getElementById("logout");
+
+onAuthStateChanged(auth,async(user)=>{
+if(!user){
+status.textContent="Please login first.";
+users.textContent="Not available";
+return;
+}
+if(user.uid!==ADMIN_UID){
+status.textContent="Access denied";
+users.textContent="You are not an admin.";
+await signOut(auth);
+return;
+}
+status.textContent="Admin logged in: "+user.email;
+logout.hidden=false;
+
+try{
+const snapshot=await getDocs(collection(db,"users"));
+users.textContent="";
+snapshot.forEach(doc=>{
+const p=document.createElement("p");
+p.textContent=doc.data().name || doc.data().email || doc.id;
+users.appendChild(p);
+});
+if(snapshot.empty) users.textContent="No user records found.";
+}catch(e){
+users.textContent="Users load nahi hue: "+e.message;
+}
+});
+
+logout.onclick=()=>signOut(auth);
+</script>
+</body>
+</html>
