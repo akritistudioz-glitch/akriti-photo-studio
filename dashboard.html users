@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akriti Studio - User Dashboard</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f4f8;
+}
+header {
+  background: #102b65;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+main {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #ddd;
+}
+button {
+  background: #102b65;
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <strong>AKRITI PHOTO STUDIO</strong>
+  <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Welcome to Akriti Studio!</h2>
+    <p id="userName">Loading...</p>
+    <p id="userEmail"></p>
+    <hr>
+    <h3>Your Dashboard</h3>
+    <p>आपका अकाउंट सफलतापूर्वक Login हो चुका है।</p>
+    <a href="index.html">Visit Website</a>
+  </div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+  authDomain: "akriti-photo-studio.firebaseapp.com",
+  projectId: "akriti-photo-studio",
+  storageBucket: "akriti-photo-studio.firebasestorage.app",
+  messagingSenderId: "189183338386",
+  appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
+  measurementId: "G-Z2R6N5YZ10"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  document.getElementById("userName").textContent =
+    "Name: " + (user.displayName || "User");
+
+  document.getElementById("userEmail").textContent =
+    "Email: " + user.email;
+});
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await signOut(auth);
+  window.location.replace("login.html");
+};
+</script>
+
+</body>
+</html>
