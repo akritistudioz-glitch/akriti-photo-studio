@@ -1,7 +1,7 @@
 
 const PAYMENT_CONFIG = {
   razorpayPaymentLink: "https://rzp.io/rzp/40IerCeb",
-  upiId: ""
+  upiId: "8825259842-2@ybl"
 };
 
 const STUDIO_WHATSAPP = "918825259842";
