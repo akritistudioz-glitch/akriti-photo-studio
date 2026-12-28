@@ -15,7 +15,6 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* Wedding Gallery */
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -101,12 +100,14 @@
       <a href="#gallery">Gallery</a>
       <a href="#booking">Booking</a>
       <a href="#contact">Contact</a>
-      <a href="admin-login.html">Admin Login</a>
+
+      <a href="admin-login.html" id="adminLoginNav">Admin Login</a>
+
       <a href="login.html" id="authNav">Register / Login</a>
-      <a href="dashboard.html" id="dashboardNav" style="display:none;">
-  Profile
-</a>
-      </a>
+
+      <a href="dashboard.html" id="dashboardNav" style="display:none;">Profile</a>
+
+      <a href="admin.html" id="adminProfileNav" style="display:none;">Admin Profile</a>
     </nav>
 
     <a class="header-cta" href="#booking">Book a Shoot</a>
@@ -199,7 +200,6 @@
 
     <!-- WEDDING GALLERY -->
     <section class="gallery-section section" id="gallery">
-
       <div class="section-heading">
         <div>
           <div class="section-kicker">BIHAR WEDDING COLLECTION</div>
@@ -209,62 +209,40 @@
       </div>
 
       <div class="gallery-grid">
-
         <div class="gallery-item gallery-tall">
-          <img
-            src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85"
-            alt="Indian wedding couple"
-            loading="lazy">
+          <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85" alt="Indian wedding couple" loading="lazy">
           <span>Village Wedding</span>
         </div>
 
         <div class="gallery-item">
-          <img
-            src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=800&q=85"
-            alt="Wedding celebration"
-            loading="lazy">
+          <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=800&q=85" alt="Wedding celebration" loading="lazy">
           <span>Wedding Celebration</span>
         </div>
 
         <div class="gallery-item">
-          <img
-            src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=85"
-            alt="Wedding ceremony"
-            loading="lazy">
+          <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=85" alt="Wedding ceremony" loading="lazy">
           <span>Wedding Moments</span>
         </div>
 
         <div class="gallery-item">
-          <img
-            src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=800&q=85"
-            alt="Wedding couple photography"
-            loading="lazy">
+          <img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=800&q=85" alt="Wedding couple photography" loading="lazy">
           <span>Couple Photography</span>
         </div>
 
         <div class="gallery-item">
-          <img
-            src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=85"
-            alt="Wedding decoration"
-            loading="lazy">
+          <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=85" alt="Wedding decoration" loading="lazy">
           <span>Wedding Decoration</span>
         </div>
 
         <div class="gallery-item">
-          <img
-            src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=85"
-            alt="Wedding event"
-            loading="lazy">
+          <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=85" alt="Wedding event" loading="lazy">
           <span>Special Events</span>
         </div>
-
       </div>
 
       <p class="gallery-disclaimer">
-        Note: These are sample demo photographs, not original
-        photographs of Akriti Photo Studio.
+        Note: These are sample demo photographs, not original photographs of Akriti Photo Studio.
       </p>
-
     </section>
 
     <!-- BOOKING -->
@@ -388,15 +366,11 @@
 
   <!-- FIREBASE LOGIN STATUS -->
   <script type="module">
-
-    import { initializeApp } from
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       onAuthStateChanged
-    } from
-    "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -404,24 +378,58 @@
       projectId: "akriti-photo-studio",
       storageBucket: "akriti-photo-studio.firebasestorage.app",
       messagingSenderId: "189183338386",
-      appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
+      appId: "1:183183338386:web:c7421ea3bd24833ff9434b",
       measurementId: "G-Z2R6N5YZ10"
     };
 
-    const app = initializeApp(firebaseConfig, "AkritiCustomerApp");
-const auth = getAuth(app); 
+    const ADMIN_UID = "RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
-    const dashboardLink =
-      document.getElementById("dashboardNav");
+    // Customer Firebase app
+    const customerApp = initializeApp(firebaseConfig, "AkritiCustomerApp");
+    const customerAuth = getAuth(customerApp);
 
-    const authLink =
-      document.getElementById("authNav");
+    // Admin Firebase app
+    const adminApp = initializeApp(firebaseConfig, "AkritiAdminApp");
+    const adminAuth = getAuth(adminApp);
 
-    onAuthStateChanged(auth, (user) => {
-      dashboardLink.style.display = user ? "" : "none";
-      authLink.style.display = user ? "none" : "";
+    const adminLoginLink = document.getElementById("adminLoginNav");
+    const adminProfileLink = document.getElementById("adminProfileNav");
+    const authLink = document.getElementById("authNav");
+    const dashboardLink = document.getElementById("dashboardNav");
+
+    let customerUser = null;
+    let adminUser = null;
+
+    function updateNavigation() {
+      const isAdmin = adminUser && adminUser.uid === ADMIN_UID;
+
+      if (isAdmin) {
+        adminLoginLink.style.display = "none";
+        authLink.style.display = "none";
+        dashboardLink.style.display = "none";
+        adminProfileLink.style.display = "";
+      } else if (customerUser) {
+        adminLoginLink.style.display = "";
+        authLink.style.display = "none";
+        dashboardLink.style.display = "";
+        adminProfileLink.style.display = "none";
+      } else {
+        adminLoginLink.style.display = "";
+        authLink.style.display = "";
+        dashboardLink.style.display = "none";
+        adminProfileLink.style.display = "none";
+      }
+    }
+
+    onAuthStateChanged(customerAuth, (user) => {
+      customerUser = user;
+      updateNavigation();
     });
 
+    onAuthStateChanged(adminAuth, (user) => {
+      adminUser = user && user.uid === ADMIN_UID ? user : null;
+      updateNavigation();
+    });
   </script>
 
 </body>
