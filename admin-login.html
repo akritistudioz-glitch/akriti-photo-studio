@@ -104,6 +104,8 @@ const form=document.getElementById("adminForm");
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
 
+let redirecting=false;
+
 async function startAdminLogin(){
 
  try{
@@ -112,9 +114,15 @@ async function startAdminLogin(){
 
   onAuthStateChanged(adminAuth,async user=>{
 
+   if(redirecting)return;
+
    if(user){
 
     if(user.uid===ADMIN_UID){
+
+     redirecting=true;
+
+     sessionStorage.setItem("akritiAdminEnterOnce","yes");
 
      window.location.replace("admin.html");
      return;
@@ -122,6 +130,8 @@ async function startAdminLogin(){
     }
 
     await signOut(adminAuth);
+
+    sessionStorage.removeItem("akritiAdminEnterOnce");
 
     message.style.color="red";
     message.textContent="Access denied. Admin account only.";
@@ -148,7 +158,7 @@ async function startAdminLogin(){
 }
 
 form.addEventListener("submit",async e=>{
-alert("Login button working");
+
  e.preventDefault();
 
  if(loginBtn.disabled)return;
@@ -172,9 +182,15 @@ alert("Login button working");
 
    await signOut(adminAuth);
 
+   sessionStorage.removeItem("akritiAdminEnterOnce");
+
    throw new Error("Access denied. Admin account only.");
 
   }
+
+  redirecting=true;
+
+  sessionStorage.setItem("akritiAdminEnterOnce","yes");
 
   message.style.color="green";
   message.textContent="Admin Login Successful!";
@@ -182,6 +198,8 @@ alert("Login button working");
   window.location.replace("admin.html");
 
  }catch(error){
+
+  sessionStorage.removeItem("akritiAdminEnterOnce");
 
   message.style.color="red";
 
