@@ -172,7 +172,12 @@ forgotPassword.onclick=async e=>{
 
  try{
 
-  await sendPasswordResetEmail(auth,email);
+  const actionCodeSettings = {
+  url: "https://akritistudioz-glitch.github.io/akriti-photo-studio/reset-password.html",
+  handleCodeInApp: true
+};
+
+await sendPasswordResetEmail(auth, email, actionCodeSettings);
 
   alert("Password Reset Link Sent! Please Check Your Email.");
 
