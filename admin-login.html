@@ -76,7 +76,10 @@ import {
  getAuth,
  signInWithEmailAndPassword,
  signOut,
- onAuthStateChanged
+ onAuthStateChanged,
+ setPersistence,
+ browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -95,7 +98,7 @@ const adminApp=initializeApp(
  "AkritiAdminApp"
 );
 
-const adminAuth=getAuth(adminApp);
+await setPersistence(adminAuth, browserLocalPersistence);
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
