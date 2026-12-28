@@ -64,7 +64,7 @@ Admin Login
 
 </form>
 
-<p id="message"></p>
+<p id="message">Checking Admin Login...</p>
 </div>
 
 <script type="module">
@@ -75,7 +75,8 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
  getAuth,
  signInWithEmailAndPassword,
- signOut
+ signOut,
+ onAuthStateChanged
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -89,7 +90,6 @@ const firebaseConfig={
  measurementId:"G-Z2R6N5YZ10"
 };
 
-// Separate Firebase App for Admin
 const adminApp=initializeApp(
  firebaseConfig,
  "AkritiAdminApp"
@@ -102,6 +102,33 @@ const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 const form=document.getElementById("adminForm");
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
+
+form.style.display="none";
+
+onAuthStateChanged(adminAuth,async user=>{
+
+ if(user){
+
+  if(user.uid===ADMIN_UID){
+
+   window.location.replace("admin.html");
+   return;
+
+  }
+
+  await signOut(adminAuth);
+
+  message.style.color="red";
+  message.textContent="Access denied. Admin account only.";
+
+ }else{
+
+  form.style.display="block";
+  message.textContent="";
+
+ }
+
+});
 
 form.addEventListener("submit",async e=>{
 
