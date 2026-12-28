@@ -344,9 +344,12 @@ async function loadBookings(){
    date.textContent="Date: "+(b.bookingDate||"");
 
    const status=document.createElement("p");
-   status.textContent="Status: "+(b.status||"Pending");
+status.textContent="Booking Status: "+(b.status||"Pending");
 
-   item.append(title,date,status);
+const payment=document.createElement("p");
+payment.textContent="Payment Status: "+(b.paymentStatus||"Unpaid");
+
+item.append(title,date,status,payment);
    bookingList.appendChild(item);
 
   });
