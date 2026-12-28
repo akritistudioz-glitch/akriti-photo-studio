@@ -1,12 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akriti Admin Login</title>
 
 <style>
+*{box-sizing:border-box}
 body{
  margin:0;
  font-family:Arial,sans-serif;
@@ -29,7 +30,6 @@ input,button{
  width:100%;
  padding:13px;
  margin:9px 0;
- box-sizing:border-box;
  border-radius:6px;
 }
 input{border:1px solid #ccc}
@@ -91,11 +91,7 @@ const firebaseConfig={
  measurementId:"G-Z2R6N5YZ10"
 };
 
-const adminApp=initializeApp(
- firebaseConfig,
- "AkritiAdminApp"
-);
-
+const adminApp=initializeApp(firebaseConfig,"AkritiAdminApp");
 const adminAuth=getAuth(adminApp);
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
@@ -121,21 +117,17 @@ async function startAdminLogin(){
     if(user.uid===ADMIN_UID){
 
      redirecting=true;
-
      sessionStorage.setItem("akritiAdminEnterOnce","yes");
-
      window.location.replace("admin.html");
      return;
 
     }
 
     await signOut(adminAuth);
-
     sessionStorage.removeItem("akritiAdminEnterOnce");
 
     message.style.color="red";
-    message.textContent="Access denied. Admin account only.";
-
+    message.textContent="Access Denied. Admin Account Only.";
     form.style.display="block";
 
    }else{
@@ -151,12 +143,13 @@ async function startAdminLogin(){
 
   form.style.display="block";
   message.style.color="red";
-  message.textContent="Firebase Error: "+error.message;
+  alert("Firebase Error: "+error.message);
 
  }
 
 }
 
+// ADMIN LOGIN
 form.addEventListener("submit",async e=>{
 
  e.preventDefault();
@@ -166,6 +159,21 @@ form.addEventListener("submit",async e=>{
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
+ if(!email){
+  alert("Please Enter Email");
+  return;
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  alert("Wrong Email");
+  return;
+ }
+
+ if(!password){
+  alert("Please Enter Password");
+  return;
+ }
+
  message.style.color="#642db5";
  message.textContent="Please wait...";
  loginBtn.disabled=true;
@@ -173,18 +181,18 @@ form.addEventListener("submit",async e=>{
  try{
 
   const credential=await signInWithEmailAndPassword(
-   adminAuth,
-   email,
-   password
+   adminAuth,email,password
   );
 
   if(credential.user.uid!==ADMIN_UID){
 
    await signOut(adminAuth);
-
    sessionStorage.removeItem("akritiAdminEnterOnce");
 
-   throw new Error("Access denied. Admin account only.");
+   alert("Access Denied. Admin Account Only.");
+   loginBtn.disabled=false;
+   message.textContent="";
+   return;
 
   }
 
@@ -192,8 +200,7 @@ form.addEventListener("submit",async e=>{
 
   sessionStorage.setItem("akritiAdminEnterOnce","yes");
 
-  message.style.color="green";
-  message.textContent="Admin Login Successful!";
+  alert("Admin Login Successful!");
 
   window.location.replace("admin.html");
 
@@ -201,16 +208,29 @@ form.addEventListener("submit",async e=>{
 
   sessionStorage.removeItem("akritiAdminEnterOnce");
 
-  message.style.color="red";
-
-  if(error.code==="auth/invalid-credential"){
-   message.textContent="Incorrect Email or Password.";
-  }else if(error.code==="auth/too-many-requests"){
-   message.textContent="Too many attempts. Please try later.";
-  }else{
-   message.textContent="Login Error: "+error.message;
+  if(error.code==="auth/invalid-email"){
+   alert("Wrong Email");
+  }
+  else if(error.code==="auth/user-not-found"){
+   alert("Wrong Email");
+  }
+  else if(error.code==="auth/wrong-password"){
+   alert("Wrong Password");
+  }
+  else if(error.code==="auth/invalid-credential"){
+   alert("Wrong Password");
+  }
+  else if(error.code==="auth/too-many-requests"){
+   alert("Too Many Attempts. Please Try Later.");
+  }
+  else if(error.code==="auth/network-request-failed"){
+   alert("Please Check Your Internet Connection");
+  }
+  else{
+   alert("Login Error: "+error.message);
   }
 
+  message.textContent="";
   loginBtn.disabled=false;
 
  }
@@ -220,6 +240,5 @@ form.addEventListener("submit",async e=>{
 startAdminLogin();
 
 </script>
-
 </body>
 </html>
