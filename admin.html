@@ -93,9 +93,7 @@ import {initializeApp} from
 import {
  getAuth,
  onAuthStateChanged,
- signOut,
- setPersistence,
- browserLocalPersistence
+ signOut
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -119,7 +117,6 @@ appId:"1:189183338386:web:c7421ea3bd24833ff9434b"
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
-// Separate Admin Firebase App
 const adminApp=initializeApp(
  firebaseConfig,
  "AkritiAdminApp"
@@ -136,47 +133,54 @@ const refreshBookings=document.getElementById("refreshBookings");
 
 let isAdmin=false;
 
-// KEEP ADMIN LOGIN SESSION
-try{
+// Allow only the first entry after successful login.
+// Refreshing the page will not preserve this permission.
+const allowedEntry =
+ sessionStorage.getItem("akritiAdminEnterOnce")==="yes";
 
- await setPersistence(auth,browserLocalPersistence);
+sessionStorage.removeItem("akritiAdminEnterOnce");
 
-}catch(error){
+if(!allowedEntry){
 
- status.textContent="Session error: "+error.message;
- throw error;
+ status.textContent="Logging out...";
+
+ signOut(auth).finally(()=>{
+  window.location.replace("index.html");
+ });
+
+}else{
+
+ // ADMIN LOGIN CHECK
+ onAuthStateChanged(auth,async(user)=>{
+
+  if(!user){
+
+   isAdmin=false;
+   window.location.replace("index.html");
+   return;
+
+  }
+
+  if(user.uid!==ADMIN_UID){
+
+   isAdmin=false;
+   await signOut(auth);
+   window.location.replace("index.html");
+   return;
+
+  }
+
+  isAdmin=true;
+
+  status.textContent="Admin logged in: "+user.email;
+  logout.hidden=false;
+
+  await loadUsers();
+  await loadBookings();
+
+ });
 
 }
-
-// ADMIN LOGIN CHECK
-onAuthStateChanged(auth,async(user)=>{
-
- if(!user){
-
-  isAdmin=false;
-  window.location.replace("admin-login.html");
-  return;
-
- }
-
- if(user.uid!==ADMIN_UID){
-
-  isAdmin=false;
-  await signOut(auth);
-  window.location.replace("admin-login.html");
-  return;
-
- }
-
- isAdmin=true;
-
- status.textContent="Admin logged in: "+user.email;
- logout.hidden=false;
-
- await loadUsers();
- await loadBookings();
-
-});
 
 // LOAD REGISTERED USERS
 async function loadUsers(){
@@ -334,7 +338,7 @@ async function updateBooking(bookingId,changes){
 
 }
 
-// REFRESH
+// REFRESH BOOKINGS
 refreshBookings.onclick=loadBookings;
 
 // LOGOUT
@@ -343,7 +347,7 @@ logout.onclick=async()=>{
  try{
 
   await signOut(auth);
-  window.location.replace("admin-login.html");
+  window.location.replace("index.html");
 
  }catch(error){
 
