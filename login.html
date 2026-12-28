@@ -65,6 +65,12 @@ button:disabled{opacity:.6}
   <button id="submitBtn" type="submit">Login</button>
  </form>
 
+ <p style="text-align:center;">
+  <a href="#" id="forgotPassword" style="color:blue;">
+   Forgot Password?
+  </a>
+ </p>
+
  <p id="message"></p>
 
  <div class="switch">
@@ -82,7 +88,8 @@ import {
  getAuth,
  createUserWithEmailAndPassword,
  signInWithEmailAndPassword,
- updateProfile
+ updateProfile,
+ sendPasswordResetEmail
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -115,7 +122,9 @@ const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
 const message=document.getElementById("message");
 const submitBtn=document.getElementById("submitBtn");
+const forgotPassword=document.getElementById("forgotPassword");
 
+// LOGIN / REGISTER SWITCH
 document.getElementById("switchBtn").onclick=()=>{
 
  isRegister=!isRegister;
@@ -135,8 +144,52 @@ document.getElementById("switchBtn").onclick=()=>{
  document.getElementById("switchBtn").textContent=
  isRegister?"Login":"Register";
 
+ forgotPassword.style.display=
+ isRegister?"none":"inline";
+
  message.textContent="";
  form.reset();
+
+};
+
+// FORGOT PASSWORD
+forgotPassword.onclick=async e=>{
+
+ e.preventDefault();
+
+ const email=emailInput.value.trim();
+
+ if(!email){
+  alert("Please Enter Your Email First");
+  emailInput.focus();
+  return;
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  alert("Wrong Email");
+  return;
+ }
+
+ try{
+
+  await sendPasswordResetEmail(auth,email);
+
+  alert("Password Reset Link Sent! Please Check Your Email.");
+
+ }catch(error){
+
+  if(error.code==="auth/invalid-email"){
+   alert("Wrong Email");
+  }
+  else if(error.code==="auth/network-request-failed"){
+   alert("Please Check Your Internet Connection");
+  }
+  else{
+   alert("Unable to Send Reset Link. Please Try Again.");
+  }
+
+ }
+
 };
 
 // AUTH FORM
