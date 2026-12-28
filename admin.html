@@ -38,10 +38,8 @@ button{
  margin:4px 2px;
  cursor:pointer;
 }
-button:disabled{opacity:.5}
-.approve{background:#168b45}
+.approve,.paid{background:#168b45}
 .reject{background:#d93636}
-.paid{background:#168b45}
 .unpaid{background:#d18a00}
 .booking{
  border:1px solid #ddd;
@@ -109,9 +107,10 @@ appId:"1:189183338386:web:c7421ea3bd24833ff9434b"
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+// Separate Admin Firebase App
+const adminApp=initializeApp(firebaseConfig,"AkritiAdminApp");
+const auth=getAuth(adminApp);
+const db=getFirestore(adminApp);
 
 const status=document.getElementById("status");
 const users=document.getElementById("users");
@@ -126,21 +125,15 @@ onAuthStateChanged(auth,async(user)=>{
 
  if(!user){
   isAdmin=false;
-  status.textContent="Please login first.";
-  users.textContent="Not available";
-  bookings.textContent="Admin login required.";
-  logout.hidden=true;
+  window.location.replace("admin-login.html");
   return;
  }
 
  if(user.uid!==ADMIN_UID){
 
   isAdmin=false;
-  status.textContent="Access denied";
-  users.textContent="You are not an admin.";
-  bookings.textContent="You are not an admin.";
-
   await signOut(auth);
+  window.location.replace("admin-login.html");
   return;
  }
 
@@ -244,7 +237,6 @@ async function loadBookings(){
    const approveBtn=document.createElement("button");
    approveBtn.className="approve";
    approveBtn.textContent="Approve";
-
    approveBtn.onclick=()=>{
     updateBooking(bookingDoc.id,{status:"Approved"});
    };
@@ -252,7 +244,6 @@ async function loadBookings(){
    const rejectBtn=document.createElement("button");
    rejectBtn.className="reject";
    rejectBtn.textContent="Reject";
-
    rejectBtn.onclick=()=>{
     updateBooking(bookingDoc.id,{status:"Rejected"});
    };
@@ -260,7 +251,6 @@ async function loadBookings(){
    const paidBtn=document.createElement("button");
    paidBtn.className="paid";
    paidBtn.textContent="Mark Paid";
-
    paidBtn.onclick=()=>{
     updateBooking(bookingDoc.id,{paymentStatus:"Paid"});
    };
@@ -268,7 +258,6 @@ async function loadBookings(){
    const unpaidBtn=document.createElement("button");
    unpaidBtn.className="unpaid";
    unpaidBtn.textContent="Mark Unpaid";
-
    unpaidBtn.onclick=()=>{
     updateBooking(bookingDoc.id,{paymentStatus:"Unpaid"});
    };
@@ -304,7 +293,6 @@ async function updateBooking(bookingId,changes){
   );
 
   alert("Booking updated successfully!");
-
   await loadBookings();
 
  }catch(error){
@@ -323,7 +311,7 @@ logout.onclick=async()=>{
 
  try{
   await signOut(auth);
-  window.location.replace("index.html");
+  window.location.replace("admin-login.html");
  }catch(error){
   alert("Logout failed: "+error.message);
  }
