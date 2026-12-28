@@ -30,10 +30,11 @@
       <a href="#booking">Booking</a>
       <a href="#contact">Contact</a>
       <a href="admin.html">Admin Panel</a>
-      <a href="login.html">Register / Login</a>
+      <a href="login.html" id="authNav">Register / Login</a>
       <a href="dashboard.html" id="dashboardNav" style="display:none;">
   Customer Dashboard
 </a>
+
     </nav>
 
     <a class="header-cta" href="#booking">Book a Shoot</a>
@@ -142,7 +143,8 @@
   </footer>
 
   <script src="script.js"></script> 
-  <script type="module">
+  
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -164,11 +166,13 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const dashboardLink = document.getElementById("dashboardNav");
+const authLink = document.getElementById("authNav");
 
 onAuthStateChanged(auth, (user) => {
   dashboardLink.style.display = user ? "" : "none";
+  authLink.style.display = user ? "none" : "";
 });
 </script>
 </body>
 </html>
-```
+
