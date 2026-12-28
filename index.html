@@ -384,37 +384,6 @@
   </footer>
 
   <script src="script.js"></script>
-  
-<script>
-  const bookingForm = document.getElementById("bookingForm");
-
-  bookingForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    const name = document.getElementById("customerName").value.trim();
-    const phone = document.getElementById("customerPhone").value.trim();
-    const service = document.getElementById("serviceType").value;
-    const date = document.getElementById("eventDate").value || "Not specified";
-    const location = document.getElementById("eventLocation").value.trim() || "Not specified";
-    const details = document.getElementById("message").value.trim() || "None";
-
-    const whatsappMessage =
-      "New Booking Request - Akriti Photo Studio\n\n" +
-      "Customer Name: " + name + "\n" +
-      "Mobile Number: " + phone + "\n" +
-      "Service: " + service + "\n" +
-      "Event Date: " + date + "\n" +
-      "Event Location: " + location + "\n" +
-      "Additional Details: " + details;
-
-    const whatsappURL =
-      "https://wa.me/918825259842?text=" +
-      encodeURIComponent(whatsappMessage);
-
-    window.location.href = whatsappURL;
-  }, true);
-</script>
 
   <!-- FIREBASE LOGIN STATUS -->
   <script type="module">
