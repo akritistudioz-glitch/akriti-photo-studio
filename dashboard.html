@@ -196,6 +196,9 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 let currentUser=null;
+const navigationEntry = performance.getEntriesByType("navigation")[0];
+const isPageRefresh = navigationEntry?.type === "reload";
+let refreshLogoutStarted = false; 
 let isLoggingOut=false;
 let bookingUnsubscribe=null;
 
@@ -204,10 +207,31 @@ const message=document.getElementById("message");
 const bookingList=document.getElementById("bookingList");
 const logoutBtn=document.getElementById("logoutBtn");
 
-// LOGIN CHECK
-onAuthStateChanged(auth,async user=>{
+// LOGIN CHECK + REFRESH LOGOUT
+onAuthStateChanged(auth, async user => {
 
  if(isLoggingOut)return;
+
+ // Dashboard refresh hone par logout
+ if(isPageRefresh && user && !refreshLogoutStarted){
+
+  refreshLogoutStarted=true;
+  currentUser=null;
+
+  if(bookingUnsubscribe){
+   bookingUnsubscribe();
+   bookingUnsubscribe=null;
+  }
+
+  try{
+   await signOut(auth);
+  }catch(error){
+   console.error("Refresh logout error:",error);
+  }
+
+  window.location.replace("index.html");
+  return;
+ }
 
  if(!user){
   currentUser=null;
