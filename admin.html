@@ -1,39 +1,102 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akriti Studio Admin</title>
+
 <style>
-body{font-family:Arial;background:#f3f1f8;margin:0;padding:20px}
-.container{max-width:700px;margin:auto}
-header{background:#642db5;color:white;padding:20px;border-radius:12px}
-.card{background:white;padding:20px;margin-top:15px;border-radius:12px}
-button{background:#642db5;color:white;padding:12px;border:0;border-radius:7px}
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f1f8;
+ margin:0;
+ padding:15px;
+ color:#333;
+}
+.container{max-width:850px;margin:auto}
+header{
+ background:#642db5;
+ color:white;
+ padding:20px;
+ border-radius:12px;
+}
+.card{
+ background:white;
+ padding:18px;
+ margin-top:15px;
+ border-radius:12px;
+ box-shadow:0 2px 8px #ddd;
+}
+button{
+ background:#642db5;
+ color:white;
+ padding:10px 13px;
+ border:0;
+ border-radius:7px;
+ margin:4px 2px;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.approve{background:#168b45}
+.reject{background:#d93636}
+.paid{background:#168b45}
+.unpaid{background:#d18a00}
+.booking{
+ border:1px solid #ddd;
+ padding:14px;
+ border-radius:9px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+.booking p{margin:8px 0}
+.status{font-weight:bold}
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
 <header>
-<h2>Akriti Studio</h2>
+<h2>AKRITI PHOTO STUDIO</h2>
 <p>Admin Dashboard</p>
 </header>
+
 <div class="card">
 <h3>Admin Login Status</h3>
 <p id="status">Checking...</p>
 <button id="logout" hidden>Logout</button>
 </div>
+
 <div class="card">
-<h3>Registered Users</h3>
+<h3>📅 All Customer Bookings</h3>
+<button id="refreshBookings">Refresh Bookings</button>
+<div id="bookings">Loading bookings...</div>
+</div>
+
+<div class="card">
+<h3>👥 Registered Users</h3>
 <div id="users">Loading...</div>
 </div>
+
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {initializeApp} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,onAuthStateChanged,signOut
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getFirestore,collection,getDocs,doc,updateDoc
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -45,44 +108,229 @@ appId:"1:189183338386:web:c7421ea3bd24833ff9434b"
 };
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 
 const status=document.getElementById("status");
 const users=document.getElementById("users");
+const bookings=document.getElementById("bookings");
 const logout=document.getElementById("logout");
+const refreshBookings=document.getElementById("refreshBookings");
 
+let isAdmin=false;
+
+// ADMIN LOGIN CHECK
 onAuthStateChanged(auth,async(user)=>{
-if(!user){
-status.textContent="Please login first.";
-users.textContent="Not available";
-return;
-}
-if(user.uid!==ADMIN_UID){
-status.textContent="Access denied";
-users.textContent="You are not an admin.";
-await signOut(auth);
-return;
-}
-status.textContent="Admin logged in: "+user.email;
-logout.hidden=false;
 
-try{
-const snapshot=await getDocs(collection(db,"users"));
-users.textContent="";
-snapshot.forEach(doc=>{
-const p=document.createElement("p");
-p.textContent=doc.data().name || doc.data().email || doc.id;
-users.appendChild(p);
-});
-if(snapshot.empty) users.textContent="No user records found.";
-}catch(e){
-users.textContent="Users load nahi hue: "+e.message;
-}
+ if(!user){
+  isAdmin=false;
+  status.textContent="Please login first.";
+  users.textContent="Not available";
+  bookings.textContent="Admin login required.";
+  logout.hidden=true;
+  return;
+ }
+
+ if(user.uid!==ADMIN_UID){
+
+  isAdmin=false;
+  status.textContent="Access denied";
+  users.textContent="You are not an admin.";
+  bookings.textContent="You are not an admin.";
+
+  await signOut(auth);
+  return;
+ }
+
+ isAdmin=true;
+
+ status.textContent="Admin logged in: "+user.email;
+ logout.hidden=false;
+
+ await loadUsers();
+ await loadBookings();
+
 });
 
-logout.onclick=()=>signOut(auth);
+// LOAD REGISTERED USERS
+async function loadUsers(){
+
+ if(!isAdmin)return;
+
+ users.textContent="Loading...";
+
+ try{
+
+  const snapshot=await getDocs(collection(db,"users"));
+
+  users.textContent="";
+
+  snapshot.forEach(userDoc=>{
+
+   const p=document.createElement("p");
+   const data=userDoc.data();
+
+   p.textContent=data.name||data.email||userDoc.id;
+
+   users.appendChild(p);
+
+  });
+
+  if(snapshot.empty){
+   users.textContent="No user records found.";
+  }
+
+ }catch(error){
+
+  users.textContent="Users load nahi hue: "+error.message;
+
+ }
+
+}
+
+// LOAD ALL BOOKINGS
+async function loadBookings(){
+
+ if(!isAdmin)return;
+
+ bookings.textContent="Loading bookings...";
+
+ try{
+
+  const snapshot=await getDocs(collection(db,"bookings"));
+
+  bookings.innerHTML="";
+
+  if(snapshot.empty){
+   bookings.textContent="No bookings found.";
+   return;
+  }
+
+  snapshot.forEach(bookingDoc=>{
+
+   const b=bookingDoc.data();
+
+   const item=document.createElement("div");
+   item.className="booking";
+
+   const title=document.createElement("h3");
+   title.textContent=b.service||"Booking";
+
+   const name=document.createElement("p");
+   name.textContent="Customer: "+(b.name||"Customer");
+
+   const email=document.createElement("p");
+   email.textContent="Email: "+(b.email||"");
+
+   const mobile=document.createElement("p");
+   mobile.textContent="Mobile: "+(b.mobile||"");
+
+   const date=document.createElement("p");
+   date.textContent="Booking Date: "+(b.bookingDate||"");
+
+   const details=document.createElement("p");
+   details.textContent="Details: "+(b.details||"Not provided");
+
+   const bookingStatus=document.createElement("p");
+   bookingStatus.className="status";
+   bookingStatus.textContent="Booking Status: "+(b.status||"Pending");
+
+   const paymentStatus=document.createElement("p");
+   paymentStatus.className="status";
+   paymentStatus.textContent="Payment Status: "+(b.paymentStatus||"Unpaid");
+
+   const approveBtn=document.createElement("button");
+   approveBtn.className="approve";
+   approveBtn.textContent="Approve";
+
+   approveBtn.onclick=()=>{
+    updateBooking(bookingDoc.id,{status:"Approved"});
+   };
+
+   const rejectBtn=document.createElement("button");
+   rejectBtn.className="reject";
+   rejectBtn.textContent="Reject";
+
+   rejectBtn.onclick=()=>{
+    updateBooking(bookingDoc.id,{status:"Rejected"});
+   };
+
+   const paidBtn=document.createElement("button");
+   paidBtn.className="paid";
+   paidBtn.textContent="Mark Paid";
+
+   paidBtn.onclick=()=>{
+    updateBooking(bookingDoc.id,{paymentStatus:"Paid"});
+   };
+
+   const unpaidBtn=document.createElement("button");
+   unpaidBtn.className="unpaid";
+   unpaidBtn.textContent="Mark Unpaid";
+
+   unpaidBtn.onclick=()=>{
+    updateBooking(bookingDoc.id,{paymentStatus:"Unpaid"});
+   };
+
+   item.append(
+    title,name,email,mobile,date,details,
+    bookingStatus,paymentStatus,
+    approveBtn,rejectBtn,paidBtn,unpaidBtn
+   );
+
+   bookings.appendChild(item);
+
+  });
+
+ }catch(error){
+
+  bookings.textContent="Bookings load nahi hui: "+error.message;
+
+ }
+
+}
+
+// UPDATE BOOKING STATUS
+async function updateBooking(bookingId,changes){
+
+ if(!isAdmin)return;
+
+ try{
+
+  await updateDoc(
+   doc(db,"bookings",bookingId),
+   changes
+  );
+
+  alert("Booking updated successfully!");
+
+  await loadBookings();
+
+ }catch(error){
+
+  alert("Update failed: "+error.message);
+
+ }
+
+}
+
+// REFRESH
+refreshBookings.onclick=loadBookings;
+
+// LOGOUT
+logout.onclick=async()=>{
+
+ try{
+  await signOut(auth);
+  window.location.replace("index.html");
+ }catch(error){
+  alert("Logout failed: "+error.message);
+ }
+
+};
+
 </script>
+
 </body>
 </html>
