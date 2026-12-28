@@ -1,11 +1,12 @@
 
-<!-- Dashboard Page -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akriti Photo Studio Dashboard</title>
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 
 <style>
 *{box-sizing:border-box}
@@ -153,6 +154,7 @@ Submit Booking
 </main>
 
 <script type="module">
+
 import {initializeApp} from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
@@ -182,14 +184,21 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 let currentUser=null;
+let isLoggingOut=false;
 
 const form=document.getElementById("bookingForm");
 const message=document.getElementById("message");
 const bookingList=document.getElementById("bookingList");
+const logoutBtn=document.getElementById("logoutBtn");
 
+// LOGIN CHECK
 onAuthStateChanged(auth,async user=>{
+
+ if(isLoggingOut)return;
+
  if(!user){
-  window.location.replace("login.html");
+  currentUser=null;
+  window.location.replace("index.html");
   return;
  }
 
@@ -202,9 +211,21 @@ onAuthStateChanged(auth,async user=>{
  user.email||"";
 
  await loadBookings();
+
 });
 
+// BACK BUTTON SECURITY
+window.addEventListener("pageshow",event=>{
+
+ if(event.persisted && !auth.currentUser){
+  window.location.replace("index.html");
+ }
+
+});
+
+// BOOKING FORM
 form.addEventListener("submit",async e=>{
+
  e.preventDefault();
 
  if(!currentUser){
@@ -235,6 +256,7 @@ form.addEventListener("submit",async e=>{
  message.textContent="Submitting booking...";
 
  try{
+
   await addDoc(collection(db,"bookings"),{
    uid:currentUser.uid,
    name:currentUser.displayName||"Customer",
@@ -254,19 +276,27 @@ form.addEventListener("submit",async e=>{
   await loadBookings();
 
  }catch(error){
+
   message.style.color="red";
   message.textContent="Error: "+error.message;
+
  }finally{
+
   submitBtn.disabled=false;
+
  }
+
 });
 
+// LOAD BOOKINGS
 async function loadBookings(){
+
  if(!currentUser)return;
 
  bookingList.textContent="Loading...";
 
  try{
+
   const q=query(
    collection(db,"bookings"),
    where("uid","==",currentUser.uid)
@@ -282,6 +312,7 @@ async function loadBookings(){
   }
 
   snapshot.forEach(docSnap=>{
+
    const b=docSnap.data();
 
    const item=document.createElement("div");
@@ -298,17 +329,46 @@ async function loadBookings(){
 
    item.append(title,date,status);
    bookingList.appendChild(item);
+
   });
 
  }catch(error){
-  bookingList.textContent="Could not load bookings: "+error.message;
+
+  bookingList.textContent=
+  "Could not load bookings: "+error.message;
+
  }
+
 }
 
-document.getElementById("logoutBtn").onclick=async()=>{
- await signOut(auth);
- window.location.replace("login.html");
-};
+// LOGOUT
+logoutBtn.addEventListener("click",async()=>{
+
+ if(isLoggingOut)return;
+
+ isLoggingOut=true;
+ logoutBtn.disabled=true;
+ logoutBtn.textContent="Logging out...";
+
+ try{
+
+  await signOut(auth);
+
+  // HOME PAGE REDIRECT
+  window.location.replace("index.html");
+
+ }catch(error){
+
+  isLoggingOut=false;
+  logoutBtn.disabled=false;
+  logoutBtn.textContent="Logout";
+
+  alert("Logout failed: "+error.message);
+
+ }
+
+});
+
 </script>
 
 </body>
