@@ -4,8 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akriti Photo Studio Dashboard</title>
-
+<title>Akriti Photo Studio Profile</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 
 <style>
@@ -31,6 +30,7 @@ button{
  padding:12px 17px;
  cursor:pointer;
 }
+button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:white;color:#168bcb}
 main{max-width:850px;margin:auto;padding:20px}
 .card{
@@ -62,9 +62,14 @@ input,select,textarea{
  margin-top:12px;
  overflow-wrap:anywhere;
 }
-.status{
- font-weight:bold;
+.status{font-weight:bold}
+.actions{
+ display:flex;
+ gap:10px;
+ margin-top:12px;
 }
+.edit-btn{background:#168bcb;color:white}
+.delete-btn{background:#dc3545;color:white}
 .studio{
  text-align:center;
  background:#168bcb;
@@ -72,6 +77,7 @@ input,select,textarea{
  padding:25px;
  border-radius:14px;
 }
+.studio h2{color:white}
 .studio a{color:white}
 #message{font-weight:bold}
 </style>
@@ -94,14 +100,13 @@ input,select,textarea{
       ← Back to Home
     </a>
   </div>
-
   <button class="logout" id="logoutBtn">Logout</button>
 </header>
 
 <main>
 
 <div class="card">
-<h2>Welcome!</h2>
+<h2>Profile</h2>
 <p id="userName">Loading...</p>
 <p id="userEmail"></p>
 </div>
@@ -152,7 +157,7 @@ Submit Booking
 </div>
 
 <div class="studio">
-<h2 style="color:white">AKRITI PHOTO STUDIO</h2>
+<h2>AKRITI PHOTO STUDIO</h2>
 <p>Professional Photography & Videography</p>
 <a href="index.html">Visit Website</a>
 </div>
@@ -171,7 +176,8 @@ import {
 
 import {
  getFirestore,collection,addDoc,query,
- where,onSnapshot,serverTimestamp
+ where,onSnapshot,serverTimestamp,
+ doc,updateDoc,deleteDoc
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -304,7 +310,6 @@ form.addEventListener("submit",async e=>{
 
   form.reset();
 
-  // Open WhatsApp after booking is saved
   window.location.href=whatsappURL;
 
  }catch(error){
@@ -369,11 +374,109 @@ function listenBookings(){
    paymentStatus.textContent=
    "Payment Status: "+(b.paymentStatus||"Unpaid");
 
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   // EDIT BUTTON
+   const editBtn=document.createElement("button");
+   editBtn.textContent="Edit";
+   editBtn.className="edit-btn";
+
+   editBtn.onclick=async()=>{
+
+    if(!currentUser || b.uid!==currentUser.uid)return;
+
+    const service=prompt("Service:",b.service||"");
+    if(service===null || !service.trim())return;
+
+    const bookingDate=prompt(
+     "Booking Date (YYYY-MM-DD):",
+     b.bookingDate||""
+    );
+    if(bookingDate===null || !bookingDate.trim())return;
+
+    const mobile=prompt("Mobile Number:",b.mobile||"");
+    if(mobile===null)return;
+
+    if(!/^[0-9]{10}$/.test(mobile.trim())){
+     alert("Enter valid 10 digit mobile number.");
+     return;
+    }
+
+    const details=prompt(
+     "Address / Details:",
+     b.details||""
+    );
+    if(details===null)return;
+
+    try{
+
+     editBtn.disabled=true;
+
+     await updateDoc(doc(db,"bookings",docSnap.id),{
+      service:service.trim(),
+      bookingDate:bookingDate.trim(),
+      mobile:mobile.trim(),
+      details:details.trim()
+     });
+
+     alert("Booking updated successfully!");
+
+    }catch(error){
+
+     alert("Update failed: "+error.message);
+
+    }finally{
+
+     editBtn.disabled=false;
+
+    }
+
+   };
+
+   // DELETE BUTTON
+   const deleteBtn=document.createElement("button");
+   deleteBtn.textContent="Delete";
+   deleteBtn.className="delete-btn";
+
+   deleteBtn.onclick=async()=>{
+
+    if(!currentUser || b.uid!==currentUser.uid)return;
+
+    const confirmed=confirm(
+     "Kya aap is booking ko delete karna chahte hain?"
+    );
+
+    if(!confirmed)return;
+
+    try{
+
+     deleteBtn.disabled=true;
+
+     await deleteDoc(doc(db,"bookings",docSnap.id));
+
+     alert("Booking deleted successfully!");
+
+    }catch(error){
+
+     alert("Delete failed: "+error.message);
+
+    }finally{
+
+     deleteBtn.disabled=false;
+
+    }
+
+   };
+
+   actions.append(editBtn,deleteBtn);
+
    item.append(
     title,
     date,
     bookingStatus,
-    paymentStatus
+    paymentStatus,
+    actions
    );
 
    bookingList.appendChild(item);
