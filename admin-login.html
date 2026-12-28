@@ -50,13 +50,13 @@ button:disabled{opacity:.6}
 <div class="container">
 <h2>AKRITI ADMIN LOGIN</h2>
 
-<form id="adminForm">
+<form id="adminForm" style="display:none;">
 
 <input id="email" type="email"
-placeholder="Admin Email" required>
+placeholder="Admin Email" autocomplete="username" required>
 
 <input id="password" type="password"
-placeholder="Admin Password" required>
+placeholder="Admin Password" autocomplete="current-password" required>
 
 <button id="loginBtn" type="submit">
 Admin Login
@@ -80,8 +80,6 @@ import {
  setPersistence,
  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -98,7 +96,7 @@ const adminApp=initializeApp(
  "AkritiAdminApp"
 );
 
-await setPersistence(adminAuth, browserLocalPersistence);
+const adminAuth=getAuth(adminApp);
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
@@ -106,45 +104,63 @@ const form=document.getElementById("adminForm");
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
 
-form.style.display="none";
+async function startAdminLogin(){
 
-onAuthStateChanged(adminAuth,async user=>{
+ try{
 
- if(user){
+  await setPersistence(adminAuth,browserLocalPersistence);
 
-  if(user.uid===ADMIN_UID){
+  onAuthStateChanged(adminAuth,async user=>{
 
-   window.location.replace("admin.html");
-   return;
+   if(user){
 
-  }
+    if(user.uid===ADMIN_UID){
 
-  await signOut(adminAuth);
+     window.location.replace("admin.html");
+     return;
 
-  message.style.color="red";
-  message.textContent="Access denied. Admin account only.";
+    }
 
- }else{
+    await signOut(adminAuth);
+
+    message.style.color="red";
+    message.textContent="Access denied. Admin account only.";
+
+    form.style.display="block";
+
+   }else{
+
+    form.style.display="block";
+    message.textContent="";
+
+   }
+
+  });
+
+ }catch(error){
 
   form.style.display="block";
-  message.textContent="";
+  message.style.color="red";
+  message.textContent="Firebase Error: "+error.message;
 
  }
 
-});
+}
 
 form.addEventListener("submit",async e=>{
 
  e.preventDefault();
+
+ if(loginBtn.disabled)return;
+
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
  message.style.color="#642db5";
  message.textContent="Please wait...";
  loginBtn.disabled=true;
 
  try{
-
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
 
   const credential=await signInWithEmailAndPassword(
    adminAuth,
@@ -168,13 +184,22 @@ form.addEventListener("submit",async e=>{
  }catch(error){
 
   message.style.color="red";
-  message.textContent=error.message;
+
+  if(error.code==="auth/invalid-credential"){
+   message.textContent="Incorrect Email or Password.";
+  }else if(error.code==="auth/too-many-requests"){
+   message.textContent="Too many attempts. Please try later.";
+  }else{
+   message.textContent="Login Error: "+error.message;
+  }
 
   loginBtn.disabled=false;
 
  }
 
 });
+
+startAdminLogin();
 
 </script>
 
