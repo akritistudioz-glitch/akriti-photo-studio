@@ -62,6 +62,9 @@ input,select,textarea{
  margin-top:12px;
  overflow-wrap:anywhere;
 }
+.status{
+ font-weight:bold;
+}
 .studio{
  text-align:center;
  background:#168bcb;
@@ -142,6 +145,9 @@ Submit Booking
 
 <div class="card">
 <h2>📅 My Booking History</h2>
+<p style="color:green;font-weight:bold">
+● Live Status Updates Enabled
+</p>
 <div id="bookingList">Loading bookings...</div>
 </div>
 
@@ -165,7 +171,7 @@ import {
 
 import {
  getFirestore,collection,addDoc,query,
- where,getDocs,serverTimestamp
+ where,onSnapshot,serverTimestamp
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -185,6 +191,7 @@ const db=getFirestore(app);
 
 let currentUser=null;
 let isLoggingOut=false;
+let bookingUnsubscribe=null;
 
 const form=document.getElementById("bookingForm");
 const message=document.getElementById("message");
@@ -198,6 +205,12 @@ onAuthStateChanged(auth,async user=>{
 
  if(!user){
   currentUser=null;
+
+  if(bookingUnsubscribe){
+   bookingUnsubscribe();
+   bookingUnsubscribe=null;
+  }
+
   window.location.replace("index.html");
   return;
  }
@@ -210,7 +223,7 @@ onAuthStateChanged(auth,async user=>{
  document.getElementById("userEmail").textContent=
  user.email||"";
 
- await loadBookings();
+ listenBookings();
 
 });
 
@@ -266,16 +279,13 @@ form.addEventListener("submit",async e=>{
    mobile:mobile,
    details:details,
    status:"Pending",
+   paymentStatus:"Unpaid",
    createdAt:serverTimestamp()
   });
 
   message.style.color="green";
   message.textContent="Booking submitted successfully!";
 
-  form.reset();
-  await loadBookings();
-
-  // WHATSAPP BOOKING MESSAGE
   const whatsappMessage = [
     "NEW BOOKING REQUEST",
     "AKRITI PHOTO STUDIO",
@@ -292,7 +302,10 @@ form.addEventListener("submit",async e=>{
     "https://wa.me/918825259842?text=" +
     encodeURIComponent(whatsappMessage);
 
-  window.location.href = whatsappURL;
+  form.reset();
+
+  // Open WhatsApp after booking is saved
+  window.location.href=whatsappURL;
 
  }catch(error){
 
@@ -307,21 +320,24 @@ form.addEventListener("submit",async e=>{
 
 });
 
-// LOAD BOOKINGS
-async function loadBookings(){
+// LIVE BOOKING HISTORY
+function listenBookings(){
 
  if(!currentUser)return;
 
- bookingList.textContent="Loading...";
+ if(bookingUnsubscribe){
+  bookingUnsubscribe();
+  bookingUnsubscribe=null;
+ }
 
- try{
+ bookingList.textContent="Loading bookings...";
 
-  const q=query(
-   collection(db,"bookings"),
-   where("uid","==",currentUser.uid)
-  );
+ const q=query(
+  collection(db,"bookings"),
+  where("uid","==",currentUser.uid)
+ );
 
-  const snapshot=await getDocs(q);
+ bookingUnsubscribe=onSnapshot(q,snapshot=>{
 
   bookingList.innerHTML="";
 
@@ -341,25 +357,35 @@ async function loadBookings(){
    title.textContent=b.service||"Booking";
 
    const date=document.createElement("p");
-   date.textContent="Date: "+(b.bookingDate||"");
+   date.textContent="Booking Date: "+(b.bookingDate||"");
 
-   const status=document.createElement("p");
-status.textContent="Booking Status: "+(b.status||"Pending");
+   const bookingStatus=document.createElement("p");
+   bookingStatus.className="status";
+   bookingStatus.textContent=
+   "Booking Status: "+(b.status||"Pending");
 
-const payment=document.createElement("p");
-payment.textContent="Payment Status: "+(b.paymentStatus||"Unpaid");
+   const paymentStatus=document.createElement("p");
+   paymentStatus.className="status";
+   paymentStatus.textContent=
+   "Payment Status: "+(b.paymentStatus||"Unpaid");
 
-item.append(title,date,status,payment);
+   item.append(
+    title,
+    date,
+    bookingStatus,
+    paymentStatus
+   );
+
    bookingList.appendChild(item);
 
   });
 
- }catch(error){
+ },error=>{
 
   bookingList.textContent=
-  "Could not load bookings: "+error.message;
+  "Could not load live bookings: "+error.message;
 
- }
+ });
 
 }
 
@@ -372,10 +398,14 @@ logoutBtn.addEventListener("click",async()=>{
  logoutBtn.disabled=true;
  logoutBtn.textContent="Logging out...";
 
+ if(bookingUnsubscribe){
+  bookingUnsubscribe();
+  bookingUnsubscribe=null;
+ }
+
  try{
 
   await signOut(auth);
-
   window.location.replace("index.html");
 
  }catch(error){
