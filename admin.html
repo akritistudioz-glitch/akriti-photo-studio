@@ -60,8 +60,9 @@ button{
 <header>
 <h2>AKRITI PHOTO STUDIO</h2>
 <p>Admin Dashboard</p>
- <button onclick="window.location.href='index.html'">
-  Back to Home
+
+<button onclick="window.location.href='index.html'">
+Back to Home
 </button>
 </header>
 
@@ -90,12 +91,20 @@ import {initializeApp} from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,onAuthStateChanged,signOut
+ getAuth,
+ onAuthStateChanged,
+ signOut,
+ setPersistence,
+ browserLocalPersistence
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- getFirestore,collection,getDocs,doc,updateDoc
+ getFirestore,
+ collection,
+ getDocs,
+ doc,
+ updateDoc
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -111,7 +120,11 @@ appId:"1:189183338386:web:c7421ea3bd24833ff9434b"
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
 // Separate Admin Firebase App
-const adminApp=initializeApp(firebaseConfig,"AkritiAdminApp");
+const adminApp=initializeApp(
+ firebaseConfig,
+ "AkritiAdminApp"
+);
+
 const auth=getAuth(adminApp);
 const db=getFirestore(adminApp);
 
@@ -123,13 +136,27 @@ const refreshBookings=document.getElementById("refreshBookings");
 
 let isAdmin=false;
 
+// KEEP ADMIN LOGIN SESSION
+try{
+
+ await setPersistence(auth,browserLocalPersistence);
+
+}catch(error){
+
+ status.textContent="Session error: "+error.message;
+ throw error;
+
+}
+
 // ADMIN LOGIN CHECK
 onAuthStateChanged(auth,async(user)=>{
 
  if(!user){
+
   isAdmin=false;
   window.location.replace("admin-login.html");
   return;
+
  }
 
  if(user.uid!==ADMIN_UID){
@@ -138,6 +165,7 @@ onAuthStateChanged(auth,async(user)=>{
   await signOut(auth);
   window.location.replace("admin-login.html");
   return;
+
  }
 
  isAdmin=true;
@@ -313,10 +341,14 @@ refreshBookings.onclick=loadBookings;
 logout.onclick=async()=>{
 
  try{
+
   await signOut(auth);
   window.location.replace("admin-login.html");
+
  }catch(error){
+
   alert("Logout failed: "+error.message);
+
  }
 
 };
