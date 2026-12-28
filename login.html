@@ -44,6 +44,39 @@ button:disabled{opacity:.6}
 #message{text-align:center;color:#d00}
 .switch{text-align:center;margin-top:15px}
 .switch a{color:blue;cursor:pointer}
+
+/* FORGOT PASSWORD POPUP */
+.popup{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.65);
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+ z-index:1000;
+}
+.popup-box{
+ background:white;
+ width:100%;
+ max-width:340px;
+ padding:25px;
+ border-radius:12px;
+ box-shadow:0 3px 15px #555;
+}
+.popup-box h3{
+ text-align:center;
+ margin-top:0;
+ color:#222;
+}
+.popup-box p{
+ text-align:center;
+ font-size:14px;
+ color:#555;
+}
+#cancelReset{
+ background:#777;
+}
 </style>
 </head>
 
@@ -76,6 +109,29 @@ button:disabled{opacity:.6}
  <div class="switch">
   <span id="switchText">New user?</span>
   <a id="switchBtn">Register</a>
+ </div>
+</div>
+
+<!-- FORGOT PASSWORD POPUP -->
+<div class="popup" id="resetPopup">
+ <div class="popup-box">
+  <h3>Forgot Password?</h3>
+
+  <p>Enter Your Registered Email</p>
+
+  <input
+   id="resetEmail"
+   type="email"
+   placeholder="Enter Your Registered Email"
+  >
+
+  <button id="sendReset" type="button">
+   Send Reset Link
+  </button>
+
+  <button id="cancelReset" type="button">
+   Cancel
+  </button>
  </div>
 </div>
 
@@ -124,6 +180,11 @@ const message=document.getElementById("message");
 const submitBtn=document.getElementById("submitBtn");
 const forgotPassword=document.getElementById("forgotPassword");
 
+const resetPopup=document.getElementById("resetPopup");
+const resetEmail=document.getElementById("resetEmail");
+const sendReset=document.getElementById("sendReset");
+const cancelReset=document.getElementById("cancelReset");
+
 // LOGIN / REGISTER SWITCH
 document.getElementById("switchBtn").onclick=()=>{
 
@@ -152,16 +213,34 @@ document.getElementById("switchBtn").onclick=()=>{
 
 };
 
-// FORGOT PASSWORD
-forgotPassword.onclick=async e=>{
-
+// OPEN FORGOT PASSWORD POPUP
+forgotPassword.onclick=e=>{
  e.preventDefault();
 
- const email=emailInput.value.trim();
+ resetEmail.value=emailInput.value.trim();
+ resetPopup.style.display="flex";
+};
+
+// CLOSE POPUP
+cancelReset.onclick=()=>{
+ resetPopup.style.display="none";
+};
+
+// CLICK OUTSIDE TO CLOSE
+resetPopup.onclick=e=>{
+ if(e.target===resetPopup){
+  resetPopup.style.display="none";
+ }
+};
+
+// SEND RESET EMAIL
+sendReset.onclick=async()=>{
+
+ const email=resetEmail.value.trim();
 
  if(!email){
-  alert("Please Enter Your Email First");
-  emailInput.focus();
+  alert("Please Enter Your Registered Email");
+  resetEmail.focus();
   return;
  }
 
@@ -170,9 +249,14 @@ forgotPassword.onclick=async e=>{
   return;
  }
 
+ sendReset.disabled=true;
+ sendReset.textContent="Sending...";
+
  try{
 
   await sendPasswordResetEmail(auth,email);
+
+  resetPopup.style.display="none";
 
   alert("Password Reset Link Sent! Please Check Your Email.");
 
@@ -187,6 +271,11 @@ forgotPassword.onclick=async e=>{
   else{
    alert("Unable to Send Reset Link. Please Try Again.");
   }
+
+ }finally{
+
+  sendReset.disabled=false;
+  sendReset.textContent="Send Reset Link";
 
  }
 
