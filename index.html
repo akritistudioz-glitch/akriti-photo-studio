@@ -16,6 +16,36 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
+    /* Akriti Photo Studio Logo */
+    .brand-logo {
+      display: block;
+      width: auto;
+      height: 56px;
+      max-width: 190px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .footer-brand .brand-logo {
+      height: 48px;
+      max-width: 175px;
+      padding: 4px 8px;
+      background: #ffffff;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .brand-logo {
+        height: 46px;
+        max-width: 155px;
+      }
+
+      .footer-brand .brand-logo {
+        height: 42px;
+        max-width: 145px;
+      }
+    }
+
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -87,9 +117,14 @@
 <body>
 
   <header class="site-header">
+
+    <!-- NEW GOLDEN CAMERA LOGO -->
     <a class="brand" href="#home" aria-label="Akriti Photo Studio home">
-      <span class="brand-mark">A</span>
-      <span><strong>AKRITI</strong><small>PHOTO STUDIO</small></span>
+      <img
+        class="brand-logo"
+        src="akriti_photo_studio_logo_option4%20(1).png"
+        alt="Akriti Photo Studio"
+      >
     </a>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -354,9 +389,12 @@
 
   <!-- FOOTER -->
   <footer>
-    <a class="brand footer-brand" href="#home">
-      <span class="brand-mark">A</span>
-      <span><strong>AKRITI</strong><small>PHOTO STUDIO</small></span>
+    <a class="brand footer-brand" href="#home" aria-label="Akriti Photo Studio home">
+      <img
+        class="brand-logo"
+        src="akriti_photo_studio_logo_option4%20(1).png"
+        alt="Akriti Photo Studio"
+      >
     </a>
 
     <p>© <span id="year"></span> Akriti Photo Studio · Aman Kumar</p>
