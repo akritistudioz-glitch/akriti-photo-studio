@@ -1,1 +1,139 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akriti Admin Login</title>
+
+<style>
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f1f8;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ min-height:100vh;
+}
+.container{
+ background:white;
+ padding:25px;
+ width:85%;
+ max-width:350px;
+ border-radius:12px;
+ box-shadow:0 3px 15px #ccc;
+}
+h2{text-align:center;color:#642db5}
+input,button{
+ width:100%;
+ padding:13px;
+ margin:9px 0;
+ box-sizing:border-box;
+ border-radius:6px;
+}
+input{border:1px solid #ccc}
+button{
+ border:0;
+ background:#642db5;
+ color:white;
+ font-size:16px;
+}
+#message{text-align:center}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>AKRITI ADMIN LOGIN</h2>
+
+<form id="adminForm">
+<input id="email" type="email"
+placeholder="Admin Email" required>
+
+<input id="password" type="password"
+placeholder="Admin Password" required>
+
+<button id="loginBtn" type="submit">
+Admin Login
+</button>
+</form>
+
+<p id="message"></p>
+</div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+ authDomain:"akriti-photo-studio.firebaseapp.com",
+ projectId:"akriti-photo-studio",
+ storageBucket:"akriti-photo-studio.firebasestorage.app",
+ messagingSenderId:"189183338386",
+ appId:"1:189183338386:web:c7421ea3bd24833ff9434b",
+ measurementId:"G-Z2R6N5YZ10"
+};
+
+// Separate Firebase App for Admin
+const adminApp=initializeApp(firebaseConfig,"AkritiAdminApp");
+const adminAuth=getAuth(adminApp);
+
+const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+
+const form=document.getElementById("adminForm");
+const message=document.getElementById("message");
+const loginBtn=document.getElementById("loginBtn");
+
+form.addEventListener("submit",async e=>{
+
+ e.preventDefault();
+
+ message.style.color="#642db5";
+ message.textContent="Please wait...";
+ loginBtn.disabled=true;
+
+ try{
+
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  const credential=await signInWithEmailAndPassword(
+   adminAuth,email,password
+  );
+
+  if(credential.user.uid!==ADMIN_UID){
+
+   await adminAuth.signOut();
+   throw new Error("Access denied. Admin account only.");
+
+  }
+
+  message.style.color="green";
+  message.textContent="Admin Login Successful!";
+
+  window.location.replace("admin.html");
+
+ }catch(error){
+
+  message.style.color="red";
+  message.textContent=error.message;
+  loginBtn.disabled=false;
+
+ }
+
+});
+
+</script>
+
+</body>
+</html>
