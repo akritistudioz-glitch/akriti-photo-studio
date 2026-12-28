@@ -38,8 +38,10 @@ button{
  background:#642db5;
  color:white;
  font-size:16px;
+ cursor:pointer;
 }
-#message{text-align:center}
+button:disabled{opacity:.6}
+#message{text-align:center;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -49,6 +51,7 @@ button{
 <h2>AKRITI ADMIN LOGIN</h2>
 
 <form id="adminForm">
+
 <input id="email" type="email"
 placeholder="Admin Email" required>
 
@@ -58,6 +61,7 @@ placeholder="Admin Password" required>
 <button id="loginBtn" type="submit">
 Admin Login
 </button>
+
 </form>
 
 <p id="message"></p>
@@ -70,7 +74,8 @@ from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
  getAuth,
- signInWithEmailAndPassword
+ signInWithEmailAndPassword,
+ signOut
 }
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -85,7 +90,11 @@ const firebaseConfig={
 };
 
 // Separate Firebase App for Admin
-const adminApp=initializeApp(firebaseConfig,"AkritiAdminApp");
+const adminApp=initializeApp(
+ firebaseConfig,
+ "AkritiAdminApp"
+);
+
 const adminAuth=getAuth(adminApp);
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
@@ -108,12 +117,15 @@ form.addEventListener("submit",async e=>{
   const password=document.getElementById("password").value;
 
   const credential=await signInWithEmailAndPassword(
-   adminAuth,email,password
+   adminAuth,
+   email,
+   password
   );
 
   if(credential.user.uid!==ADMIN_UID){
 
-   await adminAuth.signOut();
+   await signOut(adminAuth);
+
    throw new Error("Access denied. Admin account only.");
 
   }
@@ -127,6 +139,7 @@ form.addEventListener("submit",async e=>{
 
   message.style.color="red";
   message.textContent=error.message;
+
   loginBtn.disabled=false;
 
  }
