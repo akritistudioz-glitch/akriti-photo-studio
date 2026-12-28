@@ -31,7 +31,9 @@
       <a href="#contact">Contact</a>
       <a href="admin.html">Admin Panel</a>
       <a href="login.html">Register / Login</a>
-      <a href="dashboard.html">Customer Dashboard</a>
+      <a href="dashboard.html" id="dashboardNav" style="display:none;">
+  Customer Dashboard
+</a>
     </nav>
 
     <a class="header-cta" href="#booking">Book a Shoot</a>
@@ -139,7 +141,34 @@
     <a href="mailto:akritistudioz@gmail.com">Contact</a>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js"></script> 
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+  authDomain: "akriti-photo-studio.firebaseapp.com",
+  projectId: "akriti-photo-studio",
+  storageBucket: "akriti-photo-studio.firebasestorage.app",
+  messagingSenderId: "189183338386",
+  appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
+  measurementId: "G-Z2R6N5YZ10"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const dashboardLink = document.getElementById("dashboardNav");
+
+onAuthStateChanged(auth, (user) => {
+  dashboardLink.style.display = user ? "" : "none";
+});
+</script>
 </body>
 </html>
 ```
