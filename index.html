@@ -95,6 +95,28 @@
 <a href="admin.html" id="adminProfileNav" style="display:none;">Admin Profile</a>
 </nav>
 
+<script>
+(function () {
+  try {
+    const prefix = "akriti_customer_session_";
+    const hasCustomerSession = Object.keys(sessionStorage).some(
+      key => key.startsWith(prefix) && !!sessionStorage.getItem(key)
+    );
+    if (hasCustomerSession) {
+      const profile = document.getElementById("dashboardNav");
+      const login = document.getElementById("authNav");
+      const adminLogin = document.getElementById("adminLoginNav");
+      if (profile) profile.style.display = "";
+      if (login) login.style.display = "none";
+      if (adminLogin) adminLogin.style.display = "none";
+      document.documentElement.dataset.customerSessionHint = "1";
+    }
+  } catch (error) {
+    console.warn("Could not restore customer navigation hint:", error);
+  }
+})();
+</script>
+
 <a class="header-cta" href="#booking">Book a Shoot</a>
 </header>
 
@@ -431,6 +453,16 @@ let customerAuthReady = false;
 const SESSION_KEY_PREFIX = "akriti_customer_session_";
 let activeSessionUnsubscribe = null;
 
+function clearCustomerSessionHint(uid) {
+  if (uid) {
+    sessionStorage.removeItem(SESSION_KEY_PREFIX + uid);
+    return;
+  }
+  Object.keys(sessionStorage).forEach(key => {
+    if (key.startsWith(SESSION_KEY_PREFIX)) sessionStorage.removeItem(key);
+  });
+}
+
 function stopActiveSessionListener() {
   if (activeSessionUnsubscribe) {
     activeSessionUnsubscribe();
@@ -445,6 +477,7 @@ function checkCustomerActiveSession(user) {
   updateNavigation();
 
   if (!user) {
+    clearCustomerSessionHint();
     customerAuthReady = true;
     updateNavigation();
     return;
@@ -455,6 +488,7 @@ function checkCustomerActiveSession(user) {
   );
 
   if (!sessionId) {
+    clearCustomerSessionHint(user.uid);
     customerAuthReady = true;
     updateNavigation();
     return;
@@ -472,12 +506,14 @@ function checkCustomerActiveSession(user) {
           ? user
           : null;
 
+      if (!customerUser) clearCustomerSessionHint(user.uid);
       customerAuthReady = true;
       updateNavigation();
     },
     error => {
       console.error("Active session listener error:", error);
       customerUser = null;
+      clearCustomerSessionHint(user.uid);
       customerAuthReady = true;
       updateNavigation();
     }
@@ -497,7 +533,7 @@ function updateNavigation() {
   if (!customerAuthReady) {
     if (adminLoginLink) adminLoginLink.style.display = "none";
     if (authLink) authLink.style.display = "none";
-    if (dashboardLink) dashboardLink.style.display = "none";
+    if (dashboardLink) dashboardLink.style.display = document.documentElement.dataset.customerSessionHint === "1" ? "" : "none";
     if (adminProfileLink) adminProfileLink.style.display = isAdmin ? "" : "none";
     return;
   }
