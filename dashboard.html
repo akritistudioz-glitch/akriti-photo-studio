@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akriti Photo Studio Profile</title>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 
 <style>
 *{box-sizing:border-box}
@@ -166,27 +165,32 @@ Submit Booking
 
 <script type="module">
 
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-// FIREBASE APP CHECK IMPORT
 import {
- initializeAppCheck,
- ReCaptchaEnterpriseProvider
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+ initializeApp,
+ getApps,
+ getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,onAuthStateChanged,signOut
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+ getAuth,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- getFirestore,collection,addDoc,query,
- where,onSnapshot,serverTimestamp,
- doc,updateDoc,deleteDoc
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+ getFirestore,
+ collection,
+ addDoc,
+ query,
+ where,
+ onSnapshot,
+ serverTimestamp,
+ doc,
+ getDoc,
+ updateDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -198,58 +202,105 @@ const firebaseConfig={
  measurementId:"G-Z2R6N5YZ10"
 };
 
-const app=initializeApp(firebaseConfig,"AkritiCustomerApp");
 
-// FIREBASE APP CHECK - reCAPTCHA ENTERPRISE
-const appCheck=initializeAppCheck(app,{
- provider:new ReCaptchaEnterpriseProvider(
-  "6LeR_FIuAAAAAPzdot6pM6KWA-4PdxxeOKZbHgI0"
- ),
- isTokenAutoRefreshEnabled:true
-});
+/* FIREBASE INITIALIZATION */
+
+const app=getApps().some(
+ item=>item.name==="AkritiCustomerApp"
+)
+?getApp("AkritiCustomerApp")
+:initializeApp(firebaseConfig,"AkritiCustomerApp");
 
 const auth=getAuth(app);
 const db=getFirestore(app);
 
+
+/* VARIABLES */
+
 let currentUser=null;
-const navigationEntry = performance.getEntriesByType("navigation")[0];
-const isPageRefresh = navigationEntry?.type === "reload";
-let refreshLogoutStarted = false;
-let isLoggingOut=false;
+let customerName="Customer";
 let bookingUnsubscribe=null;
+let isLoggingOut=false;
 
 const form=document.getElementById("bookingForm");
 const message=document.getElementById("message");
 const bookingList=document.getElementById("bookingList");
 const logoutBtn=document.getElementById("logoutBtn");
 
-// LOGIN CHECK + REFRESH LOGOUT
-onAuthStateChanged(auth, async user => {
+const userNameElement=document.getElementById("userName");
+const userEmailElement=document.getElementById("userEmail");
+
+
+/* LOCAL DATE */
+
+function getLocalDate(){
+
+ const today=new Date();
+
+ const year=today.getFullYear();
+ const month=String(today.getMonth()+1).padStart(2,"0");
+ const day=String(today.getDate()).padStart(2,"0");
+
+ return `${year}-${month}-${day}`;
+
+}
+
+
+/* LOAD CUSTOMER PROFILE */
+
+async function loadCustomerProfile(user){
+
+ customerName=user.displayName||"Customer";
+
+ userNameElement.textContent="Hello, "+customerName;
+ userEmailElement.textContent=user.email||"";
+
+ try{
+
+  const profileRef=doc(db,"users",user.uid);
+  const profileSnap=await getDoc(profileRef);
+
+  if(profileSnap.exists()){
+
+   const profileData=profileSnap.data();
+
+   customerName=
+    profileData.name ||
+    user.displayName ||
+    "Customer";
+
+   userNameElement.textContent="Hello, "+customerName;
+
+   // Mobile number ko booking form mein prefill karein.
+   if(profileData.mobile){
+    document.getElementById("mobile").value=
+     profileData.mobile;
+   }
+
+  }
+
+ }catch(error){
+
+  console.error("Profile loading error:",error);
+
+  // Firestore profile load na hone par Auth name fallback.
+  customerName=user.displayName||"Customer";
+
+  userNameElement.textContent="Hello, "+customerName;
+
+ }
+
+}
+
+
+/* LOGIN CHECK */
+
+onAuthStateChanged(auth,async user=>{
 
  if(isLoggingOut)return;
 
- // Dashboard refresh hone par logout
- if(isPageRefresh && user && !refreshLogoutStarted){
-
-  refreshLogoutStarted=true;
-  currentUser=null;
-
-  if(bookingUnsubscribe){
-   bookingUnsubscribe();
-   bookingUnsubscribe=null;
-  }
-
-  try{
-   await signOut(auth);
-  }catch(error){
-   console.error("Refresh logout error:",error);
-  }
-
-  window.location.replace("index.html");
-  return;
- }
-
  if(!user){
+
   currentUser=null;
 
   if(bookingUnsubscribe){
@@ -259,21 +310,22 @@ onAuthStateChanged(auth, async user => {
 
   window.location.replace("index.html");
   return;
+
  }
 
  currentUser=user;
 
- document.getElementById("userName").textContent=
- "Hello, "+(user.displayName||"Customer");
+ await loadCustomerProfile(user);
 
- document.getElementById("userEmail").textContent=
- user.email||"";
+ if(!currentUser || currentUser.uid!==user.uid)return;
 
  listenBookings();
 
 });
 
-// BACK BUTTON SECURITY
+
+/* BACK BUTTON SECURITY */
+
 window.addEventListener("pageshow",event=>{
 
  if(event.persisted && !auth.currentUser){
@@ -282,12 +334,15 @@ window.addEventListener("pageshow",event=>{
 
 });
 
-// BOOKING FORM
+
+/* BOOKING FORM */
+
 form.addEventListener("submit",async e=>{
 
  e.preventDefault();
 
  if(!currentUser){
+  message.style.color="red";
   message.textContent="Please login first.";
   return;
  }
@@ -303,52 +358,72 @@ form.addEventListener("submit",async e=>{
   return;
  }
 
- if(bookingDate < new Date().toISOString().split("T")[0]){
+ if(bookingDate<getLocalDate()){
   message.style.color="red";
-  message.textContent="Please select a future date.";
+  message.textContent="Please select today or a future date.";
   return;
  }
 
  const submitBtn=form.querySelector("button[type=submit]");
+
  submitBtn.disabled=true;
+
  message.style.color="#168bcb";
  message.textContent="Submitting booking...";
 
  try{
 
   await addDoc(collection(db,"bookings"),{
+
    uid:currentUser.uid,
-   name:currentUser.displayName||"Customer",
+
+   name:customerName,
+
    email:currentUser.email||"",
+
    service:service,
+
    bookingDate:bookingDate,
+
    mobile:mobile,
+
    details:details,
+
    status:"Pending",
+
    paymentStatus:"Unpaid",
+
    createdAt:serverTimestamp()
+
   });
 
   message.style.color="green";
   message.textContent="Booking submitted successfully!";
 
-  const whatsappMessage = [
-    "NEW BOOKING REQUEST",
-    "AKRITI PHOTO STUDIO",
-    "",
-    "Customer Name: " + (currentUser.displayName || "Customer"),
-    "Email: " + (currentUser.email || ""),
-    "Mobile Number: " + mobile,
-    "Service: " + service,
-    "Booking Date: " + bookingDate,
-    "Address / Details: " + (details || "Not provided")
+  const whatsappMessage=[
+   "NEW BOOKING REQUEST",
+   "AKRITI PHOTO STUDIO",
+   "",
+   "Customer Name: "+customerName,
+   "Email: "+(currentUser.email||""),
+   "Mobile Number: "+mobile,
+   "Service: "+service,
+   "Booking Date: "+bookingDate,
+   "Address / Details: "+(details||"Not provided")
   ].join("\n");
 
-  const whatsappURL =
-    "https://wa.me/91825259842?text=" +
-    encodeURIComponent(whatsappMessage);
+  const whatsappURL=
+   "https://wa.me/918825259842?text="+
+   encodeURIComponent(whatsappMessage);
 
   form.reset();
+
+  // Reset ke baad profile mobile number dobara fill karein.
+  const mobileInput=document.getElementById("mobile");
+
+  if(mobileInput.value===""){
+   mobileInput.value=mobile;
+  }
 
   window.location.href=whatsappURL;
 
@@ -365,7 +440,9 @@ form.addEventListener("submit",async e=>{
 
 });
 
-// LIVE BOOKING HISTORY
+
+/* LIVE BOOKING HISTORY */
+
 function listenBookings(){
 
  if(!currentUser)return;
@@ -382,162 +459,218 @@ function listenBookings(){
   where("uid","==",currentUser.uid)
  );
 
- bookingUnsubscribe=onSnapshot(q,snapshot=>{
+ bookingUnsubscribe=onSnapshot(
+  q,
 
-  bookingList.innerHTML="";
+  snapshot=>{
 
-  if(snapshot.empty){
-   bookingList.textContent="No bookings yet.";
-   return;
+   bookingList.innerHTML="";
+
+   if(snapshot.empty){
+
+    bookingList.textContent="No bookings yet.";
+    return;
+
+   }
+
+   const bookingDocs=snapshot.docs.slice();
+
+   bookingDocs.sort((a,b)=>{
+
+    const aTime=a.data().createdAt?.toMillis?.()||0;
+    const bTime=b.data().createdAt?.toMillis?.()||0;
+
+    return bTime-aTime;
+
+   });
+
+   bookingDocs.forEach(docSnap=>{
+
+    const b=docSnap.data();
+
+    const item=document.createElement("div");
+    item.className="booking";
+
+    const title=document.createElement("h3");
+    title.textContent=b.service||"Booking";
+
+    const date=document.createElement("p");
+    date.textContent="Booking Date: "+(b.bookingDate||"");
+
+    const bookingStatus=document.createElement("p");
+    bookingStatus.className="status";
+    bookingStatus.textContent=
+     "Booking Status: "+(b.status||"Pending");
+
+    const paymentStatus=document.createElement("p");
+    paymentStatus.className="status";
+    paymentStatus.textContent=
+     "Payment Status: "+(b.paymentStatus||"Unpaid");
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    /* EDIT BUTTON */
+
+    const editBtn=document.createElement("button");
+
+    editBtn.textContent="Edit";
+    editBtn.className="edit-btn";
+
+    editBtn.onclick=async()=>{
+
+     if(!currentUser || b.uid!==currentUser.uid)return;
+
+     const service=prompt(
+      "Service:",
+      b.service||""
+     );
+
+     if(service===null || !service.trim())return;
+
+     const bookingDate=prompt(
+      "Booking Date (YYYY-MM-DD):",
+      b.bookingDate||""
+     );
+
+     if(bookingDate===null || !bookingDate.trim())return;
+
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(bookingDate.trim())){
+      alert("Please enter date in YYYY-MM-DD format.");
+      return;
+     }
+
+     const mobile=prompt(
+      "Mobile Number:",
+      b.mobile||""
+     );
+
+     if(mobile===null)return;
+
+     if(!/^[0-9]{10}$/.test(mobile.trim())){
+      alert("Enter valid 10 digit mobile number.");
+      return;
+     }
+
+     const details=prompt(
+      "Address / Details:",
+      b.details||""
+     );
+
+     if(details===null)return;
+
+     try{
+
+      editBtn.disabled=true;
+
+      await updateDoc(
+       doc(db,"bookings",docSnap.id),
+       {
+        service:service.trim(),
+        bookingDate:bookingDate.trim(),
+        mobile:mobile.trim(),
+        details:details.trim()
+       }
+      );
+
+      alert("Booking updated successfully!");
+
+     }catch(error){
+
+      alert("Update failed: "+error.message);
+
+     }finally{
+
+      editBtn.disabled=false;
+
+     }
+
+    };
+
+
+    /* DELETE BUTTON */
+
+    const deleteBtn=document.createElement("button");
+
+    deleteBtn.textContent="Delete";
+    deleteBtn.className="delete-btn";
+
+    deleteBtn.onclick=async()=>{
+
+     if(!currentUser || b.uid!==currentUser.uid)return;
+
+     const confirmed=confirm(
+      "Kya aap is booking ko delete karna chahte hain?"
+     );
+
+     if(!confirmed)return;
+
+     try{
+
+      deleteBtn.disabled=true;
+
+      await deleteDoc(
+       doc(db,"bookings",docSnap.id)
+      );
+
+      alert("Booking deleted successfully!");
+
+     }catch(error){
+
+      alert("Delete failed: "+error.message);
+
+     }finally{
+
+      deleteBtn.disabled=false;
+
+     }
+
+    };
+
+    actions.append(editBtn,deleteBtn);
+
+    item.append(
+     title,
+     date,
+     bookingStatus,
+     paymentStatus,
+     actions
+    );
+
+    bookingList.appendChild(item);
+
+   });
+
+  },
+
+  error=>{
+
+   console.error("Booking history error:",error);
+
+   bookingList.textContent=
+    "Could not load live bookings: "+error.message;
+
   }
 
-  snapshot.forEach(docSnap=>{
-
-   const b=docSnap.data();
-
-   const item=document.createElement("div");
-   item.className="booking";
-
-   const title=document.createElement("h3");
-   title.textContent=b.service||"Booking";
-
-   const date=document.createElement("p");
-   date.textContent="Booking Date: "+(b.bookingDate||"");
-
-   const bookingStatus=document.createElement("p");
-   bookingStatus.className="status";
-   bookingStatus.textContent=
-   "Booking Status: "+(b.status||"Pending");
-
-   const paymentStatus=document.createElement("p");
-   paymentStatus.className="status";
-   paymentStatus.textContent=
-   "Payment Status: "+(b.paymentStatus||"Unpaid");
-
-   const actions=document.createElement("div");
-   actions.className="actions";
-
-   // EDIT BUTTON
-   const editBtn=document.createElement("button");
-   editBtn.textContent="Edit";
-   editBtn.className="edit-btn";
-
-   editBtn.onclick=async()=>{
-
-    if(!currentUser || b.uid!==currentUser.uid)return;
-
-    const service=prompt("Service:",b.service||"");
-    if(service===null || !service.trim())return;
-
-    const bookingDate=prompt(
-     "Booking Date (YYYY-MM-DD):",
-     b.bookingDate||""
-    );
-    if(bookingDate===null || !bookingDate.trim())return;
-
-    const mobile=prompt("Mobile Number:",b.mobile||"");
-    if(mobile===null)return;
-
-    if(!/^[0-9]{10}$/.test(mobile.trim())){
-     alert("Enter valid 10 digit mobile number.");
-     return;
-    }
-
-    const details=prompt(
-     "Address / Details:",
-     b.details||""
-    );
-    if(details===null)return;
-
-    try{
-
-     editBtn.disabled=true;
-
-     await updateDoc(doc(db,"bookings",docSnap.id),{
-      service:service.trim(),
-      bookingDate:bookingDate.trim(),
-      mobile:mobile.trim(),
-      details:details.trim()
-     });
-
-     alert("Booking updated successfully!");
-
-    }catch(error){
-
-     alert("Update failed: "+error.message);
-
-    }finally{
-
-     editBtn.disabled=false;
-
-    }
-
-   };
-
-   // DELETE BUTTON
-   const deleteBtn=document.createElement("button");
-   deleteBtn.textContent="Delete";
-   deleteBtn.className="delete-btn";
-
-   deleteBtn.onclick=async()=>{
-
-    if(!currentUser || b.uid!==currentUser.uid)return;
-
-    const confirmed=confirm(
-     "Kya aap is booking ko delete karna chahte hain?"
-    );
-
-    if(!confirmed)return;
-
-    try{
-
-     deleteBtn.disabled=true;
-
-     await deleteDoc(doc(db,"bookings",docSnap.id));
-
-     alert("Booking deleted successfully!");
-
-    }catch(error){
-
-     alert("Delete failed: "+error.message);
-
-    }finally{
-
-     deleteBtn.disabled=false;
-
-    }
-
-   };
-
-   actions.append(editBtn,deleteBtn);
-
-   item.append(
-    title,
-    date,
-    bookingStatus,
-    paymentStatus,
-    actions
-   );
-
-   bookingList.appendChild(item);
-
-  });
-
- },error=>{
-
-  bookingList.textContent=
-  "Could not load live bookings: "+error.message;
-
- });
+ );
 
 }
 
-// LOGOUT
+
+/* LOGOUT */
+
 logoutBtn.addEventListener("click",async()=>{
 
  if(isLoggingOut)return;
 
+ const confirmed=confirm(
+  "Kya aap Logout karna chahte hain?"
+ );
+
+ if(!confirmed)return;
+
  isLoggingOut=true;
+
  logoutBtn.disabled=true;
  logoutBtn.textContent="Logging out...";
 
@@ -549,11 +682,13 @@ logoutBtn.addEventListener("click",async()=>{
  try{
 
   await signOut(auth);
+
   window.location.replace("index.html");
 
  }catch(error){
 
   isLoggingOut=false;
+
   logoutBtn.disabled=false;
   logoutBtn.textContent="Logout";
 
