@@ -1,81 +1,232 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Akriti Studio - Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b65">
+<title>Akriti Photo Studio - Login / Register</title>
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
- font-family:Arial,sans-serif;
- background:#f2f2f2;
- display:flex;
- justify-content:center;
- align-items:center;
+ padding:18px;
  min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:Arial,sans-serif;
+ background:#f3f1f8;
+ color:#17233b;
 }
+
 .container{
- background:white;
- padding:25px;
- width:85%;
- max-width:350px;
- border-radius:12px;
- box-shadow:0 3px 15px #ccc;
-}
-h2{text-align:center;color:#222}
-input,button{
  width:100%;
- padding:13px;
- margin:9px 0;
- border-radius:6px;
+ max-width:410px;
+ background:#fff;
+ padding:28px;
+ border-radius:15px;
+ box-shadow:0 5px 25px rgba(16,43,101,.13);
 }
-input{border:1px solid #ccc}
-button{
- border:none;
- background:#111;
- color:white;
- font-size:16px;
+
+.logo{
+ text-align:center;
+ color:#102b65;
+ font-size:25px;
+ font-weight:bold;
+ margin-bottom:6px;
+}
+
+.subtitle{
+ text-align:center;
+ color:#69758a;
+ margin:0 0 22px;
+ font-size:14px;
+}
+
+.tabs{
+ display:flex;
+ gap:8px;
+ margin-bottom:20px;
+}
+
+.tabs button{
+ flex:1;
+ padding:12px;
+ border:1px solid #dce2ed;
+ border-radius:8px;
+ background:#f5f6fa;
+ color:#102b65;
+ font-weight:bold;
  cursor:pointer;
 }
-button:disabled{opacity:.6}
-#message{text-align:center;color:#d00}
-.switch{text-align:center;margin-top:15px}
-.switch a{color:blue;cursor:pointer}
 
-/* FORGOT PASSWORD POPUP */
-.popup{
- display:none;
- position:fixed;
- inset:0;
- background:rgba(0,0,0,.65);
- justify-content:center;
- align-items:center;
- padding:20px;
- z-index:1000;
+.tabs button.active{
+ background:#102b65;
+ color:white;
 }
-.popup-box{
- background:white;
- width:100%;
- max-width:340px;
- padding:25px;
- border-radius:12px;
- box-shadow:0 3px 15px #555;
-}
-.popup-box h3{
+
+h2{
  text-align:center;
- margin-top:0;
- color:#222;
+ color:#102b65;
+ font-size:21px;
 }
-.popup-box p{
+
+.field{
+ margin-bottom:13px;
+}
+
+label{
+ display:block;
+ font-size:14px;
+ font-weight:bold;
+ margin-bottom:6px;
+ color:#263653;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #d7dce6;
+ border-radius:8px;
+ font-size:15px;
+ outline:none;
+}
+
+input:focus{
+ border-color:#173d83;
+ box-shadow:0 0 0 2px rgba(23,61,131,.10);
+}
+
+.password-wrap{
+ position:relative;
+}
+
+.password-wrap input{
+ padding-right:65px;
+}
+
+.toggle-password{
+ position:absolute;
+ right:8px;
+ top:50%;
+ transform:translateY(-50%);
+ border:0;
+ background:none;
+ color:#173d83;
+ font-weight:bold;
+ cursor:pointer;
+ padding:7px;
+}
+
+.main-btn{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:8px;
+ background:#102b65;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:8px;
+}
+
+.main-btn:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+#message{
  text-align:center;
  font-size:14px;
- color:#555;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+ margin-top:14px;
 }
-#cancelReset{
- background:#777;
+
+.password-info{
+ background:#f6f8fc;
+ border:1px solid #e5e9f0;
+ padding:12px;
+ border-radius:8px;
+ margin-top:9px;
+ font-size:12px;
+ color:#69758a;
+ line-height:1.8;
+}
+
+.password-info p{
+ margin:0;
+}
+
+.password-info .valid{
+ color:#168b45;
+}
+
+.strength{
+ height:6px;
+ background:#e5e9f0;
+ border-radius:10px;
+ margin-top:9px;
+ overflow:hidden;
+}
+
+.strength-bar{
+ height:100%;
+ width:0;
+ background:#dc3545;
+ transition:.2s;
+}
+
+.links{
+ text-align:center;
+ margin-top:16px;
+ font-size:14px;
+}
+
+.links a{
+ color:#173d83;
+ text-decoration:none;
+ font-weight:bold;
+}
+
+.home-link{
+ display:block;
+ text-align:center;
+ margin-top:20px;
+ color:#173d83;
+ text-decoration:none;
+ font-size:14px;
+}
+
+.hidden{
+ display:none!important;
+}
+
+#forgotBox{
+ display:none;
+ margin-top:15px;
+ padding:15px;
+ background:#f6f8fc;
+ border-radius:9px;
+}
+
+#forgotBox button{
+ width:100%;
+ padding:11px;
+ background:#173d83;
+ color:white;
+ border:0;
+ border-radius:7px;
+ margin-top:10px;
+ cursor:pointer;
+}
+
+@media(max-width:400px){
+ .container{padding:21px}
 }
 </style>
 </head>
@@ -83,85 +234,121 @@ button:disabled{opacity:.6}
 <body>
 
 <div class="container">
- <h2 id="heading">Login</h2>
 
- <form id="authForm">
-  <input id="name" type="text"
-   placeholder="Full Name" hidden>
+<div class="logo">AKRITI STUDIO</div>
+<p class="subtitle">Welcome to Akriti Photo Studio</p>
 
-  <input id="email" type="email"
-   placeholder="Email Address" required>
+<div class="tabs">
+ <button type="button" id="loginTab" class="active">Login</button>
+ <button type="button" id="registerTab">Register</button>
+</div>
 
+<h2 id="formTitle">Customer Login</h2>
+
+<form id="authForm">
+
+<div class="field hidden" id="nameField">
+ <label for="name">Full Name</label>
+ <input id="name" type="text" placeholder="Enter your full name"
+ autocomplete="name" maxlength="60">
+</div>
+
+<div class="field hidden" id="mobileField">
+ <label for="mobile">Mobile Number</label>
+ <input id="mobile" type="tel" placeholder="10 digit mobile number"
+ autocomplete="tel-national" inputmode="numeric"
+ maxlength="10">
+</div>
+
+<div class="field">
+ <label for="email">Email Address</label>
+ <input id="email" type="email" placeholder="Enter your email"
+ autocomplete="username" required>
+</div>
+
+<div class="field">
+ <label for="password">Password</label>
+ <div class="password-wrap">
   <input id="password" type="password"
-   placeholder="Password" required>
-
-  <button id="submitBtn" type="submit">Login</button>
- </form>
-
- <p style="text-align:center;">
-  <a href="#" id="forgotPassword" style="color:blue;">
-   Forgot Password?
-  </a>
- </p>
-
- <p id="message"></p>
-
- <div class="switch">
-  <span id="switchText">New user?</span>
-  <a id="switchBtn">Register</a>
+   placeholder="Enter password"
+   autocomplete="current-password" required>
+  <button type="button" class="toggle-password"
+   data-target="password">Show</button>
  </div>
 </div>
 
-<!-- FORGOT PASSWORD POPUP -->
-<div class="popup" id="resetPopup">
- <div class="popup-box">
-  <h3>Forgot Password?</h3>
-
-  <p>Enter Your Registered Email</p>
-
-  <input
-   id="resetEmail"
-   type="email"
-   placeholder="Enter Your Registered Email"
-  >
-
-  <button id="sendReset" type="button">
-   Send Reset Link
-  </button>
-
-  <button id="cancelReset" type="button">
-   Cancel
-  </button>
+<div class="field hidden" id="confirmField">
+ <label for="confirmPassword">Confirm Password</label>
+ <div class="password-wrap">
+  <input id="confirmPassword" type="password"
+   placeholder="Re-enter password"
+   autocomplete="new-password">
+  <button type="button" class="toggle-password"
+   data-target="confirmPassword">Show</button>
  </div>
+</div>
+
+<div id="passwordInfo" class="password-info hidden">
+ <p id="lengthCheck">○ Minimum 8 characters</p>
+ <p id="upperCheck">○ One uppercase letter (A-Z)</p>
+ <p id="lowerCheck">○ One lowercase letter (a-z)</p>
+ <p id="numberCheck">○ One number (0-9)</p>
+ <p id="specialCheck">○ One special character (!@#$...)</p>
+ <div class="strength">
+  <div id="strengthBar" class="strength-bar"></div>
+ </div>
+ <p id="strengthText">Password strength: Not started</p>
+</div>
+
+<button type="submit" id="submitBtn" class="main-btn">
+ Login
+</button>
+
+</form>
+
+<div class="links" id="forgotLink">
+ <a href="#" id="forgotBtn">Forgot Password?</a>
+</div>
+
+<div id="forgotBox">
+ <label for="resetEmail">Enter your registered email</label>
+ <input id="resetEmail" type="email"
+  placeholder="Email Address">
+ <button type="button" id="resetBtn">Send Reset Link</button>
+</div>
+
+<p id="message" role="status" aria-live="polite"></p>
+
+<a href="index.html" class="home-link">← Back to Home</a>
+
 </div>
 
 <script type="module">
 
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-// FIREBASE APP CHECK IMPORT
 import {
  initializeAppCheck,
  ReCaptchaEnterpriseProvider
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 
 import {
  getAuth,
  createUserWithEmailAndPassword,
  signInWithEmailAndPassword,
  updateProfile,
- sendPasswordResetEmail
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+ sendPasswordResetEmail,
+ onAuthStateChanged,
+ setPersistence,
+ browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
  getFirestore,
  doc,
  setDoc
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -175,8 +362,7 @@ const firebaseConfig={
 
 const app=initializeApp(firebaseConfig,"AkritiCustomerApp");
 
-// FIREBASE APP CHECK - reCAPTCHA ENTERPRISE
-const appCheck=initializeAppCheck(app,{
+initializeAppCheck(app,{
  provider:new ReCaptchaEnterpriseProvider(
   "6LeR_FIuAAAAAPzdot6pM6KWA-4PdxxeOKZbHgI0"
  ),
@@ -186,154 +372,291 @@ const appCheck=initializeAppCheck(app,{
 const auth=getAuth(app);
 const db=getFirestore(app);
 
-let isRegister=false;
-
 const form=document.getElementById("authForm");
+const loginTab=document.getElementById("loginTab");
+const registerTab=document.getElementById("registerTab");
+const formTitle=document.getElementById("formTitle");
+const submitBtn=document.getElementById("submitBtn");
+const message=document.getElementById("message");
+
+const nameField=document.getElementById("nameField");
+const mobileField=document.getElementById("mobileField");
+const confirmField=document.getElementById("confirmField");
+const passwordInfo=document.getElementById("passwordInfo");
+const forgotLink=document.getElementById("forgotLink");
+
 const nameInput=document.getElementById("name");
+const mobileInput=document.getElementById("mobile");
 const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
-const message=document.getElementById("message");
-const submitBtn=document.getElementById("submitBtn");
-const forgotPassword=document.getElementById("forgotPassword");
+const confirmInput=document.getElementById("confirmPassword");
 
-const resetPopup=document.getElementById("resetPopup");
-const resetEmail=document.getElementById("resetEmail");
-const sendReset=document.getElementById("sendReset");
-const cancelReset=document.getElementById("cancelReset");
+let isRegister=false;
+let isSubmitting=false;
+let isRedirecting=false;
 
-// LOGIN / REGISTER SWITCH
-document.getElementById("switchBtn").onclick=()=>{
+function showMessage(text,color="#102b65"){
+ message.style.color=color;
+ message.textContent=text;
+}
 
- isRegister=!isRegister;
+function setMode(register){
 
- nameInput.hidden=!isRegister;
- nameInput.required=isRegister;
+ isRegister=register;
 
- document.getElementById("heading").textContent=
- isRegister?"Create Account":"Login";
+ loginTab.classList.toggle("active",!register);
+ registerTab.classList.toggle("active",register);
 
- submitBtn.textContent=
- isRegister?"Register":"Login";
+ nameField.classList.toggle("hidden",!register);
+ mobileField.classList.toggle("hidden",!register);
+ confirmField.classList.toggle("hidden",!register);
+ passwordInfo.classList.toggle("hidden",!register);
 
- document.getElementById("switchText").textContent=
- isRegister?"Already registered?":"New user?";
+ forgotLink.classList.toggle("hidden",register);
 
- document.getElementById("switchBtn").textContent=
- isRegister?"Login":"Register";
+ nameInput.required=register;
+ mobileInput.required=register;
+ confirmInput.required=register;
 
- forgotPassword.style.display=
- isRegister?"none":"inline";
+ passwordInput.autocomplete=register
+  ?"new-password":"current-password";
+
+ formTitle.textContent=register
+  ?"Create Customer Account"
+  :"Customer Login";
+
+ submitBtn.textContent=register
+  ?"Create Account"
+  :"Login";
 
  message.textContent="";
- form.reset();
+}
 
-};
+loginTab.addEventListener("click",()=>setMode(false));
+registerTab.addEventListener("click",()=>setMode(true));
 
-// OPEN FORGOT PASSWORD POPUP
-forgotPassword.onclick=e=>{
+// SHOW / HIDE PASSWORD
+document.querySelectorAll(".toggle-password").forEach(button=>{
+
+ button.addEventListener("click",()=>{
+
+  const target=document.getElementById(button.dataset.target);
+
+  if(target.type==="password"){
+   target.type="text";
+   button.textContent="Hide";
+  }else{
+   target.type="password";
+   button.textContent="Show";
+  }
+
+ });
+
+});
+
+// PASSWORD VALIDATION
+function checkPassword(){
+
+ const p=passwordInput.value;
+
+ const checks={
+  length:p.length>=8,
+  upper:/[A-Z]/.test(p),
+  lower:/[a-z]/.test(p),
+  number:/[0-9]/.test(p),
+  special:/[^A-Za-z0-9]/.test(p)
+ };
+
+ const ids={
+  length:"lengthCheck",
+  upper:"upperCheck",
+  lower:"lowerCheck",
+  number:"numberCheck",
+  special:"specialCheck"
+ };
+
+ Object.keys(checks).forEach(key=>{
+
+  const element=document.getElementById(ids[key]);
+  const labels={
+   length:"Minimum 8 characters",
+   upper:"One uppercase letter (A-Z)",
+   lower:"One lowercase letter (a-z)",
+   number:"One number (0-9)",
+   special:"One special character (!@#$...)"
+  };
+
+  element.className=checks[key]?"valid":"";
+  element.textContent=(checks[key]?"✓ ":"○ ")+labels[key];
+
+ });
+
+ const score=Object.values(checks).filter(Boolean).length;
+ const bar=document.getElementById("strengthBar");
+ const strengthText=document.getElementById("strengthText");
+
+ bar.style.width=(score*20)+"%";
+
+ if(score<=2){
+  bar.style.background="#dc3545";
+  strengthText.textContent="Password strength: Weak";
+ }else if(score<=4){
+  bar.style.background="#d18a00";
+  strengthText.textContent="Password strength: Medium";
+ }else{
+  bar.style.background="#168b45";
+  strengthText.textContent="Password strength: Strong";
+ }
+
+ return Object.values(checks).every(Boolean);
+
+}
+
+passwordInput.addEventListener("input",()=>{
+ if(isRegister)checkPassword();
+});
+
+mobileInput.addEventListener("input",()=>{
+ mobileInput.value=mobileInput.value.replace(/\D/g,"").slice(0,10);
+});
+
+// PASSWORD RESET
+document.getElementById("forgotBtn").addEventListener("click",e=>{
+
  e.preventDefault();
 
- resetEmail.value=emailInput.value.trim();
- resetPopup.style.display="flex";
-};
+ const box=document.getElementById("forgotBox");
+ box.style.display=box.style.display==="block"?"none":"block";
 
-// CLOSE POPUP
-cancelReset.onclick=()=>{
- resetPopup.style.display="none";
-};
+ document.getElementById("resetEmail").value=emailInput.value.trim();
 
-// CLICK OUTSIDE TO CLOSE
-resetPopup.onclick=e=>{
- if(e.target===resetPopup){
-  resetPopup.style.display="none";
- }
-};
+});
 
-// SEND RESET EMAIL
-sendReset.onclick=async()=>{
+document.getElementById("resetBtn").addEventListener("click",async()=>{
 
- const email=resetEmail.value.trim();
+ const resetEmail=document.getElementById("resetEmail").value.trim();
+ const resetBtn=document.getElementById("resetBtn");
 
- if(!email){
-  alert("Please Enter Your Registered Email");
-  resetEmail.focus();
+ if(!resetEmail){
+  showMessage("Please enter your registered email.","red");
   return;
  }
 
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-  alert("Wrong Email");
-  return;
- }
-
- sendReset.disabled=true;
- sendReset.textContent="Sending...";
+ resetBtn.disabled=true;
+ resetBtn.textContent="Sending...";
 
  try{
 
-  await sendPasswordResetEmail(auth,email);
+  await sendPasswordResetEmail(auth,resetEmail);
 
-  resetPopup.style.display="none";
-
-  alert("Password Reset Link Sent! Please Check Your Email.");
+  showMessage("Password reset link sent. Please check your email.","green");
+  document.getElementById("forgotBox").style.display="none";
 
  }catch(error){
 
-  if(error.code==="auth/invalid-email"){
-   alert("Wrong Email");
-  }
-  else if(error.code==="auth/network-request-failed"){
-   alert("Please Check Your Internet Connection");
-  }
-  else{
-   alert("Unable to Send Reset Link. Please Try Again.");
+  if(error.code==="auth/user-not-found"){
+   showMessage("No account found with this email.","red");
+  }else if(error.code==="auth/invalid-email"){
+   showMessage("Please enter a valid email.","red");
+  }else{
+   showMessage("Reset error: "+error.message,"red");
   }
 
  }finally{
 
-  sendReset.disabled=false;
-  sendReset.textContent="Send Reset Link";
+  resetBtn.disabled=false;
+  resetBtn.textContent="Send Reset Link";
 
  }
 
-};
+});
 
-// AUTH FORM
-form.addEventListener("submit",async e=>{
+// AUTH PERSISTENCE AND EXISTING LOGIN CHECK
+async function initializeLogin(){
 
- e.preventDefault();
+ try{
+
+  await setPersistence(auth,browserSessionPersistence);
+
+  onAuthStateChanged(auth,user=>{
+
+   if(user && !isRedirecting){
+
+    isRedirecting=true;
+    showMessage("Already logged in. Opening Home Page...","green");
+
+    window.location.replace("index.html");
+
+   }
+
+  });
+
+ }catch(error){
+
+  showMessage("Firebase initialization error: "+error.message,"red");
+
+ }
+
+}
+
+// LOGIN / REGISTRATION
+form.addEventListener("submit",async event=>{
+
+ event.preventDefault();
+
+ if(isSubmitting)return;
 
  const email=emailInput.value.trim();
  const password=passwordInput.value;
- const name=nameInput.value.trim();
 
  if(!email){
-  alert("Please Enter Email");
+  showMessage("Please enter your email.","red");
   return;
  }
 
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-  alert("Wrong Email");
+  showMessage("Please enter a valid email address.","red");
   return;
+ }
+
+ let fullName="";
+ let mobile="";
+
+ if(isRegister){
+
+  fullName=nameInput.value.trim();
+  mobile=mobileInput.value.trim();
+
+  if(fullName.length<2 || fullName.length>60){
+   showMessage("Please enter your full name (2-60 characters).","red");
+   return;
+  }
+
+  if(!/^[0-9]{10}$/.test(mobile)){
+   showMessage("Please enter a valid 10 digit mobile number.","red");
+   return;
+  }
+
+  if(!checkPassword()){
+   showMessage("Please complete all password requirements.","red");
+   return;
+  }
+
+  if(password!==confirmInput.value){
+   showMessage("Passwords do not match.","red");
+   return;
+  }
+
  }
 
  if(!password){
-  alert("Please Enter Password");
+  showMessage("Please enter your password.","red");
   return;
  }
 
- if(isRegister && !name){
-  alert("Please Enter Full Name");
-  return;
- }
-
- if(isRegister && password.length<6){
-  alert("Password must be at least 6 characters");
-  return;
- }
-
+ isSubmitting=true;
  submitBtn.disabled=true;
- message.style.color="#168bcb";
- message.textContent="Please wait...";
+ showMessage(isRegister?"Creating your account...":"Logging in...");
 
  try{
 
@@ -344,68 +667,64 @@ form.addEventListener("submit",async e=>{
    );
 
    await updateProfile(credential.user,{
-    displayName:name
+    displayName:fullName
    });
 
    await setDoc(doc(db,"users",credential.user.uid),{
-    name:name,
-    email:email,
     uid:credential.user.uid,
+    name:fullName,
+    mobile:mobile,
+    email:email,
     createdAt:new Date()
    });
 
-   alert("Registration Successful!");
+   showMessage("Registration successful! Opening Home Page...","green");
 
   }else{
 
    await signInWithEmailAndPassword(auth,email,password);
 
-   alert("Login Successful!");
+   showMessage("Login successful! Opening Home Page...","green");
 
   }
 
-  message.style.color="green";
-  message.textContent="Please wait...";
-
-  submitBtn.disabled=true;
+  isRedirecting=true;
 
   setTimeout(()=>{
-   window.location.replace("dashboard.html");
-  },500);
+   window.location.replace("index.html");
+  },700);
 
  }catch(error){
 
-  submitBtn.disabled=false;
-  message.textContent="";
+  isRedirecting=false;
 
-  if(error.code==="auth/email-already-in-use"){
-   alert("Email Already Registered");
-  }
-  else if(error.code==="auth/invalid-email"){
-   alert("Wrong Email");
-  }
-  else if(error.code==="auth/user-not-found"){
-   alert("Wrong Email");
-  }
-  else if(error.code==="auth/wrong-password"){
-   alert("Wrong Password");
-  }
-  else if(error.code==="auth/invalid-credential"){
-   alert("Wrong Password");
-  }
-  else if(error.code==="auth/weak-password"){
-   alert("Password must be at least 6 characters");
-  }
-  else if(error.code==="auth/network-request-failed"){
-   alert("Please Check Your Internet Connection");
-  }
-  else{
-   alert("Error: "+error.message);
-  }
+  const errors={
+   "auth/email-already-in-use":"This email is already registered. Please login.",
+   "auth/invalid-email":"Please enter a valid email address.",
+   "auth/weak-password":"Please choose a stronger password.",
+   "auth/user-not-found":"Account not found. Please register first.",
+   "auth/wrong-password":"Incorrect password. Please try again.",
+   "auth/invalid-credential":"Incorrect email or password.",
+   "auth/too-many-requests":"Too many attempts. Please try again later.",
+   "auth/network-request-failed":"Please check your internet connection.",
+   "permission-denied":"Account created, but profile could not be saved. Please contact support."
+  };
+
+  showMessage(
+   errors[error.code]||"Error: "+error.message,
+   "red"
+  );
+
+ }finally{
+
+  isSubmitting=false;
+  submitBtn.disabled=false;
 
  }
 
 });
+
+initializeLogin();
 
 </script>
 
