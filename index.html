@@ -118,7 +118,6 @@
 
   <header class="site-header">
 
-    <!-- NEW GOLDEN CAMERA LOGO -->
     <a class="brand" href="#home" aria-label="Akriti Photo Studio home">
       <img
         class="brand-logo"
@@ -245,40 +244,38 @@
       </div>
 
       <div class="gallery-grid">
+
         <div class="gallery-item gallery-tall">
-          <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85" alt="Indian wedding couple" loading="lazy">
+          <img src="wedding1.jpg" alt="Akriti Wedding Photography 1" loading="lazy">
           <span>Village Wedding</span>
         </div>
 
         <div class="gallery-item">
-          <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=800&q=85" alt="Wedding celebration" loading="lazy">
+          <img src="wedding2.jpg" alt="Akriti Wedding Photography 2" loading="lazy">
           <span>Wedding Celebration</span>
         </div>
 
         <div class="gallery-item">
-          <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=85" alt="Wedding ceremony" loading="lazy">
+          <img src="wedding3.jpg" alt="Akriti Wedding Photography 3" loading="lazy">
           <span>Wedding Moments</span>
         </div>
 
         <div class="gallery-item">
-          <img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=800&q=85" alt="Wedding couple photography" loading="lazy">
+          <img src="wedding4.jpg" alt="Akriti Wedding Photography 4" loading="lazy">
           <span>Couple Photography</span>
         </div>
 
         <div class="gallery-item">
-          <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=85" alt="Wedding decoration" loading="lazy">
+          <img src="wedding5.jpg" alt="Akriti Wedding Photography 5" loading="lazy">
           <span>Wedding Decoration</span>
         </div>
 
         <div class="gallery-item">
-          <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=85" alt="Wedding event" loading="lazy">
+          <img src="wedding6.jpg" alt="Akriti Wedding Photography 6" loading="lazy">
           <span>Special Events</span>
         </div>
-      </div>
 
-      <p class="gallery-disclaimer">
-        Note: These are sample demo photographs, not original photographs of Akriti Photo Studio.
-      </p>
+      </div>
     </section>
 
     <!-- BOOKING -->
@@ -423,11 +420,9 @@
 
     const ADMIN_UID = "RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
-    // Customer Firebase app
     const customerApp = initializeApp(firebaseConfig, "AkritiCustomerApp");
     const customerAuth = getAuth(customerApp);
 
-    // Admin Firebase app
     const adminApp = initializeApp(firebaseConfig, "AkritiAdminApp");
     const adminAuth = getAuth(adminApp);
 
