@@ -46,6 +46,7 @@
       }
     }
 
+    /* Gallery */
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -57,6 +58,7 @@
       overflow: hidden;
       border-radius: 12px;
       min-height: 220px;
+      cursor: zoom-in;
     }
 
     .gallery-item img {
@@ -80,6 +82,7 @@
       color: white;
       font-weight: 700;
       background: linear-gradient(transparent, rgba(0,0,0,.85));
+      pointer-events: none;
     }
 
     .gallery-item.gallery-tall img {
@@ -109,6 +112,122 @@
 
       .gallery-item.gallery-tall img {
         height: 370px;
+      }
+    }
+
+    /* Premium Full Screen Photo Viewer */
+    .gallery-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(5, 12, 28, 0.96);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gallery-lightbox.active {
+      display: flex;
+    }
+
+    .gallery-lightbox-content {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      text-align: center;
+    }
+
+    .gallery-lightbox img {
+      display: block;
+      max-width: 100%;
+      max-height: 78vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      margin: auto;
+    }
+
+    .gallery-lightbox-caption {
+      color: #fff;
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+
+    .gallery-lightbox button {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.25);
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255,255,255,.15);
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .25s ease;
+      z-index: 2;
+    }
+
+    .gallery-lightbox button:hover {
+      background: #d7b66c;
+      color: #102b65;
+    }
+
+    .gallery-lightbox-close {
+      top: -55px;
+      right: 0;
+      font-size: 30px !important;
+    }
+
+    .gallery-lightbox-prev,
+    .gallery-lightbox-next {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .gallery-lightbox-prev {
+      left: 12px;
+    }
+
+    .gallery-lightbox-next {
+      right: 12px;
+    }
+
+    @media(max-width:600px) {
+      .gallery-lightbox {
+        padding: 12px;
+      }
+
+      .gallery-lightbox img {
+        max-height: 72vh;
+      }
+
+      .gallery-lightbox button {
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+      }
+
+      .gallery-lightbox-close {
+        top: -48px;
+      }
+
+      .gallery-lightbox-prev {
+        left: 5px;
+      }
+
+      .gallery-lightbox-next {
+        right: 5px;
+      }
+
+      .gallery-lightbox-caption {
+        font-size: 14px;
       }
     }
   </style>
@@ -276,6 +395,54 @@
         </div>
 
       </div>
+
+      <!-- FULL SCREEN PHOTO VIEWER -->
+      <div
+        class="gallery-lightbox"
+        id="galleryLightbox"
+        aria-hidden="true"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Wedding photo viewer"
+      >
+
+        <div class="gallery-lightbox-content">
+
+          <button
+            class="gallery-lightbox-close"
+            id="galleryClose"
+            type="button"
+            aria-label="Close photo viewer"
+          >×</button>
+
+          <button
+            class="gallery-lightbox-prev"
+            id="galleryPrev"
+            type="button"
+            aria-label="Previous photo"
+          >‹</button>
+
+          <img
+            id="lightboxImage"
+            src=""
+            alt="Wedding Photography"
+          >
+
+          <button
+            class="gallery-lightbox-next"
+            id="galleryNext"
+            type="button"
+            aria-label="Next photo"
+          >›</button>
+
+          <div
+            class="gallery-lightbox-caption"
+            id="lightboxCaption"
+          ></div>
+
+        </div>
+      </div>
+
     </section>
 
     <!-- BOOKING -->
@@ -399,6 +566,89 @@
   </footer>
 
   <script src="script.js?v=2"></script>
+
+  <!-- GALLERY PHOTO VIEWER SCRIPT -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      const galleryItems = document.querySelectorAll(".gallery-item");
+      const lightbox = document.getElementById("galleryLightbox");
+      const lightboxImage = document.getElementById("lightboxImage");
+      const lightboxCaption = document.getElementById("lightboxCaption");
+
+      const closeBtn = document.getElementById("galleryClose");
+      const prevBtn = document.getElementById("galleryPrev");
+      const nextBtn = document.getElementById("galleryNext");
+
+      let currentIndex = 0;
+
+      function showPhoto(index) {
+        currentIndex = (index + galleryItems.length) % galleryItems.length;
+
+        const item = galleryItems[currentIndex];
+        const img = item.querySelector("img");
+        const caption = item.querySelector("span");
+
+        lightboxImage.src = img.src;
+        lightboxImage.alt = img.alt;
+        lightboxCaption.textContent = caption ? caption.textContent : "";
+      }
+
+      function openViewer(index) {
+        showPhoto(index);
+        lightbox.classList.add("active");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        closeBtn.focus();
+      }
+
+      function closeViewer() {
+        lightbox.classList.remove("active");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        lightboxImage.src = "";
+      }
+
+      galleryItems.forEach(function (item, index) {
+        item.addEventListener("click", function () {
+          openViewer(index);
+        });
+      });
+
+      closeBtn.addEventListener("click", closeViewer);
+
+      prevBtn.addEventListener("click", function () {
+        showPhoto(currentIndex - 1);
+      });
+
+      nextBtn.addEventListener("click", function () {
+        showPhoto(currentIndex + 1);
+      });
+
+      lightbox.addEventListener("click", function (event) {
+        if (event.target === lightbox) {
+          closeViewer();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!lightbox.classList.contains("active")) return;
+
+        if (event.key === "Escape") {
+          closeViewer();
+        }
+
+        if (event.key === "ArrowLeft") {
+          showPhoto(currentIndex - 1);
+        }
+
+        if (event.key === "ArrowRight") {
+          showPhoto(currentIndex + 1);
+        }
+      });
+
+    });
+  </script>
 
   <!-- FIREBASE LOGIN STATUS -->
   <script type="module">
