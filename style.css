@@ -95,7 +95,9 @@ color:#43516a
 }
 
 .site-header nav a:hover,
-.text-link:hover{color:#b18b42}
+.text-link:hover{
+color:#b18b42
+}
 
 .header-cta{
 background:var(--navy);
@@ -114,9 +116,18 @@ font-size:25px;
 color:var(--navy)
 }
 
+/* HERO SECTION - YOUR OWN PHOTO */
+
 .hero{
 min-height:590px;
-background:linear-gradient(90deg,#081a3be8 0%,#102b658c 53%,#102b6520 100%),url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=90") center 45%/cover;
+background:
+linear-gradient(
+90deg,
+rgba(8,26,59,.88) 0%,
+rgba(16,43,101,.60) 53%,
+rgba(16,43,101,.20) 100%
+),
+url("hero-photo.webp") center 38%/cover;
 position:relative;
 display:flex;
 align-items:center;
@@ -130,7 +141,8 @@ z-index:1;
 max-width:650px
 }
 
-.eyebrow,.section-kicker{
+.eyebrow,
+.section-kicker{
 font-size:10px;
 letter-spacing:3px;
 font-weight:700;
@@ -180,8 +192,16 @@ transition:.2s
 }
 
 .btn:hover{transform:translateY(-2px)}
-.btn-gold{background:var(--gold);color:#12264c}
-.btn-outline{border:1px solid #ffffffa6;color:#fff}
+
+.btn-gold{
+background:var(--gold);
+color:#12264c
+}
+
+.btn-outline{
+border:1px solid #ffffffa6;
+color:#fff
+}
 
 .hero-note{
 position:absolute;
@@ -397,9 +417,15 @@ outline:none
 
 .form-row input:focus,
 .form-row select:focus,
-.form-row textarea:focus{border-color:#6e88bd}
+.form-row textarea:focus{
+border-color:#6e88bd
+}
 
-.btn-blue{background:var(--navy);color:#fff}
+.btn-blue{
+background:var(--navy);
+color:#fff
+}
+
 .full{width:100%}
 
 .form-note{
@@ -447,6 +473,7 @@ color:#c5d0e4
 }
 
 .contact{text-align:center}
+
 .contact h2{margin:18px 0 40px}
 
 .contact-grid{
@@ -492,7 +519,9 @@ font-size:10px
 }
 
 footer .brand{color:#fff}
+
 footer p{margin:0}
+
 footer>a:last-child{color:var(--gold)}
 
 /* FOOTER LOGO */
@@ -509,10 +538,15 @@ display:block
 /* TABLET */
 
 @media(max-width:950px){
+
 .site-header{padding:0 4%}
+
 .site-header nav{gap:14px}
+
 .service-grid{grid-template-columns:repeat(3,1fr)}
+
 .section{padding:75px 6%}
+
 }
 
 /* MOBILE */
@@ -556,12 +590,13 @@ font-size:10px
 .hero{
 min-height:570px;
 padding:70px 7%;
-background-position:58% center
+background-position:58% 38%;
 }
 
 .hero-note{display:none}
 
-.intro-grid,.booking{
+.intro-grid,
+.booking{
 grid-template-columns:1fr;
 gap:25px
 }
@@ -619,6 +654,9 @@ width:100%
 }
 
 @media(max-width:390px){
+
 .service-grid{grid-template-columns:1fr}
+
 .header-cta{display:none}
+
 }
