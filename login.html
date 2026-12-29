@@ -140,6 +140,13 @@ button:disabled{opacity:.6}
 import {initializeApp} from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
+// FIREBASE APP CHECK IMPORT
+import {
+ initializeAppCheck,
+ ReCaptchaEnterpriseProvider
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+
 import {
  getAuth,
  createUserWithEmailAndPassword,
@@ -162,11 +169,20 @@ const firebaseConfig={
  projectId:"akriti-photo-studio",
  storageBucket:"akriti-photo-studio.firebasestorage.app",
  messagingSenderId:"189183338386",
- appId:"1:189183338386:web:c7421ea3bd24833ff9434b",
+ appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
  measurementId:"G-Z2R6N5YZ10"
 };
 
 const app=initializeApp(firebaseConfig,"AkritiCustomerApp");
+
+// FIREBASE APP CHECK - reCAPTCHA ENTERPRISE
+const appCheck=initializeAppCheck(app,{
+ provider:new ReCaptchaEnterpriseProvider(
+  "6LeR_FIuAAAAAPzdot6pM6KWA-4PdxxeOKZbHgI0"
+ ),
+ isTokenAutoRefreshEnabled:true
+});
+
 const auth=getAuth(app);
 const db=getFirestore(app);
 
