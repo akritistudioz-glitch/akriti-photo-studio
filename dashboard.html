@@ -198,7 +198,7 @@ const firebaseConfig={
  projectId:"akriti-photo-studio",
  storageBucket:"akriti-photo-studio.firebasestorage.app",
  messagingSenderId:"189183338386",
- appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
+ appId:"1:189183338386:web:c7421ea3bd24833ff9434b",
  measurementId:"G-Z2R6N5YZ10"
 };
 
@@ -221,6 +221,29 @@ let currentUser=null;
 let customerName="Customer";
 let bookingUnsubscribe=null;
 let isLoggingOut=false;
+let activeSessionUnsubscribe=null;
+let profileLoadedUid=null;
+
+const SESSION_KEY_PREFIX="akriti_customer_session_";
+
+function invalidateCustomerSession(){
+ if(isLoggingOut)return;
+ isLoggingOut=true;
+ currentUser=null;
+
+ if(bookingUnsubscribe){
+  bookingUnsubscribe();
+  bookingUnsubscribe=null;
+ }
+
+ if(activeSessionUnsubscribe){
+  activeSessionUnsubscribe();
+  activeSessionUnsubscribe=null;
+ }
+
+ bookingList.textContent="Your account was signed in on another device. This session is no longer active.";
+ window.location.replace("index.html");
+}
 
 const form=document.getElementById("bookingForm");
 const message=document.getElementById("message");
@@ -293,33 +316,79 @@ async function loadCustomerProfile(user){
 }
 
 
-/* LOGIN CHECK */
+/* CUSTOMER SINGLE SESSION CHECK */
 
-onAuthStateChanged(auth,async user=>{
+onAuthStateChanged(auth, user => {
 
  if(isLoggingOut)return;
 
  if(!user){
-
   currentUser=null;
+  profileLoadedUid=null;
 
   if(bookingUnsubscribe){
    bookingUnsubscribe();
    bookingUnsubscribe=null;
   }
 
+  if(activeSessionUnsubscribe){
+   activeSessionUnsubscribe();
+   activeSessionUnsubscribe=null;
+  }
+
   window.location.replace("index.html");
   return;
-
  }
 
  currentUser=user;
 
- await loadCustomerProfile(user);
+ const sessionId=sessionStorage.getItem(
+  SESSION_KEY_PREFIX+user.uid
+ );
 
- if(!currentUser || currentUser.uid!==user.uid)return;
+ if(!sessionId){
+  invalidateCustomerSession();
+  return;
+ }
 
- listenBookings();
+ if(activeSessionUnsubscribe){
+  activeSessionUnsubscribe();
+  activeSessionUnsubscribe=null;
+ }
+
+ activeSessionUnsubscribe=onSnapshot(
+  doc(db,"activeSessions",user.uid),
+
+  async snapshot=>{
+
+   if(!currentUser||currentUser.uid!==user.uid)return;
+
+   const activeSession=snapshot.exists()
+    ?snapshot.data()
+    :null;
+
+   if(!activeSession||activeSession.sessionId!==sessionId){
+    invalidateCustomerSession();
+    return;
+   }
+
+   if(profileLoadedUid!==user.uid){
+    profileLoadedUid=user.uid;
+
+    await loadCustomerProfile(user);
+
+    if(!currentUser||currentUser.uid!==user.uid)return;
+
+    listenBookings();
+   }
+
+  },
+
+  error=>{
+   console.error("Active session listener error:",error);
+   invalidateCustomerSession();
+  }
+ );
 
 });
 
@@ -677,6 +746,11 @@ logoutBtn.addEventListener("click",async()=>{
  if(bookingUnsubscribe){
   bookingUnsubscribe();
   bookingUnsubscribe=null;
+ }
+
+ if(activeSessionUnsubscribe){
+  activeSessionUnsubscribe();
+  activeSessionUnsubscribe=null;
  }
 
  try{
