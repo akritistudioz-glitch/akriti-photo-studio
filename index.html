@@ -832,6 +832,9 @@ document.addEventListener("DOMContentLoaded", function () {
   const prevBtn = document.getElementById("galleryPrev");
   const nextBtn = document.getElementById("galleryNext");
 
+  if (!lightbox || !lightboxImage || !lightboxCaption ||
+      !closeBtn || !prevBtn || !nextBtn) return;
+
   let currentIndex = 0;
 
   function showPhoto(index) {
@@ -842,6 +845,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const item = galleryItems[currentIndex];
     const img = item.querySelector("img");
     const caption = item.querySelector("span");
+
+    if (!img) return;
 
     lightboxImage.src = img.src;
     lightboxImage.alt = img.alt;
@@ -897,12 +902,11 @@ document.addEventListener("DOMContentLoaded", function () {
 <!-- FIREBASE AUTH + CUSTOMER REVIEWS -->
 <script type="module">
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
 import {
-  initializeAppCheck,
-  ReCaptchaEnterpriseProvider
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+  initializeApp,
+  getApps,
+  getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -913,15 +917,15 @@ import {
   getFirestore,
   collection,
   addDoc,
-  getDocs,
   query,
   where,
-  serverTimestamp
+  serverTimestamp,
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+  apiKey: "AIzaSyDMxR-xUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
   authDomain: "akriti-photo-studio.firebaseapp.com",
   projectId: "akriti-photo-studio",
   storageBucket: "akriti-photo-studio.firebasestorage.app",
@@ -933,22 +937,23 @@ const firebaseConfig = {
 // ADMIN UID
 const ADMIN_UID = "RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
-// CUSTOMER FIREBASE APP
-const customerApp = initializeApp(firebaseConfig, "AkritiCustomerApp");
+// SAFE FIREBASE APP INITIALIZATION
+function getOrCreateApp(appName) {
+  const existingApp = getApps().find(app => app.name === appName);
 
-// APP CHECK
-const appCheck = initializeAppCheck(customerApp, {
-  provider: new ReCaptchaEnterpriseProvider(
-    "6LeR_FIuAAAAAPzdot6pM6KWA-4PdxxeOKZbHgI0"
-  ),
-  isTokenAutoRefreshEnabled: true
-});
+  return existingApp || initializeApp(firebaseConfig, appName);
+}
+
+// CUSTOMER FIREBASE APP
+const customerApp = getOrCreateApp("AkritiCustomerApp");
+
+// ADMIN FIREBASE APP
+const adminApp = getOrCreateApp("AkritiAdminApp");
 
 // CUSTOMER AUTH
 const customerAuth = getAuth(customerApp);
 
-// ADMIN APP
-const adminApp = initializeApp(firebaseConfig, "AkritiAdminApp");
+// ADMIN AUTH
 const adminAuth = getAuth(adminApp);
 
 // FIRESTORE
@@ -1013,12 +1018,16 @@ const approvedReviews = document.getElementById("approvedReviews");
 
 // REVIEW MESSAGE
 function showReviewMessage(message, type) {
+  if (!reviewFormMessage) return;
+
   reviewFormMessage.textContent = message;
   reviewFormMessage.className = "review-form-message " + type;
 }
 
 // DISPLAY APPROVED REVIEWS
 function displayReviews(reviews) {
+
+  if (!approvedReviews) return;
 
   approvedReviews.replaceChildren();
 
@@ -1078,115 +1087,124 @@ function displayReviews(reviews) {
   });
 }
 
-// LOAD APPROVED REVIEWS
-async function loadApprovedReviews() {
+// REAL-TIME APPROVED REVIEWS
+function loadApprovedReviews() {
+
+  if (!approvedReviews) return;
 
   approvedReviews.textContent = "Loading customer reviews...";
 
-  try {
+  const reviewsQuery = query(
+    collection(db, "reviews"),
+    where("status", "==", "approved")
+  );
 
-    const reviewsQuery = query(
-      collection(db, "reviews"),
-      where("status", "==", "approved")
-    );
+  onSnapshot(
+    reviewsQuery,
+    (snapshot) => {
 
-    const snapshot = await getDocs(reviewsQuery);
+      const reviews = snapshot.docs.map((document) => ({
+        id: document.id,
+        ...document.data()
+      }));
 
-    const reviews = snapshot.docs.map((document) => ({
-      id: document.id,
-      ...document.data()
-    }));
+      reviews.sort((a, b) => {
+        const dateA = a.createdAt && a.createdAt.toMillis
+          ? a.createdAt.toMillis() : 0;
 
-    reviews.sort((a, b) => {
-      const dateA = a.createdAt && a.createdAt.toMillis
-        ? a.createdAt.toMillis() : 0;
+        const dateB = b.createdAt && b.createdAt.toMillis
+          ? b.createdAt.toMillis() : 0;
 
-      const dateB = b.createdAt && b.createdAt.toMillis
-        ? b.createdAt.toMillis() : 0;
+        return dateB - dateA;
+      });
 
-      return dateB - dateA;
-    });
+      displayReviews(reviews);
+    },
+    (error) => {
+      console.error("Real-time review loading error:", error);
 
-    displayReviews(reviews);
-
-  } catch (error) {
-    console.error("Review loading error:", error);
-    approvedReviews.textContent =
-      "Reviews could not be loaded right now. Please try again later.";
-  }
+      approvedReviews.textContent =
+        "Reviews could not be loaded right now. Please try again later.";
+    }
+  );
 }
 
 // SUBMIT REVIEW
-reviewForm.addEventListener("submit", async function (event) {
+if (reviewForm) {
 
-  event.preventDefault();
+  reviewForm.addEventListener("submit", async function (event) {
 
-  const name = reviewName.value.trim();
-  const rating = Number(reviewRating.value);
-  const review = reviewMessage.value.trim();
+    event.preventDefault();
 
-  if (name.length < 2 || name.length > 60) {
-    showReviewMessage(
-      "Please enter a name between 2 and 60 characters.",
-      "error"
-    );
-    return;
-  }
+    const name = reviewName.value.trim();
+    const rating = Number(reviewRating.value);
+    const review = reviewMessage.value.trim();
 
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    showReviewMessage(
-      "Please select a valid star rating.",
-      "error"
-    );
-    return;
-  }
+    if (name.length < 2 || name.length > 60) {
+      showReviewMessage(
+        "Please enter a name between 2 and 60 characters.",
+        "error"
+      );
+      return;
+    }
 
-  if (review.length < 5 || review.length > 1000) {
-    showReviewMessage(
-      "Your review must be between 5 and 1000 characters.",
-      "error"
-    );
-    return;
-  }
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      showReviewMessage(
+        "Please select a valid star rating.",
+        "error"
+      );
+      return;
+    }
 
-  reviewSubmitButton.disabled = true;
-  reviewSubmitButton.textContent = "Submitting...";
+    if (review.length < 5 || review.length > 1000) {
+      showReviewMessage(
+        "Your review must be between 5 and 1000 characters.",
+        "error"
+      );
+      return;
+    }
 
-  try {
+    reviewSubmitButton.disabled = true;
+    reviewSubmitButton.textContent = "Submitting...";
 
-    await addDoc(collection(db, "reviews"), {
-      name: name,
-      rating: rating,
-      review: review,
-      status: "pending",
-      createdAt: serverTimestamp()
-    });
+    try {
 
-    reviewForm.reset();
+      await addDoc(collection(db, "reviews"), {
+        name: name,
+        rating: rating,
+        review: review,
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
 
-    showReviewMessage(
-      "Thank you! Your review has been submitted successfully. It will appear on the website after Admin approval.",
-      "success"
-    );
+      reviewForm.reset();
 
-  } catch (error) {
+      showReviewMessage(
+        "Thank you! Your review has been submitted successfully. It will appear on the website after Admin approval.",
+        "success"
+      );
 
-    console.error("Review submission error:", error);
+    } catch (error) {
 
-    showReviewMessage(
-      "Sorry, your review could not be submitted. Please check your internet connection and try again.",
-      "error"
-    );
+      console.error("Review submission error:", error);
 
-  } finally {
+      showReviewMessage(
+        "Sorry, your review could not be submitted. Please check your internet connection and try again.",
+        "error"
+      );
 
-    reviewSubmitButton.disabled = false;
-    reviewSubmitButton.textContent = "Submit Your Review";
+    } finally {
 
-  }
-});
+      reviewSubmitButton.disabled = false;
+      reviewSubmitButton.textContent = "Submit Your Review";
 
-// LOAD REVIEWS
+    }
+
+  });
+
+}
+
+// START REAL-TIME REVIEWS
 loadApprovedReviews();
 
 </script>
