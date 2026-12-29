@@ -89,8 +89,8 @@
 <a href="#reviews">Reviews</a>
 <a href="#booking">Booking</a>
 <a href="#contact">Contact</a>
-<a href="admin-login.html" id="adminLoginNav">Admin Login</a>
-<a href="login.html" id="authNav">Register / Login</a>
+<a href="admin-login.html" id="adminLoginNav" style="display:none;">Admin Login</a>
+<a href="login.html" id="authNav" style="display:none;">Register / Login</a>
 <a href="dashboard.html" id="dashboardNav" style="display:none;">Profile</a>
 <a href="admin.html" id="adminProfileNav" style="display:none;">Admin Profile</a>
 </nav>
@@ -426,6 +426,7 @@ const dashboardLink = document.getElementById("dashboardNav");
 
 let customerUser = null;
 let adminUser = null;
+let customerAuthReady = false;
 
 const SESSION_KEY_PREFIX = "akriti_customer_session_";
 let activeSessionUnsubscribe = null;
@@ -440,15 +441,24 @@ function stopActiveSessionListener() {
 function checkCustomerActiveSession(user) {
   stopActiveSessionListener();
   customerUser = null;
+  customerAuthReady = false;
   updateNavigation();
 
-  if (!user) return;
+  if (!user) {
+    customerAuthReady = true;
+    updateNavigation();
+    return;
+  }
 
   const sessionId = sessionStorage.getItem(
     SESSION_KEY_PREFIX + user.uid
   );
 
-  if (!sessionId) return;
+  if (!sessionId) {
+    customerAuthReady = true;
+    updateNavigation();
+    return;
+  }
 
   activeSessionUnsubscribe = onSnapshot(
     doc(db, "activeSessions", user.uid),
@@ -462,11 +472,13 @@ function checkCustomerActiveSession(user) {
           ? user
           : null;
 
+      customerAuthReady = true;
       updateNavigation();
     },
     error => {
       console.error("Active session listener error:", error);
       customerUser = null;
+      customerAuthReady = true;
       updateNavigation();
     }
   );
@@ -480,6 +492,15 @@ function updateNavigation() {
 
   const isCustomer =
     !!customerUser && !isAdmin;
+
+  // Avoid showing Login/Register before Firebase and the active-session check finish.
+  if (!customerAuthReady) {
+    if (adminLoginLink) adminLoginLink.style.display = "none";
+    if (authLink) authLink.style.display = "none";
+    if (dashboardLink) dashboardLink.style.display = "none";
+    if (adminProfileLink) adminProfileLink.style.display = isAdmin ? "" : "none";
+    return;
+  }
 
   if (adminLoginLink) {
     adminLoginLink.style.display =
