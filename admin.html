@@ -8,6 +8,7 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  font-family:Arial,sans-serif;
  background:#f3f1f8;
@@ -15,13 +16,16 @@ body{
  padding:15px;
  color:#333;
 }
+
 .container{max-width:850px;margin:auto}
+
 header{
- background:#642db5;
+ background:#102b65;
  color:white;
  padding:20px;
  border-radius:12px;
 }
+
 .card{
  background:white;
  padding:18px;
@@ -29,8 +33,9 @@ header{
  border-radius:12px;
  box-shadow:0 2px 8px #ddd;
 }
+
 button{
- background:#642db5;
+ background:#102b65;
  color:white;
  padding:10px 13px;
  border:0;
@@ -38,9 +43,11 @@ button{
  margin:4px 2px;
  cursor:pointer;
 }
+
 .approve,.paid{background:#168b45}
-.reject{background:#d93636}
+.reject,.delete{background:#d93636}
 .unpaid{background:#d18a00}
+
 .booking{
  border:1px solid #ddd;
  padding:14px;
@@ -48,8 +55,50 @@ button{
  margin-top:12px;
  overflow-wrap:anywhere;
 }
+
 .booking p{margin:8px 0}
 .status{font-weight:bold}
+
+.review-card{
+ border:1px solid #e5e9f0;
+ border-left:4px solid #d7b66c;
+ padding:15px;
+ border-radius:9px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+ background:#fff;
+}
+
+.review-card h3{
+ margin:0 0 8px;
+ color:#102b65;
+}
+
+.review-stars{
+ color:#d7b66c;
+ font-size:20px;
+ letter-spacing:2px;
+}
+
+.review-message{
+ line-height:1.6;
+ margin:10px 0;
+}
+
+.review-status{
+ font-weight:bold;
+ color:#d18a00;
+}
+
+.review-status.approved{
+ color:#168b45;
+}
+
+.empty-message{
+ color:#69758a;
+ padding:12px 0;
+}
+
 </style>
 </head>
 
@@ -83,6 +132,17 @@ Back to Home
 <div id="users">Loading...</div>
 </div>
 
+<!-- CUSTOMER REVIEWS MANAGEMENT -->
+<div class="card">
+<h3>⭐ Customer Reviews Management</h3>
+
+<p>यहाँ सभी Customer Reviews दिखाई देंगे। Approve करने पर Review वेबसाइट पर प्रकाशित किया जा सकेगा।</p>
+
+<button id="refreshReviews">Refresh Reviews</button>
+
+<div id="reviews">Loading reviews...</div>
+</div>
+
 </div>
 
 <script type="module">
@@ -102,7 +162,8 @@ import {
  collection,
  getDocs,
  doc,
- updateDoc
+ updateDoc,
+ deleteDoc
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -112,7 +173,7 @@ authDomain:"akriti-photo-studio.firebaseapp.com",
 projectId:"akriti-photo-studio",
 storageBucket:"akriti-photo-studio.firebasestorage.app",
 messagingSenderId:"189183338386",
-appId:"1:189183338386:web:c7421ea3bd24833ff9434b"
+appId:"1:183183338386:web:c7421ea3bd24833ff9434b"
 };
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
@@ -128,13 +189,15 @@ const db=getFirestore(adminApp);
 const status=document.getElementById("status");
 const users=document.getElementById("users");
 const bookings=document.getElementById("bookings");
+const reviews=document.getElementById("reviews");
 const logout=document.getElementById("logout");
+
 const refreshBookings=document.getElementById("refreshBookings");
+const refreshReviews=document.getElementById("refreshReviews");
 
 let isAdmin=false;
 
 // Allow only the first entry after successful login.
-// Refreshing the page will not preserve this permission.
 const allowedEntry =
  sessionStorage.getItem("akritiAdminEnterOnce")==="yes";
 
@@ -150,7 +213,6 @@ if(!allowedEntry){
 
 }else{
 
- // ADMIN LOGIN CHECK
  onAuthStateChanged(auth,async(user)=>{
 
   if(!user){
@@ -177,6 +239,7 @@ if(!allowedEntry){
 
   await loadUsers();
   await loadBookings();
+  await loadReviews();
 
  });
 
@@ -338,8 +401,155 @@ async function updateBooking(bookingId,changes){
 
 }
 
-// REFRESH BOOKINGS
+// LOAD CUSTOMER REVIEWS
+async function loadReviews(){
+
+ if(!isAdmin)return;
+
+ reviews.textContent="Loading reviews...";
+
+ try{
+
+  const snapshot=await getDocs(collection(db,"reviews"));
+
+  reviews.innerHTML="";
+
+  if(snapshot.empty){
+
+   reviews.textContent="No customer reviews found.";
+   return;
+
+  }
+
+  snapshot.forEach(reviewDoc=>{
+
+   const r=reviewDoc.data();
+
+   const item=document.createElement("div");
+   item.className="review-card";
+
+   const name=document.createElement("h3");
+   name.textContent=r.name||"Customer";
+
+   const stars=document.createElement("div");
+   stars.className="review-stars";
+
+   const rating=Math.max(0,Math.min(5,Number(r.rating)||0));
+   stars.textContent="★".repeat(rating)+"☆".repeat(5-rating);
+
+   const message=document.createElement("p");
+   message.className="review-message";
+   message.textContent=r.review||r.message||"No review text";
+
+   const reviewStatus=document.createElement("p");
+   reviewStatus.className="review-status";
+
+   const approved=r.status==="approved";
+   reviewStatus.classList.toggle("approved",approved);
+   reviewStatus.textContent=approved
+    ? "Status: Approved"
+    : "Status: Pending Approval";
+
+   const approveBtn=document.createElement("button");
+   approveBtn.className="approve";
+   approveBtn.textContent="Approve Review";
+   approveBtn.disabled=approved;
+
+   approveBtn.onclick=()=>{
+    updateReview(reviewDoc.id,{status:"approved"});
+   };
+
+   const rejectBtn=document.createElement("button");
+   rejectBtn.className="reject";
+   rejectBtn.textContent="Move to Pending";
+   rejectBtn.onclick=()=>{
+    updateReview(reviewDoc.id,{status:"pending"});
+   };
+
+   const deleteBtn=document.createElement("button");
+   deleteBtn.className="delete";
+   deleteBtn.textContent="Delete Review";
+
+   deleteBtn.onclick=()=>{
+    deleteReview(reviewDoc.id);
+   };
+
+   item.append(
+    name,
+    stars,
+    message,
+    reviewStatus,
+    approveBtn,
+    rejectBtn,
+    deleteBtn
+   );
+
+   reviews.appendChild(item);
+
+  });
+
+ }catch(error){
+
+  reviews.textContent="Reviews load nahi hue: "+error.message;
+
+ }
+
+}
+
+// APPROVE OR UPDATE REVIEW
+async function updateReview(reviewId,changes){
+
+ if(!isAdmin)return;
+
+ try{
+
+  await updateDoc(
+   doc(db,"reviews",reviewId),
+   changes
+  );
+
+  alert("Review status updated!");
+  await loadReviews();
+
+ }catch(error){
+
+  alert("Review update failed: "+error.message);
+
+ }
+
+}
+
+// DELETE REVIEW
+async function deleteReview(reviewId){
+
+ if(!isAdmin)return;
+
+ const confirmed=confirm(
+  "Kya aap is customer review ko permanently delete karna chahte hain?"
+ );
+
+ if(!confirmed)return;
+
+ try{
+
+  await deleteDoc(
+   doc(db,"reviews",reviewId)
+  );
+
+  alert("Review deleted successfully!");
+  await loadReviews();
+
+ }catch(error){
+
+  alert("Review delete failed: "+error.message);
+
+ }
+
+}
+
+// REFRESH BUTTONS
 refreshBookings.onclick=loadBookings;
+refreshReviews.onclick=loadReviews;
 
 // LOGOUT
 logout.onclick=async()=>{
