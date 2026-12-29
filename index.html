@@ -384,7 +384,8 @@ import {
   query,
   where,
   serverTimestamp,
-  onSnapshot
+  onSnapshot,
+  doc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // IMPORTANT: SAME CONFIGURATION AS LOGIN PAGE
@@ -426,6 +427,51 @@ const dashboardLink = document.getElementById("dashboardNav");
 let customerUser = null;
 let adminUser = null;
 
+const SESSION_KEY_PREFIX = "akriti_customer_session_";
+let activeSessionUnsubscribe = null;
+
+function stopActiveSessionListener() {
+  if (activeSessionUnsubscribe) {
+    activeSessionUnsubscribe();
+    activeSessionUnsubscribe = null;
+  }
+}
+
+function checkCustomerActiveSession(user) {
+  stopActiveSessionListener();
+  customerUser = null;
+  updateNavigation();
+
+  if (!user) return;
+
+  const sessionId = sessionStorage.getItem(
+    SESSION_KEY_PREFIX + user.uid
+  );
+
+  if (!sessionId) return;
+
+  activeSessionUnsubscribe = onSnapshot(
+    doc(db, "activeSessions", user.uid),
+    snapshot => {
+      const activeSession = snapshot.exists()
+        ? snapshot.data()
+        : null;
+
+      customerUser =
+        activeSession && activeSession.sessionId === sessionId
+          ? user
+          : null;
+
+      updateNavigation();
+    },
+    error => {
+      console.error("Active session listener error:", error);
+      customerUser = null;
+      updateNavigation();
+    }
+  );
+}
+
 // UPDATE NAVIGATION
 function updateNavigation() {
 
@@ -456,22 +502,14 @@ function updateNavigation() {
   }
 }
 
-// CUSTOMER AUTH STATE
-onAuthStateChanged(customerAuth, (user) => {
-
-  customerUser = user;
-
-  updateNavigation();
-
-  console.log(
-    "Customer authentication state:",
-    user ? "Logged in" : "Logged out"
-  );
-
-}, (error) => {
-
+// CUSTOMER AUTH STATE + SINGLE ACTIVE SESSION
+onAuthStateChanged(customerAuth, user => {
+  checkCustomerActiveSession(user);
+}, error => {
   console.error("Customer authentication error:", error);
-
+  stopActiveSessionListener();
+  customerUser = null;
+  updateNavigation();
 });
 
 // ADMIN AUTH STATE
