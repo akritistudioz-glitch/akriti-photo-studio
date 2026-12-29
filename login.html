@@ -10,6 +10,15 @@
 <style>
 *{box-sizing:border-box}
 
+:root{
+ --navy:#102b65;
+ --blue:#173d83;
+ --gold:#d7b66c;
+ --ink:#17233b;
+ --muted:#69758a;
+ --line:#e5e9f0;
+}
+
 body{
  margin:0;
  padding:18px;
@@ -19,7 +28,7 @@ body{
  justify-content:center;
  font-family:Arial,sans-serif;
  background:#f3f1f8;
- color:#17233b;
+ color:var(--ink);
 }
 
 .container{
@@ -33,15 +42,23 @@ body{
 
 .logo{
  text-align:center;
- color:#102b65;
+ color:var(--navy);
  font-size:25px;
  font-weight:bold;
  margin-bottom:6px;
 }
 
+.gold-line{
+ width:65px;
+ height:3px;
+ background:var(--gold);
+ margin:12px auto;
+ border-radius:5px;
+}
+
 .subtitle{
  text-align:center;
- color:#69758a;
+ color:var(--muted);
  margin:0 0 22px;
  font-size:14px;
 }
@@ -58,25 +75,23 @@ body{
  border:1px solid #dce2ed;
  border-radius:8px;
  background:#f5f6fa;
- color:#102b65;
+ color:var(--navy);
  font-weight:bold;
  cursor:pointer;
 }
 
 .tabs button.active{
- background:#102b65;
+ background:var(--navy);
  color:white;
 }
 
 h2{
  text-align:center;
- color:#102b65;
+ color:var(--navy);
  font-size:21px;
 }
 
-.field{
- margin-bottom:13px;
-}
+.field{margin-bottom:13px}
 
 label{
  display:block;
@@ -96,17 +111,13 @@ input{
 }
 
 input:focus{
- border-color:#173d83;
+ border-color:var(--blue);
  box-shadow:0 0 0 2px rgba(23,61,131,.10);
 }
 
-.password-wrap{
- position:relative;
-}
+.password-wrap{position:relative}
 
-.password-wrap input{
- padding-right:65px;
-}
+.password-wrap input{padding-right:65px}
 
 .toggle-password{
  position:absolute;
@@ -115,7 +126,7 @@ input:focus{
  transform:translateY(-50%);
  border:0;
  background:none;
- color:#173d83;
+ color:var(--blue);
  font-weight:bold;
  cursor:pointer;
  padding:7px;
@@ -126,13 +137,15 @@ input:focus{
  padding:14px;
  border:0;
  border-radius:8px;
- background:#102b65;
+ background:var(--navy);
  color:white;
  font-size:16px;
  font-weight:bold;
  cursor:pointer;
  margin-top:8px;
 }
+
+.main-btn:hover{background:var(--blue)}
 
 .main-btn:disabled{
  opacity:.6;
@@ -149,22 +162,17 @@ input:focus{
 
 .password-info{
  background:#f6f8fc;
- border:1px solid #e5e9f0;
+ border:1px solid var(--line);
  padding:12px;
  border-radius:8px;
  margin-top:9px;
  font-size:12px;
- color:#69758a;
+ color:var(--muted);
  line-height:1.8;
 }
 
-.password-info p{
- margin:0;
-}
-
-.password-info .valid{
- color:#168b45;
-}
+.password-info p{margin:0}
+.password-info .valid{color:#168b45}
 
 .strength{
  height:6px;
@@ -187,8 +195,8 @@ input:focus{
  font-size:14px;
 }
 
-.links a{
- color:#173d83;
+.links a,.home-link{
+ color:var(--blue);
  text-decoration:none;
  font-weight:bold;
 }
@@ -197,14 +205,10 @@ input:focus{
  display:block;
  text-align:center;
  margin-top:20px;
- color:#173d83;
- text-decoration:none;
  font-size:14px;
 }
 
-.hidden{
- display:none!important;
-}
+.hidden{display:none!important}
 
 #forgotBox{
  display:none;
@@ -217,7 +221,7 @@ input:focus{
 #forgotBox button{
  width:100%;
  padding:11px;
- background:#173d83;
+ background:var(--blue);
  color:white;
  border:0;
  border-radius:7px;
@@ -236,6 +240,7 @@ input:focus{
 <div class="container">
 
 <div class="logo">AKRITI STUDIO</div>
+<div class="gold-line"></div>
 <p class="subtitle">Welcome to Akriti Photo Studio</p>
 
 <div class="tabs">
@@ -249,21 +254,24 @@ input:focus{
 
 <div class="field hidden" id="nameField">
  <label for="name">Full Name</label>
- <input id="name" type="text" placeholder="Enter your full name"
- autocomplete="name" maxlength="60">
+ <input id="name" type="text"
+  placeholder="Enter your full name"
+  autocomplete="name" maxlength="60">
 </div>
 
 <div class="field hidden" id="mobileField">
  <label for="mobile">Mobile Number</label>
- <input id="mobile" type="tel" placeholder="10 digit mobile number"
- autocomplete="tel-national" inputmode="numeric"
- maxlength="10">
+ <input id="mobile" type="tel"
+  placeholder="10 digit mobile number"
+  autocomplete="tel-national" inputmode="numeric"
+  maxlength="10">
 </div>
 
 <div class="field">
  <label for="email">Email Address</label>
- <input id="email" type="email" placeholder="Enter your email"
- autocomplete="username" required>
+ <input id="email" type="email"
+  placeholder="Enter your email"
+  autocomplete="username" required>
 </div>
 
 <div class="field">
@@ -325,13 +333,11 @@ input:focus{
 
 <script type="module">
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
 import {
- initializeAppCheck,
- ReCaptchaEnterpriseProvider
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+ initializeApp,
+ getApps,
+ getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
  getAuth,
@@ -347,7 +353,8 @@ import {
 import {
  getFirestore,
  doc,
- setDoc
+ setDoc,
+ serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
@@ -360,17 +367,16 @@ const firebaseConfig={
  measurementId:"G-Z2R6N5YZ10"
 };
 
-const app=initializeApp(firebaseConfig,"AkritiCustomerApp");
+const appName="AkritiCustomerApp";
 
-initializeAppCheck(app,{
- provider:new ReCaptchaEnterpriseProvider(
-  "6LeR_FIuAAAAAPzdot6pM6KWA-4PdxxeOKZbHgI0"
- ),
- isTokenAutoRefreshEnabled:true
-});
+const app=getApps().some(item=>item.name===appName)
+ ? getApp(appName)
+ : initializeApp(firebaseConfig,appName);
 
 const auth=getAuth(app);
 const db=getFirestore(app);
+
+const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
 const form=document.getElementById("authForm");
 const loginTab=document.getElementById("loginTab");
@@ -394,6 +400,7 @@ const confirmInput=document.getElementById("confirmPassword");
 let isRegister=false;
 let isSubmitting=false;
 let isRedirecting=false;
+let persistenceReady=false;
 
 function showMessage(text,color="#102b65"){
  message.style.color=color;
@@ -411,7 +418,6 @@ function setMode(register){
  mobileField.classList.toggle("hidden",!register);
  confirmField.classList.toggle("hidden",!register);
  passwordInfo.classList.toggle("hidden",!register);
-
  forgotLink.classList.toggle("hidden",register);
 
  nameInput.required=register;
@@ -429,6 +435,7 @@ function setMode(register){
   ?"Create Account"
   :"Login";
 
+ document.getElementById("forgotBox").style.display="none";
  message.textContent="";
 }
 
@@ -475,16 +482,17 @@ function checkPassword(){
   special:"specialCheck"
  };
 
+ const labels={
+  length:"Minimum 8 characters",
+  upper:"One uppercase letter (A-Z)",
+  lower:"One lowercase letter (a-z)",
+  number:"One number (0-9)",
+  special:"One special character (!@#$...)"
+ };
+
  Object.keys(checks).forEach(key=>{
 
   const element=document.getElementById(ids[key]);
-  const labels={
-   length:"Minimum 8 characters",
-   upper:"One uppercase letter (A-Z)",
-   lower:"One lowercase letter (a-z)",
-   number:"One number (0-9)",
-   special:"One special character (!@#$...)"
-  };
 
   element.className=checks[key]?"valid":"";
   element.textContent=(checks[key]?"✓ ":"○ ")+labels[key];
@@ -509,7 +517,6 @@ function checkPassword(){
  }
 
  return Object.values(checks).every(Boolean);
-
 }
 
 passwordInput.addEventListener("input",()=>{
@@ -520,12 +527,13 @@ mobileInput.addEventListener("input",()=>{
  mobileInput.value=mobileInput.value.replace(/\D/g,"").slice(0,10);
 });
 
-// PASSWORD RESET
-document.getElementById("forgotBtn").addEventListener("click",e=>{
+// FORGOT PASSWORD
+document.getElementById("forgotBtn").addEventListener("click",event=>{
 
- e.preventDefault();
+ event.preventDefault();
 
  const box=document.getElementById("forgotBox");
+
  box.style.display=box.style.display==="block"?"none":"block";
 
  document.getElementById("resetEmail").value=emailInput.value.trim();
@@ -538,7 +546,12 @@ document.getElementById("resetBtn").addEventListener("click",async()=>{
  const resetBtn=document.getElementById("resetBtn");
 
  if(!resetEmail){
-  showMessage("Please enter your registered email.","red");
+  showMessage("Please enter your registered email.","#c0392b");
+  return;
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail)){
+  showMessage("Please enter a valid email.","#c0392b");
   return;
  }
 
@@ -549,17 +562,23 @@ document.getElementById("resetBtn").addEventListener("click",async()=>{
 
   await sendPasswordResetEmail(auth,resetEmail);
 
-  showMessage("Password reset link sent. Please check your email.","green");
+  showMessage(
+   "Password reset link sent. Please check your email.",
+   "#16804a"
+  );
+
   document.getElementById("forgotBox").style.display="none";
 
  }catch(error){
 
+  console.error("Password reset email error:",error);
+
   if(error.code==="auth/user-not-found"){
-   showMessage("No account found with this email.","red");
+   showMessage("No account found with this email.","#c0392b");
   }else if(error.code==="auth/invalid-email"){
-   showMessage("Please enter a valid email.","red");
+   showMessage("Please enter a valid email.","#c0392b");
   }else{
-   showMessage("Reset error: "+error.message,"red");
+   showMessage("Unable to send reset link. Please try again.","#c0392b");
   }
 
  }finally{
@@ -571,20 +590,31 @@ document.getElementById("resetBtn").addEventListener("click",async()=>{
 
 });
 
-// AUTH PERSISTENCE AND EXISTING LOGIN CHECK
+// AUTH INITIALIZATION
 async function initializeLogin(){
 
  try{
 
   await setPersistence(auth,browserSessionPersistence);
 
+  persistenceReady=true;
+
   onAuthStateChanged(auth,user=>{
 
-   if(user && !isRedirecting){
+   // Registration/Login process is allowed to finish first.
+   if(isSubmitting || isRedirecting)return;
+
+   if(user){
+
+    if(user.uid===ADMIN_UID){
+     showMessage("Admin account detected. Opening Admin Dashboard...","#16804a");
+     isRedirecting=true;
+     window.location.replace("admin.html");
+     return;
+    }
 
     isRedirecting=true;
-    showMessage("Already logged in. Opening Home Page...","green");
-
+    showMessage("Already logged in. Opening Home Page...","#16804a");
     window.location.replace("index.html");
 
    }
@@ -593,10 +623,10 @@ async function initializeLogin(){
 
  }catch(error){
 
-  showMessage("Firebase initialization error: "+error.message,"red");
+  console.error("Firebase initialization error:",error);
+  showMessage("Unable to initialize login. Please reload the page.","#c0392b");
 
  }
-
 }
 
 // LOGIN / REGISTRATION
@@ -604,18 +634,23 @@ form.addEventListener("submit",async event=>{
 
  event.preventDefault();
 
- if(isSubmitting)return;
+ if(isSubmitting || isRedirecting)return;
 
- const email=emailInput.value.trim();
+ if(!persistenceReady){
+  showMessage("Please wait. Login is initializing.","#c0392b");
+  return;
+ }
+
+ const email=emailInput.value.trim().toLowerCase();
  const password=passwordInput.value;
 
  if(!email){
-  showMessage("Please enter your email.","red");
+  showMessage("Please enter your email.","#c0392b");
   return;
  }
 
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-  showMessage("Please enter a valid email address.","red");
+  showMessage("Please enter a valid email address.","#c0392b");
   return;
  }
 
@@ -628,35 +663,38 @@ form.addEventListener("submit",async event=>{
   mobile=mobileInput.value.trim();
 
   if(fullName.length<2 || fullName.length>60){
-   showMessage("Please enter your full name (2-60 characters).","red");
+   showMessage("Please enter your full name (2-60 characters).","#c0392b");
    return;
   }
 
   if(!/^[0-9]{10}$/.test(mobile)){
-   showMessage("Please enter a valid 10 digit mobile number.","red");
+   showMessage("Please enter a valid 10 digit mobile number.","#c0392b");
    return;
   }
 
   if(!checkPassword()){
-   showMessage("Please complete all password requirements.","red");
+   showMessage("Please complete all password requirements.","#c0392b");
    return;
   }
 
   if(password!==confirmInput.value){
-   showMessage("Passwords do not match.","red");
+   showMessage("Passwords do not match.","#c0392b");
    return;
   }
 
  }
 
  if(!password){
-  showMessage("Please enter your password.","red");
+  showMessage("Please enter your password.","#c0392b");
   return;
  }
 
  isSubmitting=true;
  submitBtn.disabled=true;
- showMessage(isRegister?"Creating your account...":"Logging in...");
+
+ showMessage(
+  isRegister?"Creating your account...":"Logging in..."
+ );
 
  try{
 
@@ -670,33 +708,50 @@ form.addEventListener("submit",async event=>{
     displayName:fullName
    });
 
-   await setDoc(doc(db,"users",credential.user.uid),{
-    uid:credential.user.uid,
-    name:fullName,
-    mobile:mobile,
-    email:email,
-    createdAt:new Date()
-   });
+   await setDoc(
+    doc(db,"users",credential.user.uid),
+    {
+     uid:credential.user.uid,
+     name:fullName,
+     mobile:mobile,
+     email:email,
+     createdAt:serverTimestamp()
+    }
+   );
 
-   showMessage("Registration successful! Opening Home Page...","green");
+   showMessage(
+    "Registration successful! Opening Home Page...",
+    "#16804a"
+   );
 
   }else{
 
-   await signInWithEmailAndPassword(auth,email,password);
+   const credential=await signInWithEmailAndPassword(
+    auth,email,password
+   );
 
-   showMessage("Login successful! Opening Home Page...","green");
+   if(credential.user.uid===ADMIN_UID){
+    showMessage("Admin account detected. Opening Admin Dashboard...","#16804a");
+    isRedirecting=true;
+
+    window.location.replace("admin.html");
+    return;
+   }
+
+   showMessage(
+    "Login successful! Opening Home Page...",
+    "#16804a"
+   );
 
   }
 
   isRedirecting=true;
 
-  setTimeout(()=>{
-   window.location.replace("index.html");
-  },700);
+  window.location.replace("index.html");
 
  }catch(error){
 
-  isRedirecting=false;
+  console.error("Authentication error:",error);
 
   const errors={
    "auth/email-already-in-use":"This email is already registered. Please login.",
@@ -707,12 +762,12 @@ form.addEventListener("submit",async event=>{
    "auth/invalid-credential":"Incorrect email or password.",
    "auth/too-many-requests":"Too many attempts. Please try again later.",
    "auth/network-request-failed":"Please check your internet connection.",
-   "permission-denied":"Account created, but profile could not be saved. Please contact support."
+   "permission-denied":"Your account was created, but its profile could not be saved. Please contact support."
   };
 
   showMessage(
-   errors[error.code]||"Error: "+error.message,
-   "red"
+   errors[error.code]||"Unable to complete the request. Please try again.",
+   "#c0392b"
   );
 
  }finally{
