@@ -1,75 +1,159 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akriti Studio Dashboard</title>
+<meta name="theme-color" content="#102b65">
+<title>Akriti Photo Studio - Customer Profile</title>
 
 <style>
 *{box-sizing:border-box}
+
+:root{
+ --navy:#102b65;
+ --blue:#173d83;
+ --gold:#d7b66c;
+ --ink:#17233b;
+ --muted:#69758a;
+ --paper:#f7f8fb;
+ --line:#e5e9f0;
+}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
- background:#eaf7ff;
- color:#183b56;
+ background:var(--paper);
+ color:var(--ink);
 }
+
 header{
- background:#168bcB;
+ background:var(--navy);
  color:white;
- padding:20px;
+ padding:17px 20px;
  display:flex;
  justify-content:space-between;
  align-items:center;
+ gap:12px;
 }
-header h2{margin:0;font-size:19px}
+
+header h2{
+ margin:0;
+ font-size:19px;
+}
+
+button,a{
+ font:inherit;
+}
+
 button{
  border:0;
  border-radius:8px;
  padding:11px 17px;
  cursor:pointer;
+ font-weight:bold;
 }
-.logout{background:white;color:#168bcB}
-main{max-width:850px;margin:auto;padding:20px}
-.welcome{
+
+.logout{
  background:white;
- padding:25px;
- border-radius:15px;
- margin-bottom:20px;
- box-shadow:0 3px 12px #d5eaf7;
+ color:var(--navy);
 }
-.welcome h1{color:#168bcB;margin:0 0 10px}
+
+main{
+ max-width:850px;
+ margin:auto;
+ padding:20px;
+}
+
+.welcome,.card,.profile{
+ background:white;
+ padding:23px;
+ border-radius:14px;
+ margin-bottom:18px;
+ box-shadow:0 3px 14px rgba(16,43,101,.07);
+ border:1px solid var(--line);
+}
+
+.welcome h1{
+ color:var(--navy);
+ margin:0 0 10px;
+}
+
+.welcome p{
+ line-height:1.6;
+}
+
 .cards{
  display:grid;
- grid-template-columns:repeat(2,1fr);
+ grid-template-columns:repeat(2,minmax(0,1fr));
  gap:15px;
 }
-.card{
- background:white;
- padding:22px;
- border-radius:14px;
- box-shadow:0 3px 12px #d5eaf7;
+
+.card h3{
+ color:var(--navy);
+ margin-top:0;
 }
-.card h3{margin-top:0;color:#168bcB}
-.number{font-size:30px;font-weight:bold}
-.profile{
- background:white;
- padding:22px;
- border-radius:14px;
- margin-top:20px;
- box-shadow:0 3px 12px #d5eaf7;
+
+.card p{
+ color:var(--muted);
+ line-height:1.5;
 }
-.profile p{overflow-wrap:anywhere}
+
+.profile h2{
+ color:var(--navy);
+ margin-top:0;
+}
+
+.profile p{
+ overflow-wrap:anywhere;
+ line-height:1.6;
+}
+
+.action{
+ display:inline-block;
+ background:var(--navy);
+ color:white;
+ text-decoration:none;
+ padding:12px 17px;
+ border-radius:8px;
+ margin-top:8px;
+ font-weight:bold;
+}
+
+.action:hover{
+ background:var(--blue);
+}
+
 .studio{
  text-align:center;
- background:#168bcB;
+ background:var(--navy);
  color:white;
  padding:25px;
  border-radius:14px;
  margin-top:20px;
 }
+
+.studio h2{
+ margin-top:0;
+}
+
+.studio a{
+ color:var(--gold);
+ font-weight:bold;
+}
+
+.message{
+ color:#a33;
+ font-size:14px;
+ margin-top:12px;
+}
+
 @media(max-width:500px){
+ header{padding:15px}
+ header h2{font-size:16px}
+ main{padding:14px}
  .cards{grid-template-columns:1fr}
+ .welcome,.card,.profile{padding:18px}
 }
 </style>
 </head>
@@ -77,7 +161,7 @@ main{max-width:850px;margin:auto;padding:20px}
 <body>
 
 <header>
- <h2>AKRITI STUDIO</h2>
+ <h2>AKRITI PHOTO STUDIO</h2>
  <button class="logout" id="logoutBtn">Logout</button>
 </header>
 
@@ -85,33 +169,35 @@ main{max-width:850px;margin:auto;padding:20px}
 
  <section class="welcome">
   <h1>Welcome!</h1>
-  <p id="userName">Loading user...</p>
-  <p>Welcome to your Akriti Studio Dashboard.</p>
+  <p id="userName">Loading your profile...</p>
+  <p>Welcome to your Akriti Photo Studio Customer Account.</p>
  </section>
 
  <div class="cards">
 
-  <div class="card">
+  <section class="card">
    <h3>📸 My Bookings</h3>
-   <div class="number">0</div>
-   <p>Your bookings</p>
-  </div>
+   <p>View and manage your photography bookings.</p>
+   <a class="action" href="dashboard.html">View Bookings</a>
+  </section>
 
-  <div class="card">
-   <h3>💳 Payments</h3>
-   <div class="number">0</div>
-   <p>Payment records</p>
-  </div>
-
-  <div class="card">
+  <section class="card">
    <h3>📅 Booking History</h3>
-   <p>No bookings available.</p>
-  </div>
+   <p>Check your booking history and current booking status.</p>
+   <a class="action" href="dashboard.html">Booking History</a>
+  </section>
 
-  <div class="card">
-   <h3>✅ Payment Status</h3>
-   <p>No payments available.</p>
-  </div>
+  <section class="card">
+   <h3>💳 Payments</h3>
+   <p>Make your advance payment using the available payment options.</p>
+   <a class="action" href="index.html#payment">Payment Options</a>
+  </section>
+
+  <section class="card">
+   <h3>📷 Studio Services</h3>
+   <p>Explore our photography and videography services.</p>
+   <a class="action" href="index.html#services">View Services</a>
+  </section>
 
  </div>
 
@@ -119,24 +205,32 @@ main{max-width:850px;margin:auto;padding:20px}
   <h2>My Profile</h2>
   <p><b>Name:</b> <span id="profileName">Loading...</span></p>
   <p><b>Email:</b> <span id="profileEmail">Loading...</span></p>
+  <p><b>Account:</b> <span id="accountStatus">Checking...</span></p>
+  <p class="message" id="errorMessage"></p>
  </section>
 
  <section class="studio">
   <h2>AKRITI PHOTO STUDIO</h2>
   <p>Professional Photography & Videography</p>
-  <a href="index.html" style="color:white">Visit Website</a>
+  <a href="index.html">Visit Website</a>
  </section>
 
 </main>
 
 <script type="module">
-import {initializeApp} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ initializeApp,
+ getApps,
+ getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,onAuthStateChanged,signOut
-} from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+ getAuth,
+ onAuthStateChanged,
+ signOut,
+ setPersistence,
+ browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -144,34 +238,88 @@ const firebaseConfig = {
  projectId: "akriti-photo-studio",
  storageBucket: "akriti-photo-studio.firebasestorage.app",
  messagingSenderId: "189183338386",
- appId: "1:189183338386:web:c7421ea3bd24833ff9434b",
+ appId: "1:183183338386:web:c7421ea3bd24833ff9434b",
  measurementId: "G-Z2R6N5YZ10"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
+const ADMIN_UID = "RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
-onAuthStateChanged(auth,user=>{
- if(!user){
-  window.location.replace("login.html");
-  return;
+const app = getApps().some(
+ item => item.name === "AkritiCustomerApp"
+)
+ ? getApp("AkritiCustomerApp")
+ : initializeApp(firebaseConfig,"AkritiCustomerApp");
+
+const auth = getAuth(app);
+
+const userName = document.getElementById("userName");
+const profileName = document.getElementById("profileName");
+const profileEmail = document.getElementById("profileEmail");
+const accountStatus = document.getElementById("accountStatus");
+const errorMessage = document.getElementById("errorMessage");
+
+let loggingOut = false;
+
+async function initializeDashboard(){
+ try{
+  await setPersistence(auth,browserSessionPersistence);
+
+  onAuthStateChanged(auth,user=>{
+
+   if(!user){
+    if(!loggingOut){
+     window.location.replace("login.html");
+    }
+    return;
+   }
+
+   if(user.uid === ADMIN_UID){
+    window.location.replace("admin.html");
+    return;
+   }
+
+   const name =
+    user.displayName ||
+    user.email?.split("@")[0] ||
+    "Customer";
+
+   userName.textContent = "Hello, " + name;
+   profileName.textContent = name;
+   profileEmail.textContent = user.email || "Not available";
+   accountStatus.textContent = "Logged In";
+  });
+
+ }catch(error){
+  console.error("Dashboard initialization error:",error);
+  errorMessage.textContent =
+   "Unable to load your account. Please login again.";
  }
+}
 
- const name=user.displayName || "User";
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ const btn = document.getElementById("logoutBtn");
 
- document.getElementById("userName").textContent=
- "Hello, "+name;
+ try{
+  loggingOut = true;
+  btn.disabled = true;
+  btn.textContent = "Logging out...";
 
- document.getElementById("profileName").textContent=name;
+  await signOut(auth);
+  window.location.replace("login.html");
 
- document.getElementById("profileEmail").textContent=
- user.email || "";
+ }catch(error){
+  loggingOut = false;
+  btn.disabled = false;
+  btn.textContent = "Logout";
+
+  errorMessage.textContent =
+   "Logout failed. Please try again.";
+
+  console.error(error);
+ }
 });
 
-document.getElementById("logoutBtn").onclick=async()=>{
- await signOut(auth);
- window.location.replace("login.html");
-};
+initializeDashboard();
 </script>
 
 </body>
