@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Akriti Photo Studio in Musapur, Samastipur, Bihar. Book Wedding Photography, Pre-Wedding Shoot, Birthday Photography, Videography and Professional Photo Editing.">
   <meta name="theme-color" content="#102b65">
-  <title>Akriti Photo Studio | Photography & Videography</title>
+  <title>Akriti Photo Studio | Photography &amp; Videography</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -231,6 +231,72 @@
       }
     }
 
+    /* Premium Customer Reviews */
+    .reviews-section {
+      background: #f7f8fb;
+      padding: 90px 10%;
+    }
+
+    .reviews-intro {
+      max-width: 650px;
+      margin: 12px 0 35px;
+      color: #69758a;
+      line-height: 1.8;
+    }
+
+    .reviews-empty {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 42px 30px;
+      text-align: center;
+      background: #ffffff;
+      border: 1px solid #e5e9f0;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(16,43,101,.07);
+    }
+
+    .reviews-stars {
+      color: #d7b66c;
+      font-size: 30px;
+      letter-spacing: 5px;
+      margin-bottom: 14px;
+    }
+
+    .reviews-empty h3 {
+      color: #102b65;
+      font-family: 'Playfair Display', serif;
+      font-size: 27px;
+      margin: 0 0 12px;
+    }
+
+    .reviews-empty p {
+      color: #69758a;
+      line-height: 1.8;
+      max-width: 540px;
+      margin: 0 auto 24px;
+    }
+
+    .review-note {
+      display: block;
+      margin-top: 15px;
+      color: #69758a;
+      font-size: 12px;
+    }
+
+    @media(max-width:600px) {
+      .reviews-section {
+        padding: 65px 7%;
+      }
+
+      .reviews-empty {
+        padding: 32px 20px;
+      }
+
+      .reviews-empty h3 {
+        font-size: 23px;
+      }
+    }
+
     /* Floating WhatsApp Button */
     .floating-whatsapp {
       position: fixed;
@@ -277,11 +343,7 @@
   <header class="site-header">
 
     <a class="brand" href="#home" aria-label="Akriti Photo Studio home">
-      <img
-        class="brand-logo"
-        src="akriti_photo_studio_logo_option4%20(1).png"
-        alt="Akriti Photo Studio"
-      >
+      <img class="brand-logo" src="akriti_photo_studio_logo_option4%20(1).png" alt="Akriti Photo Studio">
     </a>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
@@ -291,15 +353,13 @@
       <a href="#about">About</a>
       <a href="#services">Services</a>
       <a href="#gallery">Gallery</a>
+      <a href="#reviews">Reviews</a>
       <a href="#booking">Booking</a>
       <a href="#contact">Contact</a>
 
       <a href="admin-login.html" id="adminLoginNav">Admin Login</a>
-
       <a href="login.html" id="authNav">Register / Login</a>
-
       <a href="dashboard.html" id="dashboardNav" style="display:none;">Profile</a>
-
       <a href="admin.html" id="adminProfileNav" style="display:none;">Admin Profile</a>
     </nav>
 
@@ -436,52 +496,60 @@
       </div>
 
       <!-- FULL SCREEN PHOTO VIEWER -->
-      <div
-        class="gallery-lightbox"
-        id="galleryLightbox"
-        aria-hidden="true"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Wedding photo viewer"
-      >
-
+      <div class="gallery-lightbox" id="galleryLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Wedding photo viewer">
         <div class="gallery-lightbox-content">
 
-          <button
-            class="gallery-lightbox-close"
-            id="galleryClose"
-            type="button"
-            aria-label="Close photo viewer"
-          >×</button>
+          <button class="gallery-lightbox-close" id="galleryClose" type="button" aria-label="Close photo viewer">×</button>
+          <button class="gallery-lightbox-prev" id="galleryPrev" type="button" aria-label="Previous photo">‹</button>
 
-          <button
-            class="gallery-lightbox-prev"
-            id="galleryPrev"
-            type="button"
-            aria-label="Previous photo"
-          >‹</button>
+          <img id="lightboxImage" src="" alt="Wedding Photography">
 
-          <img
-            id="lightboxImage"
-            src=""
-            alt="Wedding Photography"
-          >
+          <button class="gallery-lightbox-next" id="galleryNext" type="button" aria-label="Next photo">›</button>
 
-          <button
-            class="gallery-lightbox-next"
-            id="galleryNext"
-            type="button"
-            aria-label="Next photo"
-          >›</button>
+          <div class="gallery-lightbox-caption" id="lightboxCaption"></div>
+        </div>
+      </div>
+    </section>
 
-          <div
-            class="gallery-lightbox-caption"
-            id="lightboxCaption"
-          ></div>
-
+    <!-- CUSTOMER REVIEWS -->
+    <section class="reviews-section" id="reviews">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">YOUR EXPERIENCE MATTERS</div>
+          <h2>Customer <em>Reviews</em></h2>
         </div>
       </div>
 
+      <p class="reviews-intro">
+        Every celebration we capture is special to us.
+        Your feedback helps us improve and helps other families
+        choose the right photography studio for their moments.
+      </p>
+
+      <div class="reviews-empty">
+        <div class="reviews-stars" aria-label="Five star review">★★★★★</div>
+
+        <h3>We'd Love to Hear From You</h3>
+
+        <p>
+          Have you celebrated a special moment with Akriti Photo Studio?
+          Share your experience with us. Your genuine feedback may help
+          another customer make their decision.
+        </p>
+
+        <a
+          class="btn btn-blue"
+          href="https://wa.me/918825259842?text=Hello%20Akriti%20Photo%20Studio%2C%20I%20would%20like%20to%20share%20my%20feedback%20about%20your%20service."
+          target="_blank"
+          rel="noopener"
+        >
+          Share Your Review on WhatsApp ↗
+        </a>
+
+        <small class="review-note">
+          Genuine customer reviews will be displayed here after approval.
+        </small>
+      </div>
     </section>
 
     <!-- BOOKING -->
@@ -593,11 +661,7 @@
   <!-- FOOTER -->
   <footer>
     <a class="brand footer-brand" href="#home" aria-label="Akriti Photo Studio home">
-      <img
-        class="brand-logo"
-        src="akriti_photo_studio_logo_option4%20(1).png"
-        alt="Akriti Photo Studio"
-      >
+      <img class="brand-logo" src="akriti_photo_studio_logo_option4%20(1).png" alt="Akriti Photo Studio">
     </a>
 
     <p>© <span id="year"></span> Akriti Photo Studio · Aman Kumar</p>
