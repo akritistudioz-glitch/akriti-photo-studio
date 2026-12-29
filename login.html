@@ -116,7 +116,6 @@ input:focus{
 }
 
 .password-wrap{position:relative}
-
 .password-wrap input{padding-right:65px}
 
 .toggle-password{
@@ -146,11 +145,7 @@ input:focus{
 }
 
 .main-btn:hover{background:var(--blue)}
-
-.main-btn:disabled{
- opacity:.6;
- cursor:not-allowed;
-}
+.main-btn:disabled{opacity:.6;cursor:not-allowed}
 
 #message{
  text-align:center;
@@ -353,9 +348,13 @@ import {
 import {
  getFirestore,
  doc,
+ getDoc,
  setDoc,
  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+/* FIREBASE CONFIG */
 
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -370,13 +369,16 @@ const firebaseConfig={
 const appName="AkritiCustomerApp";
 
 const app=getApps().some(item=>item.name===appName)
- ? getApp(appName)
- : initializeApp(firebaseConfig,appName);
+ ?getApp(appName)
+ :initializeApp(firebaseConfig,appName);
 
 const auth=getAuth(app);
 const db=getFirestore(app);
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+
+
+/* ELEMENTS */
 
 const form=document.getElementById("authForm");
 const loginTab=document.getElementById("loginTab");
@@ -397,15 +399,46 @@ const emailInput=document.getElementById("email");
 const passwordInput=document.getElementById("password");
 const confirmInput=document.getElementById("confirmPassword");
 
+const forgotBox=document.getElementById("forgotBox");
+const resetEmail=document.getElementById("resetEmail");
+const resetBtn=document.getElementById("resetBtn");
+
+
+/* STATE */
+
 let isRegister=false;
 let isSubmitting=false;
 let isRedirecting=false;
 let persistenceReady=false;
 
+
+/* MESSAGE */
+
 function showMessage(text,color="#102b65"){
  message.style.color=color;
  message.textContent=text;
 }
+
+
+/* RESET PAGE URL */
+
+function getResetPageURL(){
+
+ const currentPath=window.location.pathname;
+
+ const directory=currentPath.substring(
+  0,
+  currentPath.lastIndexOf("/") + 1
+ );
+
+ return window.location.origin+
+  directory+
+  "reset-password.html";
+
+}
+
+
+/* FORM MODE */
 
 function setMode(register){
 
@@ -435,14 +468,17 @@ function setMode(register){
   ?"Create Account"
   :"Login";
 
- document.getElementById("forgotBox").style.display="none";
+ forgotBox.style.display="none";
  message.textContent="";
+
 }
 
 loginTab.addEventListener("click",()=>setMode(false));
 registerTab.addEventListener("click",()=>setMode(true));
 
-// SHOW / HIDE PASSWORD
+
+/* SHOW / HIDE PASSWORD */
+
 document.querySelectorAll(".toggle-password").forEach(button=>{
 
  button.addEventListener("click",()=>{
@@ -461,7 +497,9 @@ document.querySelectorAll(".toggle-password").forEach(button=>{
 
 });
 
-// PASSWORD VALIDATION
+
+/* PASSWORD VALIDATION */
+
 function checkPassword(){
 
  const p=passwordInput.value;
@@ -500,6 +538,7 @@ function checkPassword(){
  });
 
  const score=Object.values(checks).filter(Boolean).length;
+
  const bar=document.getElementById("strengthBar");
  const strengthText=document.getElementById("strengthText");
 
@@ -517,40 +556,47 @@ function checkPassword(){
  }
 
  return Object.values(checks).every(Boolean);
+
 }
 
 passwordInput.addEventListener("input",()=>{
  if(isRegister)checkPassword();
 });
 
+
+/* MOBILE VALIDATION */
+
 mobileInput.addEventListener("input",()=>{
  mobileInput.value=mobileInput.value.replace(/\D/g,"").slice(0,10);
 });
 
-// FORGOT PASSWORD
+
+/* FORGOT PASSWORD BOX */
+
 document.getElementById("forgotBtn").addEventListener("click",event=>{
 
  event.preventDefault();
 
- const box=document.getElementById("forgotBox");
+ forgotBox.style.display=
+  forgotBox.style.display==="block"?"none":"block";
 
- box.style.display=box.style.display==="block"?"none":"block";
-
- document.getElementById("resetEmail").value=emailInput.value.trim();
+ resetEmail.value=emailInput.value.trim();
 
 });
 
-document.getElementById("resetBtn").addEventListener("click",async()=>{
 
- const resetEmail=document.getElementById("resetEmail").value.trim();
- const resetBtn=document.getElementById("resetBtn");
+/* SEND PASSWORD RESET EMAIL */
 
- if(!resetEmail){
+resetBtn.addEventListener("click",async()=>{
+
+ const email=resetEmail.value.trim().toLowerCase();
+
+ if(!email){
   showMessage("Please enter your registered email.","#c0392b");
   return;
  }
 
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail)){
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
   showMessage("Please enter a valid email.","#c0392b");
   return;
  }
@@ -560,23 +606,34 @@ document.getElementById("resetBtn").addEventListener("click",async()=>{
 
  try{
 
-  await sendPasswordResetEmail(auth,resetEmail);
+  const actionCodeSettings={
+   url:getResetPageURL(),
+   handleCodeInApp:false
+  };
+
+  await sendPasswordResetEmail(
+   auth,
+   email,
+   actionCodeSettings
+  );
 
   showMessage(
-   "Password reset link sent. Please check your email.",
+   "Password reset email sent. Please check your inbox and spam folder.",
    "#16804a"
   );
 
-  document.getElementById("forgotBox").style.display="none";
+  forgotBox.style.display="none";
 
  }catch(error){
 
-  console.error("Password reset email error:",error);
+  console.error("Password reset error:",error);
 
   if(error.code==="auth/user-not-found"){
    showMessage("No account found with this email.","#c0392b");
   }else if(error.code==="auth/invalid-email"){
    showMessage("Please enter a valid email.","#c0392b");
+  }else if(error.code==="auth/unauthorized-continue-uri"){
+   showMessage("Reset URL is not authorized in Firebase. Please contact support.","#c0392b");
   }else{
    showMessage("Unable to send reset link. Please try again.","#c0392b");
   }
@@ -590,7 +647,32 @@ document.getElementById("resetBtn").addEventListener("click",async()=>{
 
 });
 
-// AUTH INITIALIZATION
+
+/* REPAIR MISSING CUSTOMER PROFILE */
+
+async function ensureCustomerProfile(user){
+
+ const profileRef=doc(db,"users",user.uid);
+ const profileSnapshot=await getDoc(profileRef);
+
+ if(profileSnapshot.exists()){
+  return;
+ }
+
+ const profileName=user.displayName||"Customer";
+
+ await setDoc(profileRef,{
+  uid:user.uid,
+  name:profileName,
+  email:user.email||"",
+  createdAt:serverTimestamp()
+ });
+
+}
+
+
+/* AUTH INITIALIZATION */
+
 async function initializeLogin(){
 
  try{
@@ -601,21 +683,17 @@ async function initializeLogin(){
 
   onAuthStateChanged(auth,user=>{
 
-   // Registration/Login process is allowed to finish first.
-   if(isSubmitting || isRedirecting)return;
+   if(isSubmitting||isRedirecting)return;
 
    if(user){
 
-    if(user.uid===ADMIN_UID){
-     showMessage("Admin account detected. Opening Admin Dashboard...","#16804a");
-     isRedirecting=true;
-     window.location.replace("admin.html");
-     return;
-    }
-
     isRedirecting=true;
-    showMessage("Already logged in. Opening Home Page...","#16804a");
-    window.location.replace("index.html");
+
+    if(user.uid===ADMIN_UID){
+     window.location.replace("admin.html");
+    }else{
+     window.location.replace("index.html");
+    }
 
    }
 
@@ -624,17 +702,24 @@ async function initializeLogin(){
  }catch(error){
 
   console.error("Firebase initialization error:",error);
-  showMessage("Unable to initialize login. Please reload the page.","#c0392b");
+
+  showMessage(
+   "Unable to initialize login. Please reload the page.",
+   "#c0392b"
+  );
 
  }
+
 }
 
-// LOGIN / REGISTRATION
+
+/* LOGIN / REGISTRATION */
+
 form.addEventListener("submit",async event=>{
 
  event.preventDefault();
 
- if(isSubmitting || isRedirecting)return;
+ if(isSubmitting||isRedirecting)return;
 
  if(!persistenceReady){
   showMessage("Please wait. Login is initializing.","#c0392b");
@@ -662,7 +747,7 @@ form.addEventListener("submit",async event=>{
   fullName=nameInput.value.trim();
   mobile=mobileInput.value.trim();
 
-  if(fullName.length<2 || fullName.length>60){
+  if(fullName.length<2||fullName.length>60){
    showMessage("Please enter your full name (2-60 characters).","#c0392b");
    return;
   }
@@ -731,12 +816,20 @@ form.addEventListener("submit",async event=>{
    );
 
    if(credential.user.uid===ADMIN_UID){
-    showMessage("Admin account detected. Opening Admin Dashboard...","#16804a");
+
     isRedirecting=true;
+
+    showMessage(
+     "Admin account detected. Opening Admin Dashboard...",
+     "#16804a"
+    );
 
     window.location.replace("admin.html");
     return;
+
    }
+
+   await ensureCustomerProfile(credential.user);
 
    showMessage(
     "Login successful! Opening Home Page...",
@@ -762,11 +855,13 @@ form.addEventListener("submit",async event=>{
    "auth/invalid-credential":"Incorrect email or password.",
    "auth/too-many-requests":"Too many attempts. Please try again later.",
    "auth/network-request-failed":"Please check your internet connection.",
-   "permission-denied":"Your account was created, but its profile could not be saved. Please contact support."
+   "permission-denied":"Your account profile could not be saved. Please try again or contact support.",
+   "firestore/permission-denied":"Your account profile could not be saved. Please contact support."
   };
 
   showMessage(
-   errors[error.code]||"Unable to complete the request. Please try again.",
+   errors[error.code]||
+   "Unable to complete the request. Please try again.",
    "#c0392b"
   );
 
@@ -778,6 +873,9 @@ form.addEventListener("submit",async event=>{
  }
 
 });
+
+
+/* START */
 
 initializeLogin();
 
