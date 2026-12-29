@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -42,6 +42,11 @@ button{
  border-radius:7px;
  margin:4px 2px;
  cursor:pointer;
+}
+
+button:disabled{
+ opacity:.55;
+ cursor:not-allowed;
 }
 
 .approve,.paid{background:#168b45}
@@ -98,7 +103,6 @@ button{
  color:#69758a;
  padding:12px 0;
 }
-
 </style>
 </head>
 
@@ -132,7 +136,6 @@ Back to Home
 <div id="users">Loading...</div>
 </div>
 
-<!-- CUSTOMER REVIEWS MANAGEMENT -->
 <div class="card">
 <h3>⭐ Customer Reviews Management</h3>
 
@@ -149,6 +152,12 @@ Back to Home
 
 import {initializeApp} from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ initializeAppCheck,
+ ReCaptchaEnterpriseProvider
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 
 import {
  getAuth,
@@ -168,12 +177,12 @@ import {
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
-apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
-authDomain:"akriti-photo-studio.firebaseapp.com",
-projectId:"akriti-photo-studio",
-storageBucket:"akriti-photo-studio.firebasestorage.app",
-messagingSenderId:"189183338386",
-appId:"1:183183338386:web:c7421ea3bd24833ff9434b"
+ apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+ authDomain:"akriti-photo-studio.firebaseapp.com",
+ projectId:"akriti-photo-studio",
+ storageBucket:"akriti-photo-studio.firebasestorage.app",
+ messagingSenderId:"189183338386",
+ appId:"1:183183338386:web:c7421ea3bd24833ff9434b"
 };
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
@@ -182,6 +191,14 @@ const adminApp=initializeApp(
  firebaseConfig,
  "AkritiAdminApp"
 );
+
+// FIREBASE APP CHECK - reCAPTCHA ENTERPRISE
+const appCheck=initializeAppCheck(adminApp,{
+ provider:new ReCaptchaEnterpriseProvider(
+  "6LeR_FIuAAAAAPzdot6pM6KWA-4PdxxeOKZbHgI0"
+ ),
+ isTokenAutoRefreshEnabled:true
+});
 
 const auth=getAuth(adminApp);
 const db=getFirestore(adminApp);
@@ -197,7 +214,6 @@ const refreshReviews=document.getElementById("refreshReviews");
 
 let isAdmin=false;
 
-// Allow only the first entry after successful login.
 const allowedEntry =
  sessionStorage.getItem("akritiAdminEnterOnce")==="yes";
 
