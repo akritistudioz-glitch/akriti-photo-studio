@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102b65">
+<meta name="description" content="Akriti Photo Studio Customer Login and Registration">
 <title>Akriti Photo Studio - Login / Register</title>
 
 <style>
@@ -150,7 +151,7 @@ input:focus{
 #message{
  text-align:center;
  font-size:14px;
- line-height:1.5;
+ line-height:1.6;
  overflow-wrap:anywhere;
  margin-top:14px;
 }
@@ -222,6 +223,11 @@ input:focus{
  border-radius:7px;
  margin-top:10px;
  cursor:pointer;
+}
+
+#forgotBox button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
 }
 
 @media(max-width:400px){
@@ -342,13 +348,13 @@ import {
  sendPasswordResetEmail,
  onAuthStateChanged,
  setPersistence,
- browserSessionPersistence
+ browserSessionPersistence,
+ signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
  getFirestore,
  doc,
- getDoc,
  setDoc,
  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -417,6 +423,69 @@ let persistenceReady=false;
 function showMessage(text,color="#102b65"){
  message.style.color=color;
  message.textContent=text;
+}
+
+
+/* FIREBASE ERROR MESSAGE */
+
+function getFriendlyError(error){
+
+ const code=error?.code||"unknown";
+
+ const errors={
+  "auth/email-already-in-use":
+   "This email is already registered. Please login.",
+
+  "auth/invalid-email":
+   "Please enter a valid email address.",
+
+  "auth/weak-password":
+   "Please choose a stronger password.",
+
+  "auth/user-not-found":
+   "Account not found. Please register first.",
+
+  "auth/wrong-password":
+   "Incorrect password. Please try again.",
+
+  "auth/invalid-credential":
+   "Incorrect email or password.",
+
+  "auth/too-many-requests":
+   "Too many attempts. Please try again later.",
+
+  "auth/network-request-failed":
+   "Internet connection problem. Please check your network.",
+
+  "auth/operation-not-allowed":
+   "Email/Password login is not enabled in Firebase Authentication.",
+
+  "auth/unauthorized-domain":
+   "This website domain is not authorized in Firebase.",
+
+  "auth/api-key-not-valid":
+   "Firebase API Key is invalid. Please check Firebase Configuration.",
+
+  "auth/invalid-api-key":
+   "Firebase API Key is invalid.",
+
+  "permission-denied":
+   "Firestore permission denied. Please check Firestore Rules.",
+
+  "firestore/permission-denied":
+   "Firestore permission denied. Please check Firestore Rules.",
+
+  "unavailable":
+   "Firebase service is temporarily unavailable. Please try again.",
+
+  "failed-precondition":
+   "Firebase configuration or database condition needs attention."
+ };
+
+ return errors[code]||
+  "Error Code: "+code+
+  (error?.message?" | "+error.message:"");
+
 }
 
 
@@ -628,15 +697,7 @@ resetBtn.addEventListener("click",async()=>{
 
   console.error("Password reset error:",error);
 
-  if(error.code==="auth/user-not-found"){
-   showMessage("No account found with this email.","#c0392b");
-  }else if(error.code==="auth/invalid-email"){
-   showMessage("Please enter a valid email.","#c0392b");
-  }else if(error.code==="auth/unauthorized-continue-uri"){
-   showMessage("Reset URL is not authorized in Firebase. Please contact support.","#c0392b");
-  }else{
-   showMessage("Unable to send reset link. Please try again.","#c0392b");
-  }
+  showMessage(getFriendlyError(error),"#c0392b");
 
  }finally{
 
@@ -646,29 +707,6 @@ resetBtn.addEventListener("click",async()=>{
  }
 
 });
-
-
-/* REPAIR MISSING CUSTOMER PROFILE */
-
-async function ensureCustomerProfile(user){
-
- const profileRef=doc(db,"users",user.uid);
- const profileSnapshot=await getDoc(profileRef);
-
- if(profileSnapshot.exists()){
-  return;
- }
-
- const profileName=user.displayName||"Customer";
-
- await setDoc(profileRef,{
-  uid:user.uid,
-  name:profileName,
-  email:user.email||"",
-  createdAt:serverTimestamp()
- });
-
-}
 
 
 /* AUTH INITIALIZATION */
@@ -704,7 +742,7 @@ async function initializeLogin(){
   console.error("Firebase initialization error:",error);
 
   showMessage(
-   "Unable to initialize login. Please reload the page.",
+   "Firebase initialization failed: "+getFriendlyError(error),
    "#c0392b"
   );
 
@@ -785,24 +823,52 @@ form.addEventListener("submit",async event=>{
 
   if(isRegister){
 
+   /* CREATE FIREBASE AUTH ACCOUNT */
+
    const credential=await createUserWithEmailAndPassword(
     auth,email,password
    );
+
+   /* SAVE CUSTOMER DISPLAY NAME */
 
    await updateProfile(credential.user,{
     displayName:fullName
    });
 
-   await setDoc(
-    doc(db,"users",credential.user.uid),
-    {
-     uid:credential.user.uid,
-     name:fullName,
-     mobile:mobile,
-     email:email,
-     createdAt:serverTimestamp()
+   /* SAVE CUSTOMER PROFILE IN FIRESTORE */
+
+   try{
+
+    await setDoc(
+     doc(db,"users",credential.user.uid),
+     {
+      uid:credential.user.uid,
+      name:fullName,
+      mobile:mobile,
+      email:email,
+      createdAt:serverTimestamp()
+     }
+    );
+
+   }catch(profileError){
+
+    console.error("Customer profile save error:",profileError);
+
+    /* AUTH ACCOUNT EXISTS, BUT PROFILE SAVE FAILED */
+
+    try{
+     await signOut(auth);
+    }catch(signOutError){
+     console.error("Sign out error:",signOutError);
     }
-   );
+
+    throw new Error(
+     "Your Firebase account was created, but the customer profile could not be saved. "+
+     "Please check Firestore Rules. "+
+     "Details: "+getFriendlyError(profileError)
+    );
+
+   }
 
    showMessage(
     "Registration successful! Opening Home Page...",
@@ -811,9 +877,13 @@ form.addEventListener("submit",async event=>{
 
   }else{
 
+   /* CUSTOMER LOGIN */
+
    const credential=await signInWithEmailAndPassword(
     auth,email,password
    );
+
+   /* ADMIN ACCOUNT CHECK */
 
    if(credential.user.uid===ADMIN_UID){
 
@@ -828,8 +898,6 @@ form.addEventListener("submit",async event=>{
     return;
 
    }
-
-   await ensureCustomerProfile(credential.user);
 
    showMessage(
     "Login successful! Opening Home Page...",
@@ -846,22 +914,8 @@ form.addEventListener("submit",async event=>{
 
   console.error("Authentication error:",error);
 
-  const errors={
-   "auth/email-already-in-use":"This email is already registered. Please login.",
-   "auth/invalid-email":"Please enter a valid email address.",
-   "auth/weak-password":"Please choose a stronger password.",
-   "auth/user-not-found":"Account not found. Please register first.",
-   "auth/wrong-password":"Incorrect password. Please try again.",
-   "auth/invalid-credential":"Incorrect email or password.",
-   "auth/too-many-requests":"Too many attempts. Please try again later.",
-   "auth/network-request-failed":"Please check your internet connection.",
-   "permission-denied":"Your account profile could not be saved. Please try again or contact support.",
-   "firestore/permission-denied":"Your account profile could not be saved. Please contact support."
-  };
-
   showMessage(
-   errors[error.code]||
-   "Unable to complete the request. Please try again.",
+   getFriendlyError(error),
    "#c0392b"
   );
 
