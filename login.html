@@ -156,7 +156,7 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(23,61,131,.10)}
  <p id="strengthText">Password strength: Not started</p>
 </div>
 
-<button type="submit" id="submitBtn" class="main-btn">Login</button>
+<button type="submit" id="submitBtn" class="main-btn" disabled>Login</button>
 </form>
 
 <div class="links" id="forgotLink">
@@ -201,7 +201,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 
-/* CORRECT FIREBASE CONFIGURATION */
+/* FIREBASE CONFIGURATION */
 
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -287,6 +287,7 @@ function getFriendlyError(error){
   "auth/operation-not-allowed":"Email/Password login is not enabled in Firebase Authentication.",
   "auth/unauthorized-domain":"This website domain is not authorized in Firebase.",
   "auth/api-key-not-valid":"Firebase API Key is invalid. Please verify the Firebase API Key and its project configuration.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"Firebase API Key is invalid. Please verify the Firebase API Key in Firebase Console.",
   "auth/invalid-api-key":"Firebase API Key is invalid.",
   "permission-denied":"Firestore permission denied. Please check Firestore Rules.",
   "firestore/permission-denied":"Firestore permission denied. Please check Firestore Rules.",
@@ -480,35 +481,78 @@ resetBtn.addEventListener("click",async()=>{
 });
 
 
-/* AUTH INITIALIZATION */
+/* AUTH INITIALIZATION
+   Check the previous session only once.
+   Customer session is signed out.
+   Admin session is retained.
+*/
 
 async function initializeLogin(){
+
+ submitBtn.disabled=true;
 
  try{
 
   await setPersistence(auth,browserSessionPersistence);
 
-  persistenceReady=true;
+  await new Promise((resolve,reject)=>{
 
-  onAuthStateChanged(auth,user=>{
+   let unsubscribe=null;
+   let handled=false;
 
-   if(isSubmitting||isRedirecting)return;
+   unsubscribe=onAuthStateChanged(auth,async user=>{
 
-   if(user){
+    if(handled)return;
+    handled=true;
 
-    isRedirecting=true;
+    if(unsubscribe)unsubscribe();
 
-    if(user.uid===ADMIN_UID){
-     window.location.replace("admin.html");
-    }else{
-     window.location.replace("index.html");
+    try{
+
+     if(user){
+
+      if(user.uid===ADMIN_UID){
+
+       isRedirecting=true;
+       showMessage("Admin session detected. Opening Admin Dashboard...","#16804a");
+       window.location.replace("admin.html");
+       resolve();
+       return;
+      }
+
+      await signOut(auth);
+
+      showMessage(
+       "Previous customer session logged out. Please login again.",
+       "#16804a"
+      );
+     }
+
+     persistenceReady=true;
+     submitBtn.disabled=false;
+     resolve();
+
+    }catch(error){
+
+     console.error("Previous session logout error:",error);
+
+     showMessage(
+      "Session initialization failed: "+getFriendlyError(error),
+      "#c0392b"
+     );
+
+     reject(error);
     }
-   }
+   });
+
   });
 
  }catch(error){
 
   console.error("Firebase initialization error:",error);
+
+  persistenceReady=false;
+  submitBtn.disabled=true;
 
   showMessage(
    "Firebase initialization failed: "+getFriendlyError(error),
@@ -660,7 +704,7 @@ form.addEventListener("submit",async event=>{
  }finally{
 
   isSubmitting=false;
-  submitBtn.disabled=false;
+  submitBtn.disabled=!persistenceReady;
  }
 });
 
