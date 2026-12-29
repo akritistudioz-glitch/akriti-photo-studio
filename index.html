@@ -16,7 +16,6 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* Akriti Photo Studio Logo */
     .brand-logo {
       display: block;
       width: auto;
@@ -115,7 +114,7 @@
       }
     }
 
-    /* Premium Full Screen Photo Viewer */
+    /* Full Screen Photo Viewer */
     .gallery-lightbox {
       display: none;
       position: fixed;
@@ -231,7 +230,7 @@
       }
     }
 
-    /* Premium Customer Reviews */
+    /* Customer Reviews */
     .reviews-section {
       background: #f7f8fb;
       padding: 90px 10%;
@@ -244,36 +243,107 @@
       line-height: 1.8;
     }
 
-    .reviews-empty {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 42px 30px;
-      text-align: center;
+    .reviews-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 25px;
+      align-items: start;
+    }
+
+    .review-form-card,
+    .review-list-card {
       background: #ffffff;
       border: 1px solid #e5e9f0;
       border-radius: 18px;
-      box-shadow: 0 12px 35px rgba(16,43,101,.07);
+      padding: 30px;
+      box-shadow: 0 12px 35px rgba(16,43,101,.06);
     }
 
-    .reviews-stars {
-      color: #d7b66c;
-      font-size: 30px;
-      letter-spacing: 5px;
-      margin-bottom: 14px;
-    }
-
-    .reviews-empty h3 {
+    .review-form-card h3,
+    .review-list-card h3 {
       color: #102b65;
       font-family: 'Playfair Display', serif;
-      font-size: 27px;
-      margin: 0 0 12px;
+      font-size: 25px;
+      margin: 0 0 10px;
     }
 
-    .reviews-empty p {
+    .review-form-card > p,
+    .review-list-card > p {
       color: #69758a;
-      line-height: 1.8;
-      max-width: 540px;
-      margin: 0 auto 24px;
+      line-height: 1.7;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .review-field {
+      margin-bottom: 17px;
+    }
+
+    .review-field label {
+      display: block;
+      color: #17233b;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .review-field input,
+    .review-field select,
+    .review-field textarea {
+      display: block;
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dce2eb;
+      border-radius: 9px;
+      background: #fff;
+      color: #17233b;
+      font: inherit;
+      outline: none;
+    }
+
+    .review-field input:focus,
+    .review-field select:focus,
+    .review-field textarea:focus {
+      border-color: #173d83;
+      box-shadow: 0 0 0 3px rgba(23,61,131,.09);
+    }
+
+    .review-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .review-submit {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .review-submit:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .review-form-message {
+      display: none;
+      padding: 12px 14px;
+      margin-top: 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .review-form-message.success {
+      display: block;
+      background: #e9f8ef;
+      color: #176b38;
+    }
+
+    .review-form-message.error {
+      display: block;
+      background: #fff0f0;
+      color: #a12626;
     }
 
     .review-note {
@@ -281,6 +351,62 @@
       margin-top: 15px;
       color: #69758a;
       font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .review-card {
+      padding: 19px 0;
+      border-bottom: 1px solid #e5e9f0;
+    }
+
+    .review-card:first-child {
+      padding-top: 0;
+    }
+
+    .review-card:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .review-card-name {
+      color: #102b65;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    .review-card-stars {
+      color: #d7b66c;
+      font-size: 19px;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .review-card-message {
+      color: #69758a;
+      font-size: 14px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .review-card-date {
+      color: #929bad;
+      font-size: 12px;
+      margin-top: 9px;
+    }
+
+    .reviews-loading,
+    .reviews-no-data {
+      color: #69758a;
+      text-align: center;
+      padding: 25px 10px;
+      line-height: 1.7;
+    }
+
+    @media(max-width:800px) {
+      .reviews-layout {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media(max-width:600px) {
@@ -288,11 +414,13 @@
         padding: 65px 7%;
       }
 
-      .reviews-empty {
-        padding: 32px 20px;
+      .review-form-card,
+      .review-list-card {
+        padding: 23px 19px;
       }
 
-      .reviews-empty h3 {
+      .review-form-card h3,
+      .review-list-card h3 {
         font-size: 23px;
       }
     }
@@ -341,7 +469,6 @@
 <body>
 
   <header class="site-header">
-
     <a class="brand" href="#home" aria-label="Akriti Photo Studio home">
       <img class="brand-logo" src="akriti_photo_studio_logo_option4%20(1).png" alt="Akriti Photo Studio">
     </a>
@@ -462,7 +589,6 @@
       </div>
 
       <div class="gallery-grid">
-
         <div class="gallery-item gallery-tall">
           <img src="wedding1.jpg" alt="Akriti Wedding Photography 1" loading="lazy">
           <span>Village Wedding</span>
@@ -492,20 +618,15 @@
           <img src="wedding6.jpg" alt="Akriti Wedding Photography 6" loading="lazy">
           <span>Special Events</span>
         </div>
-
       </div>
 
       <!-- FULL SCREEN PHOTO VIEWER -->
       <div class="gallery-lightbox" id="galleryLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Wedding photo viewer">
         <div class="gallery-lightbox-content">
-
           <button class="gallery-lightbox-close" id="galleryClose" type="button" aria-label="Close photo viewer">×</button>
           <button class="gallery-lightbox-prev" id="galleryPrev" type="button" aria-label="Previous photo">‹</button>
-
           <img id="lightboxImage" src="" alt="Wedding Photography">
-
           <button class="gallery-lightbox-next" id="galleryNext" type="button" aria-label="Next photo">›</button>
-
           <div class="gallery-lightbox-caption" id="lightboxCaption"></div>
         </div>
       </div>
@@ -526,29 +647,79 @@
         choose the right photography studio for their moments.
       </p>
 
-      <div class="reviews-empty">
-        <div class="reviews-stars" aria-label="Five star review">★★★★★</div>
+      <div class="reviews-layout">
 
-        <h3>We'd Love to Hear From You</h3>
+        <!-- REVIEW SUBMISSION FORM -->
+        <div class="review-form-card">
+          <h3>Share Your Experience</h3>
+          <p>We would love to know about your experience with Akriti Photo Studio.</p>
 
-        <p>
-          Have you celebrated a special moment with Akriti Photo Studio?
-          Share your experience with us. Your genuine feedback may help
-          another customer make their decision.
-        </p>
+          <form id="customerReviewForm">
 
-        <a
-          class="btn btn-blue"
-          href="https://wa.me/918825259842?text=Hello%20Akriti%20Photo%20Studio%2C%20I%20would%20like%20to%20share%20my%20feedback%20about%20your%20service."
-          target="_blank"
-          rel="noopener"
-        >
-          Share Your Review on WhatsApp ↗
-        </a>
+            <div class="review-field">
+              <label for="reviewName">Your Name</label>
+              <input
+                type="text"
+                id="reviewName"
+                name="name"
+                minlength="2"
+                maxlength="60"
+                placeholder="Enter your name"
+                required
+              >
+            </div>
 
-        <small class="review-note">
-          Genuine customer reviews will be displayed here after approval.
-        </small>
+            <div class="review-field">
+              <label for="reviewRating">Your Rating</label>
+              <select id="reviewRating" name="rating" required>
+                <option value="">Select your rating</option>
+                <option value="5">★★★★★ - Excellent (5 Stars)</option>
+                <option value="4">★★★★ - Very Good (4 Stars)</option>
+                <option value="3">★★★ - Good (3 Stars)</option>
+                <option value="2">★★ - Average (2 Stars)</option>
+                <option value="1">★ - Poor (1 Star)</option>
+              </select>
+            </div>
+
+            <div class="review-field">
+              <label for="reviewMessage">Your Review</label>
+              <textarea
+                id="reviewMessage"
+                name="review"
+                minlength="5"
+                maxlength="1000"
+                placeholder="Write about your experience..."
+                required
+              ></textarea>
+            </div>
+
+            <button class="btn btn-blue review-submit" id="reviewSubmitButton" type="submit">
+              Submit Your Review
+            </button>
+
+            <div
+              class="review-form-message"
+              id="reviewFormMessage"
+              role="status"
+              aria-live="polite"
+            ></div>
+
+            <small class="review-note">
+              Your review will be checked by our team before appearing publicly on the website.
+            </small>
+          </form>
+        </div>
+
+        <!-- APPROVED REVIEWS -->
+        <div class="review-list-card">
+          <h3>What Our Customers Say</h3>
+          <p>Read feedback shared by our customers.</p>
+
+          <div id="approvedReviews">
+            <div class="reviews-loading">Loading customer reviews...</div>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -749,29 +920,32 @@
       document.addEventListener("keydown", function (event) {
         if (!lightbox.classList.contains("active")) return;
 
-        if (event.key === "Escape") {
-          closeViewer();
-        }
-
-        if (event.key === "ArrowLeft") {
-          showPhoto(currentIndex - 1);
-        }
-
-        if (event.key === "ArrowRight") {
-          showPhoto(currentIndex + 1);
-        }
+        if (event.key === "Escape") closeViewer();
+        if (event.key === "ArrowLeft") showPhoto(currentIndex - 1);
+        if (event.key === "ArrowRight") showPhoto(currentIndex + 1);
       });
 
     });
   </script>
 
-  <!-- FIREBASE LOGIN STATUS -->
+  <!-- FIREBASE LOGIN + CUSTOMER REVIEWS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
     import {
       getAuth,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
@@ -791,6 +965,10 @@
     const adminApp = initializeApp(firebaseConfig, "AkritiAdminApp");
     const adminAuth = getAuth(adminApp);
 
+    // Firestore database
+    const db = getFirestore(customerApp);
+
+    // Navigation elements
     const adminLoginLink = document.getElementById("adminLoginNav");
     const adminProfileLink = document.getElementById("adminProfileNav");
     const authLink = document.getElementById("authNav");
@@ -829,6 +1007,164 @@
       adminUser = user && user.uid === ADMIN_UID ? user : null;
       updateNavigation();
     });
+
+    // CUSTOMER REVIEW SYSTEM
+    const reviewForm = document.getElementById("customerReviewForm");
+    const reviewName = document.getElementById("reviewName");
+    const reviewRating = document.getElementById("reviewRating");
+    const reviewMessage = document.getElementById("reviewMessage");
+    const reviewSubmitButton = document.getElementById("reviewSubmitButton");
+    const reviewFormMessage = document.getElementById("reviewFormMessage");
+    const approvedReviews = document.getElementById("approvedReviews");
+
+    function showReviewMessage(message, type) {
+      reviewFormMessage.textContent = message;
+      reviewFormMessage.className = "review-form-message " + type;
+    }
+
+    // Display approved reviews safely
+    function displayReviews(reviews) {
+      approvedReviews.replaceChildren();
+
+      if (reviews.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "reviews-no-data";
+        empty.textContent = "No approved reviews yet. Be the first to share your experience!";
+        approvedReviews.appendChild(empty);
+        return;
+      }
+
+      reviews.forEach((reviewData) => {
+        const card = document.createElement("article");
+        card.className = "review-card";
+
+        const name = document.createElement("div");
+        name.className = "review-card-name";
+        name.textContent = reviewData.name || "Customer";
+
+        const stars = document.createElement("div");
+        stars.className = "review-card-stars";
+        const rating = Math.max(1, Math.min(5, Number(reviewData.rating) || 5));
+        stars.textContent = "★".repeat(rating) + "☆".repeat(5 - rating);
+        stars.setAttribute("aria-label", rating + " out of 5 stars");
+
+        const message = document.createElement("p");
+        message.className = "review-card-message";
+        message.textContent = reviewData.review || "";
+
+        const date = document.createElement("div");
+        date.className = "review-card-date";
+
+        if (reviewData.createdAt && typeof reviewData.createdAt.toDate === "function") {
+          date.textContent = reviewData.createdAt.toDate().toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          });
+        }
+
+        card.append(name, stars, message, date);
+        approvedReviews.appendChild(card);
+      });
+    }
+
+    // Load only approved reviews
+    async function loadApprovedReviews() {
+      approvedReviews.textContent = "Loading customer reviews...";
+
+      try {
+        const reviewsQuery = query(
+          collection(db, "reviews"),
+          where("status", "==", "approved")
+        );
+
+        const snapshot = await getDocs(reviewsQuery);
+
+        const reviews = snapshot.docs.map((document) => ({
+          id: document.id,
+          ...document.data()
+        }));
+
+        reviews.sort((a, b) => {
+          const dateA = a.createdAt && a.createdAt.toMillis
+            ? a.createdAt.toMillis()
+            : 0;
+
+          const dateB = b.createdAt && b.createdAt.toMillis
+            ? b.createdAt.toMillis()
+            : 0;
+
+          return dateB - dateA;
+        });
+
+        displayReviews(reviews);
+
+      } catch (error) {
+        console.error("Review loading error:", error);
+        approvedReviews.textContent =
+          "Reviews could not be loaded right now. Please try again later.";
+      }
+    }
+
+    // Submit a new customer review
+    reviewForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const name = reviewName.value.trim();
+      const rating = Number(reviewRating.value);
+      const review = reviewMessage.value.trim();
+
+      if (name.length < 2 || name.length > 60) {
+        showReviewMessage("Please enter a name between 2 and 60 characters.", "error");
+        return;
+      }
+
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        showReviewMessage("Please select a valid star rating.", "error");
+        return;
+      }
+
+      if (review.length < 5 || review.length > 1000) {
+        showReviewMessage("Your review must be between 5 and 1000 characters.", "error");
+        return;
+      }
+
+      reviewSubmitButton.disabled = true;
+      reviewSubmitButton.textContent = "Submitting...";
+
+      try {
+        await addDoc(collection(db, "reviews"), {
+          name: name,
+          rating: rating,
+          review: review,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+        reviewForm.reset();
+
+        showReviewMessage(
+          "Thank you! Your review has been submitted successfully. It will appear on the website after Admin approval.",
+          "success"
+        );
+
+      } catch (error) {
+        console.error("Review submission error:", error);
+
+        showReviewMessage(
+          "Sorry, your review could not be submitted. Please check your internet connection and try again.",
+          "error"
+        );
+
+      } finally {
+        reviewSubmitButton.disabled = false;
+        reviewSubmitButton.textContent = "Submit Your Review";
+      }
+    });
+
+    // Load reviews when page opens
+    loadApprovedReviews();
+
   </script>
 
 </body>
