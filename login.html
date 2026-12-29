@@ -10,56 +10,42 @@
 
 <style>
 *{box-sizing:border-box}
-
 :root{
- --navy:#102b65;
- --blue:#173d83;
- --gold:#d7b66c;
- --ink:#17233b;
- --muted:#69758a;
- --line:#e5e9f0;
+ --navy:#102b65;--blue:#173d83;--gold:#d7b66c;
+ --ink:#17233b;--muted:#69758a;--line:#e5e9f0;
 }
-
 body{
  margin:0;padding:18px;min-height:100vh;
  display:flex;align-items:center;justify-content:center;
  font-family:Arial,sans-serif;background:#f3f1f8;color:var(--ink);
 }
-
 .container{
  width:100%;max-width:410px;background:#fff;padding:28px;
  border-radius:15px;box-shadow:0 5px 25px rgba(16,43,101,.13);
 }
-
 .logo{text-align:center;color:var(--navy);font-size:25px;font-weight:bold;margin-bottom:6px}
 .gold-line{width:65px;height:3px;background:var(--gold);margin:12px auto;border-radius:5px}
 .subtitle{text-align:center;color:var(--muted);margin:0 0 22px;font-size:14px}
 .tabs{display:flex;gap:8px;margin-bottom:20px}
-
 .tabs button{
  flex:1;padding:12px;border:1px solid #dce2ed;border-radius:8px;
  background:#f5f6fa;color:var(--navy);font-weight:bold;cursor:pointer;
 }
 .tabs button.active{background:var(--navy);color:white}
-
 h2{text-align:center;color:var(--navy);font-size:21px}
 .field{margin-bottom:13px}
 label{display:block;font-size:14px;font-weight:bold;margin-bottom:6px;color:#263653}
-
 input{
  width:100%;padding:13px;border:1px solid #d7dce6;
  border-radius:8px;font-size:15px;outline:none;
 }
 input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(23,61,131,.10)}
-
 .password-wrap{position:relative}
 .password-wrap input{padding-right:65px}
-
 .toggle-password{
  position:absolute;right:8px;top:50%;transform:translateY(-50%);
  border:0;background:none;color:var(--blue);font-weight:bold;cursor:pointer;padding:7px;
 }
-
 .main-btn{
  width:100%;padding:14px;border:0;border-radius:8px;
  background:var(--navy);color:white;font-size:16px;font-weight:bold;
@@ -67,9 +53,7 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(23,61,131,.10)}
 }
 .main-btn:hover{background:var(--blue)}
 .main-btn:disabled{opacity:.6;cursor:not-allowed}
-
 #message{text-align:center;font-size:14px;line-height:1.6;overflow-wrap:anywhere;margin-top:14px}
-
 .password-info{
  background:#f6f8fc;border:1px solid var(--line);
  padding:12px;border-radius:8px;margin-top:9px;
@@ -77,29 +61,24 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(23,61,131,.10)}
 }
 .password-info p{margin:0}
 .password-info .valid{color:#168b45}
-
 .strength{height:6px;background:#e5e9f0;border-radius:10px;margin-top:9px;overflow:hidden}
 .strength-bar{height:100%;width:0;background:#dc3545;transition:.2s}
-
 .links{text-align:center;margin-top:16px;font-size:14px}
 .links a,.home-link{color:var(--blue);text-decoration:none;font-weight:bold}
 .home-link{display:block;text-align:center;margin-top:20px;font-size:14px}
 .hidden{display:none!important}
-
 #forgotBox{display:none;margin-top:15px;padding:15px;background:#f6f8fc;border-radius:9px}
 #forgotBox button{
  width:100%;padding:11px;background:var(--blue);color:white;
  border:0;border-radius:7px;margin-top:10px;cursor:pointer;
 }
 #forgotBox button:disabled{opacity:.6;cursor:not-allowed}
-
 @media(max-width:400px){.container{padding:21px}}
 </style>
 </head>
 
 <body>
 <div class="container">
-
 <div class="logo">AKRITI STUDIO</div>
 <div class="gold-line"></div>
 <p class="subtitle">Welcome to Akriti Photo Studio</p>
@@ -112,7 +91,6 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(23,61,131,.10)}
 <h2 id="formTitle">Customer Login</h2>
 
 <form id="authForm">
-
 <div class="field hidden" id="nameField">
  <label for="name">Full Name</label>
  <input id="name" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="60">
@@ -171,38 +149,24 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(23,61,131,.10)}
 
 <p id="message" role="status" aria-live="polite"></p>
 <a href="index.html" class="home-link">← Back to Home</a>
-
 </div>
 
 <script type="module">
-
 import {
- initializeApp,
- getApps
+ initializeApp,getApps
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- updateProfile,
- sendPasswordResetEmail,
- onAuthStateChanged,
- setPersistence,
- browserSessionPersistence,
- signOut
+ getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ updateProfile,sendPasswordResetEmail,onAuthStateChanged,
+ setPersistence,browserSessionPersistence,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- getFirestore,
- doc,
- setDoc,
- serverTimestamp
+ getFirestore,doc,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-
 /* FIREBASE CONFIGURATION */
-
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
  authDomain:"akriti-photo-studio.firebaseapp.com",
@@ -213,22 +177,21 @@ const firebaseConfig={
  measurementId:"G-Z2R6N5YZ10"
 };
 
-const appName="AkritiCustomerApp";
-
-const existingApp=getApps().find(item=>item.name===appName);
-
-const app=existingApp
- ?existingApp
- :initializeApp(firebaseConfig,appName);
-
-const auth=getAuth(app);
-const db=getFirestore(app);
-
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
 
+function getOrCreateApp(name){
+ const existing=getApps().find(item=>item.name===name);
+ return existing||initializeApp(firebaseConfig,name);
+}
+
+const app=getOrCreateApp("AkritiCustomerApp");
+const adminApp=getOrCreateApp("AkritiAdminApp");
+
+const auth=getAuth(app);
+const adminAuth=getAuth(adminApp);
+const db=getFirestore(app);
 
 /* ELEMENTS */
-
 const form=document.getElementById("authForm");
 const loginTab=document.getElementById("loginTab");
 const registerTab=document.getElementById("registerTab");
@@ -252,29 +215,21 @@ const forgotBox=document.getElementById("forgotBox");
 const resetEmail=document.getElementById("resetEmail");
 const resetBtn=document.getElementById("resetBtn");
 
-
 /* STATE */
-
 let isRegister=false;
 let isSubmitting=false;
 let isRedirecting=false;
 let persistenceReady=false;
 
-
 /* MESSAGE */
-
 function showMessage(text,color="#102b65"){
  message.style.color=color;
  message.textContent=text;
 }
 
-
 /* FRIENDLY ERROR */
-
 function getFriendlyError(error){
-
  const code=error?.code||"unknown";
-
  const errors={
   "auth/email-already-in-use":"This email is already registered. Please login.",
   "auth/invalid-email":"Please enter a valid email address.",
@@ -294,59 +249,64 @@ function getFriendlyError(error){
   "unavailable":"Firebase service is temporarily unavailable. Please try again.",
   "failed-precondition":"Firebase configuration or database condition needs attention."
  };
-
- return errors[code]||"Error Code: "+code+
-  (error?.message?" | "+error.message:"");
+ return errors[code]||"Error Code: "+code+(error?.message?" | "+error.message:"");
 }
 
-
 /* RESET PAGE URL */
-
 function getResetPageURL(){
  const currentPath=window.location.pathname;
  const directory=currentPath.substring(0,currentPath.lastIndexOf("/")+1);
  return window.location.origin+directory+"reset-password.html";
 }
 
+/* WAIT FOR INITIAL AUTH STATE */
+function waitForInitialAuth(authInstance){
+ return new Promise((resolve,reject)=>{
+  let unsubscribe=()=>{};
+  unsubscribe=onAuthStateChanged(authInstance,user=>{
+   unsubscribe();
+   resolve(user);
+  },error=>{
+   unsubscribe();
+   reject(error);
+  });
+ });
+}
+
+/* SINGLE ACTIVE LOGIN SYSTEM */
+async function logoutAdminSession(){
+ const adminUser=await waitForInitialAuth(adminAuth);
+ if(adminUser){
+  await signOut(adminAuth);
+ }
+}
 
 /* FORM MODE */
-
 function setMode(register){
-
  isRegister=register;
-
  loginTab.classList.toggle("active",!register);
  registerTab.classList.toggle("active",register);
-
  nameField.classList.toggle("hidden",!register);
  mobileField.classList.toggle("hidden",!register);
  confirmField.classList.toggle("hidden",!register);
  passwordInfo.classList.toggle("hidden",!register);
  forgotLink.classList.toggle("hidden",register);
-
  nameInput.required=register;
  mobileInput.required=register;
  confirmInput.required=register;
-
  passwordInput.autocomplete=register?"new-password":"current-password";
-
  formTitle.textContent=register?"Create Customer Account":"Customer Login";
  submitBtn.textContent=register?"Create Account":"Login";
-
  forgotBox.style.display="none";
  message.textContent="";
 }
-
 loginTab.addEventListener("click",()=>setMode(false));
 registerTab.addEventListener("click",()=>setMode(true));
 
-
 /* SHOW / HIDE PASSWORD */
-
 document.querySelectorAll(".toggle-password").forEach(button=>{
  button.addEventListener("click",()=>{
   const target=document.getElementById(button.dataset.target);
-
   if(target.type==="password"){
    target.type="text";
    button.textContent="Hide";
@@ -357,13 +317,9 @@ document.querySelectorAll(".toggle-password").forEach(button=>{
  });
 });
 
-
 /* PASSWORD VALIDATION */
-
 function checkPassword(){
-
  const p=passwordInput.value;
-
  const checks={
   length:p.length>=8,
   upper:/[A-Z]/.test(p),
@@ -371,36 +327,24 @@ function checkPassword(){
   number:/[0-9]/.test(p),
   special:/[^A-Za-z0-9]/.test(p)
  };
-
  const ids={
-  length:"lengthCheck",
-  upper:"upperCheck",
-  lower:"lowerCheck",
-  number:"numberCheck",
-  special:"specialCheck"
+  length:"lengthCheck",upper:"upperCheck",lower:"lowerCheck",
+  number:"numberCheck",special:"specialCheck"
  };
-
  const labels={
-  length:"Minimum 8 characters",
-  upper:"One uppercase letter (A-Z)",
-  lower:"One lowercase letter (a-z)",
-  number:"One number (0-9)",
+  length:"Minimum 8 characters",upper:"One uppercase letter (A-Z)",
+  lower:"One lowercase letter (a-z)",number:"One number (0-9)",
   special:"One special character (!@#$...)"
  };
-
  Object.keys(checks).forEach(key=>{
   const element=document.getElementById(ids[key]);
   element.className=checks[key]?"valid":"";
   element.textContent=(checks[key]?"✓ ":"○ ")+labels[key];
  });
-
  const score=Object.values(checks).filter(Boolean).length;
-
  const bar=document.getElementById("strengthBar");
  const strengthText=document.getElementById("strengthText");
-
  bar.style.width=(score*20)+"%";
-
  if(score<=2){
   bar.style.background="#dc3545";
   strengthText.textContent="Password strength: Weak";
@@ -411,66 +355,44 @@ function checkPassword(){
   bar.style.background="#168b45";
   strengthText.textContent="Password strength: Strong";
  }
-
  return Object.values(checks).every(Boolean);
 }
-
 passwordInput.addEventListener("input",()=>{
  if(isRegister)checkPassword();
 });
 
-
 /* MOBILE VALIDATION */
-
 mobileInput.addEventListener("input",()=>{
  mobileInput.value=mobileInput.value.replace(/\D/g,"").slice(0,10);
 });
 
-
 /* FORGOT PASSWORD BOX */
-
 document.getElementById("forgotBtn").addEventListener("click",event=>{
  event.preventDefault();
  forgotBox.style.display=forgotBox.style.display==="block"?"none":"block";
  resetEmail.value=emailInput.value.trim();
 });
 
-
 /* SEND PASSWORD RESET EMAIL */
-
 resetBtn.addEventListener("click",async()=>{
-
  const email=resetEmail.value.trim().toLowerCase();
-
  if(!email){
   showMessage("Please enter your registered email.","#c0392b");
   return;
  }
-
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
   showMessage("Please enter a valid email.","#c0392b");
   return;
  }
-
  resetBtn.disabled=true;
  resetBtn.textContent="Sending...";
-
  try{
-
-  const actionCodeSettings={
+  await sendPasswordResetEmail(auth,email,{
    url:getResetPageURL(),
    handleCodeInApp:false
-  };
-
-  await sendPasswordResetEmail(auth,email,actionCodeSettings);
-
-  showMessage(
-   "Password reset email sent. Please check your inbox and spam folder.",
-   "#16804a"
-  );
-
+  });
+  showMessage("Password reset email sent. Please check your inbox and spam folder.","#16804a");
   forgotBox.style.display="none";
-
  }catch(error){
   console.error("Password reset error:",error);
   showMessage(getFriendlyError(error),"#c0392b");
@@ -480,94 +402,38 @@ resetBtn.addEventListener("click",async()=>{
  }
 });
 
-
-/* AUTH INITIALIZATION
-   Check the previous session only once.
-   Customer session is signed out.
-   Admin session is retained.
-*/
-
+/* INITIALIZE LOGIN */
 async function initializeLogin(){
-
  submitBtn.disabled=true;
-
  try{
+  await Promise.all([
+   setPersistence(auth,browserSessionPersistence),
+   setPersistence(adminAuth,browserSessionPersistence)
+  ]);
 
-  await setPersistence(auth,browserSessionPersistence);
+  // Check and close old customer session
+  const customerUser=await waitForInitialAuth(auth);
+  if(customerUser){
+   await signOut(auth);
+  }
 
-  await new Promise((resolve,reject)=>{
+  // Check and close old admin session
+  await logoutAdminSession();
 
-   let unsubscribe=null;
-   let handled=false;
-
-   unsubscribe=onAuthStateChanged(auth,async user=>{
-
-    if(handled)return;
-    handled=true;
-
-    if(unsubscribe)unsubscribe();
-
-    try{
-
-     if(user){
-
-      if(user.uid===ADMIN_UID){
-
-       isRedirecting=true;
-       showMessage("Admin session detected. Opening Admin Dashboard...","#16804a");
-       window.location.replace("admin.html");
-       resolve();
-       return;
-      }
-
-      await signOut(auth);
-
-      showMessage(
-       "Previous customer session logged out. Please login again.",
-       "#16804a"
-      );
-     }
-
-     persistenceReady=true;
-     submitBtn.disabled=false;
-     resolve();
-
-    }catch(error){
-
-     console.error("Previous session logout error:",error);
-
-     showMessage(
-      "Session initialization failed: "+getFriendlyError(error),
-      "#c0392b"
-     );
-
-     reject(error);
-    }
-   });
-
-  });
+  persistenceReady=true;
+  submitBtn.disabled=false;
 
  }catch(error){
-
-  console.error("Firebase initialization error:",error);
-
+  console.error("Login initialization error:",error);
   persistenceReady=false;
   submitBtn.disabled=true;
-
-  showMessage(
-   "Firebase initialization failed: "+getFriendlyError(error),
-   "#c0392b"
-  );
+  showMessage("Session initialization failed: "+getFriendlyError(error),"#c0392b");
  }
 }
 
-
 /* LOGIN / REGISTRATION */
-
 form.addEventListener("submit",async event=>{
-
  event.preventDefault();
-
  if(isSubmitting||isRedirecting)return;
 
  if(!persistenceReady){
@@ -582,7 +448,6 @@ form.addEventListener("submit",async event=>{
   showMessage("Please enter your email.","#c0392b");
   return;
  }
-
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
   showMessage("Please enter a valid email address.","#c0392b");
   return;
@@ -592,7 +457,6 @@ form.addEventListener("submit",async event=>{
  let mobile="";
 
  if(isRegister){
-
   fullName=nameInput.value.trim();
   mobile=mobileInput.value.trim();
 
@@ -600,17 +464,14 @@ form.addEventListener("submit",async event=>{
    showMessage("Please enter your full name (2-60 characters).","#c0392b");
    return;
   }
-
   if(!/^[0-9]{10}$/.test(mobile)){
    showMessage("Please enter a valid 10 digit mobile number.","#c0392b");
    return;
   }
-
   if(!checkPassword()){
    showMessage("Please complete all password requirements.","#c0392b");
    return;
   }
-
   if(password!==confirmInput.value){
    showMessage("Passwords do not match.","#c0392b");
    return;
@@ -625,94 +486,70 @@ form.addEventListener("submit",async event=>{
  isSubmitting=true;
  submitBtn.disabled=true;
 
- showMessage(isRegister?"Creating your account...":"Logging in...");
-
  try{
+  showMessage("Checking previous login session...");
+
+  // Ensure admin session is closed before customer authentication
+  await logoutAdminSession();
 
   if(isRegister){
+   showMessage("Creating your account...");
 
    const credential=await createUserWithEmailAndPassword(auth,email,password);
-
    await updateProfile(credential.user,{displayName:fullName});
 
    try{
-
-    await setDoc(
-     doc(db,"users",credential.user.uid),
-     {
-      uid:credential.user.uid,
-      name:fullName,
-      mobile:mobile,
-      email:email,
-      createdAt:serverTimestamp()
-     }
-    );
-
+    await setDoc(doc(db,"users",credential.user.uid),{
+     uid:credential.user.uid,
+     name:fullName,
+     mobile:mobile,
+     email:email,
+     createdAt:serverTimestamp()
+    });
    }catch(profileError){
-
     console.error("Customer profile save error:",profileError);
-
     try{
      await signOut(auth);
     }catch(signOutError){
      console.error("Sign out error:",signOutError);
     }
-
     throw new Error(
      "Your Firebase account was created, but the customer profile could not be saved. "+
      "Please check Firestore Rules. Details: "+getFriendlyError(profileError)
     );
    }
 
-   showMessage(
-    "Registration successful! Opening Home Page...",
-    "#16804a"
-   );
+   showMessage("Registration successful! Opening Home Page...","#16804a");
 
   }else{
+   showMessage("Logging in...");
 
    const credential=await signInWithEmailAndPassword(auth,email,password);
 
    if(credential.user.uid===ADMIN_UID){
-
     isRedirecting=true;
-
-    showMessage(
-     "Admin account detected. Opening Admin Dashboard...",
-     "#16804a"
-    );
-
+    showMessage("Admin account detected. Opening Admin Dashboard...","#16804a");
     window.location.replace("admin.html");
     return;
    }
 
-   showMessage(
-    "Login successful! Opening Home Page...",
-    "#16804a"
-   );
+   showMessage("Login successful! Opening Home Page...","#16804a");
   }
 
   isRedirecting=true;
   window.location.replace("index.html");
 
  }catch(error){
-
   console.error("Authentication error:",error);
-
   showMessage(getFriendlyError(error),"#c0392b");
-
  }finally{
-
   isSubmitting=false;
   submitBtn.disabled=!persistenceReady;
  }
 });
 
-
 /* START */
-
 initializeLogin();
-
 </script>
 </body>
 </html>
