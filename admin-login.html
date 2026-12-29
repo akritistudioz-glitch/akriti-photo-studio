@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b65">
 <title>Akriti Admin Login</title>
 
 <style>
@@ -105,13 +106,13 @@ button:disabled{
  required
 >
 
-<button id="loginBtn" type="submit">
+<button id="loginBtn" type="submit" disabled>
 Admin Login
 </button>
 
 </form>
 
-<p id="message">Checking Admin Login...</p>
+<p id="message">Checking Login Session...</p>
 
 <a href="index.html" class="back-link">
 Back to Home
@@ -123,8 +124,7 @@ Back to Home
 
 import {
  initializeApp,
- getApps,
- getApp
+ getApps
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -136,112 +136,219 @@ import {
  browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+
+/* FIREBASE CONFIGURATION */
+
 const firebaseConfig={
  apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
  authDomain:"akriti-photo-studio.firebaseapp.com",
  projectId:"akriti-photo-studio",
  storageBucket:"akriti-photo-studio.firebasestorage.app",
  messagingSenderId:"189183338386",
- appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
+ appId:"1:189183338386:web:c7421ea3bd24833ff9434b",
  measurementId:"G-Z2R6N5YZ10"
 };
 
-const adminApp = getApps().some(
- app => app.name === "AkritiAdminApp"
-)
-? getApp("AkritiAdminApp")
-: initializeApp(firebaseConfig,"AkritiAdminApp");
+
+/* FIREBASE APPS */
+
+function getOrCreateApp(name){
+
+ const existing=getApps().find(app=>app.name===name);
+
+ return existing || initializeApp(firebaseConfig,name);
+
+}
+
+const adminApp=getOrCreateApp("AkritiAdminApp");
+const customerApp=getOrCreateApp("AkritiCustomerApp");
 
 const adminAuth=getAuth(adminApp);
+const customerAuth=getAuth(customerApp);
+
+
+/* ADMIN UID */
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+
+
+/* ELEMENTS */
 
 const form=document.getElementById("adminForm");
 const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
 
+
+/* STATE */
+
 let redirecting=false;
 let authReady=false;
+let isSubmitting=false;
+
+
+/* MESSAGE */
 
 function showMessage(text,color="#642db5"){
  message.style.color=color;
  message.textContent=text;
 }
 
+
+/* SHOW LOGIN FORM */
+
 function showLoginForm(){
  form.style.display="block";
 }
 
+
+/* WAIT FOR INITIAL AUTH STATE */
+
+function waitForInitialAuth(authInstance){
+
+ return new Promise((resolve,reject)=>{
+
+  let unsubscribe=()=>{};
+
+  unsubscribe=onAuthStateChanged(
+   authInstance,
+   user=>{
+    unsubscribe();
+    resolve(user);
+   },
+   error=>{
+    unsubscribe();
+    reject(error);
+   }
+  );
+
+ });
+
+}
+
+
+/* SINGLE ACTIVE LOGIN SYSTEM */
+
+/* Customer session ko logout karein */
+
+async function logoutCustomerSession(){
+
+ const customerUser=await waitForInitialAuth(customerAuth);
+
+ if(customerUser){
+  await signOut(customerAuth);
+ }
+
+}
+
+
+/* Unauthorized admin session ko logout karein */
+
+async function checkAdminSession(){
+
+ const adminUser=await waitForInitialAuth(adminAuth);
+
+ if(adminUser && adminUser.uid!==ADMIN_UID){
+  await signOut(adminAuth);
+  return null;
+ }
+
+ return adminUser;
+
+}
+
+
+/* INITIALIZE ADMIN LOGIN */
+
 async function startAdminLogin(){
+
+ loginBtn.disabled=true;
 
  try{
 
-  // Admin session browser session tak active rahega.
-  await setPersistence(
-   adminAuth,
-   browserSessionPersistence
-  );
+  // Dono Firebase Auth instances ki persistence set karein
+  await Promise.all([
 
-  onAuthStateChanged(adminAuth,async user=>{
+   setPersistence(
+    adminAuth,
+    browserSessionPersistence
+   ),
 
-   if(redirecting)return;
+   setPersistence(
+    customerAuth,
+    browserSessionPersistence
+   )
 
-   if(user){
+  ]);
 
-    if(user.uid===ADMIN_UID){
 
-     redirecting=true;
-     showMessage("Admin verified. Opening Dashboard...");
-     window.location.replace("admin.html");
-     return;
+  // Customer login session band karein
+  await logoutCustomerSession();
 
-    }
 
-    // Unauthorized account ko admin access nahi milega.
-    await signOut(adminAuth);
+  // Existing Admin session check karein
+  const adminUser=await checkAdminSession();
 
-    showLoginForm();
-    showMessage(
-     "Access Denied. Admin Account Only.",
-     "red"
-    );
 
-   }else{
+  if(adminUser && adminUser.uid===ADMIN_UID){
 
-    authReady=true;
-    showLoginForm();
-    showMessage("");
+   redirecting=true;
 
-   }
+   showMessage(
+    "Admin verified. Opening Dashboard...",
+    "#16804a"
+   );
 
-  });
+   window.location.replace("admin.html");
 
- }catch(error){
+   return;
+
+  }
+
+
+  // Login form show karein
+  authReady=true;
 
   showLoginForm();
 
+  loginBtn.disabled=false;
+
+  showMessage("");
+
+
+ }catch(error){
+
+  console.error("Admin initialization error:",error);
+
+  authReady=false;
+
+  showLoginForm();
+
+  loginBtn.disabled=true;
+
   showMessage(
-   "Firebase Error: "+error.message,
+   "Firebase Session Error: "+(error.message||"Please try again."),
    "red"
   );
-
-  loginBtn.disabled=false;
 
  }
 
 }
 
 
-// ADMIN LOGIN
-form.addEventListener("submit",async e=>{
+/* ADMIN LOGIN */
 
- e.preventDefault();
+form.addEventListener("submit",async event=>{
 
- if(loginBtn.disabled || !authReady)return;
+ event.preventDefault();
+
+ if(!authReady || isSubmitting || redirecting){
+  return;
+ }
 
  const email=document
   .getElementById("email")
-  .value.trim();
+  .value.trim()
+  .toLowerCase();
 
  const password=document
   .getElementById("password")
@@ -262,11 +369,21 @@ form.addEventListener("submit",async e=>{
   return;
  }
 
+
+ isSubmitting=true;
  loginBtn.disabled=true;
 
- showMessage("Please wait...");
+ showMessage("Checking Previous Login...");
+
 
  try{
+
+  // Customer session ko dobara verify karke logout karein
+  await logoutCustomerSession();
+
+
+  showMessage("Verifying Admin Account...");
+
 
   const credential=await signInWithEmailAndPassword(
    adminAuth,
@@ -274,6 +391,8 @@ form.addEventListener("submit",async e=>{
    password
   );
 
+
+  // Sirf authorized Admin UID ko access milega
   if(credential.user.uid!==ADMIN_UID){
 
    await signOut(adminAuth);
@@ -283,48 +402,70 @@ form.addEventListener("submit",async e=>{
     "red"
    );
 
-   loginBtn.disabled=false;
    return;
 
   }
 
+
+  // Admin Login successful
   redirecting=true;
 
   showMessage(
-   "Admin Login Successful! Opening Dashboard..."
+   "Admin Login Successful! Opening Dashboard...",
+   "#16804a"
   );
 
   window.location.replace("admin.html");
 
+
  }catch(error){
 
-  if(error.code==="auth/invalid-email"){
+  console.error("Admin login error:",error);
+
+  const code=error.code||"";
+
+  if(code==="auth/invalid-email"){
    showMessage("Wrong Email","red");
   }
   else if(
-   error.code==="auth/user-not-found" ||
-   error.code==="auth/invalid-credential"
+   code==="auth/user-not-found" ||
+   code==="auth/invalid-credential"
   ){
    showMessage("Wrong Email or Password","red");
   }
-  else if(error.code==="auth/wrong-password"){
+  else if(code==="auth/wrong-password"){
    showMessage("Wrong Password","red");
   }
-  else if(error.code==="auth/too-many-requests"){
+  else if(code==="auth/too-many-requests"){
    showMessage("Too Many Attempts. Please Try Later.","red");
   }
-  else if(error.code==="auth/network-request-failed"){
+  else if(code==="auth/network-request-failed"){
    showMessage("Please Check Your Internet Connection","red");
   }
+  else if(code==="auth/unauthorized-domain"){
+   showMessage("This Website Domain Is Not Authorized in Firebase.","red");
+  }
   else{
-   showMessage("Login Error: "+error.message,"red");
+   showMessage(
+    "Login Error: "+(error.message||"Please try again."),
+    "red"
+   );
   }
 
-  loginBtn.disabled=false;
+ }finally{
+
+  isSubmitting=false;
+
+  if(authReady && !redirecting){
+   loginBtn.disabled=false;
+  }
 
  }
 
 });
+
+
+/* START */
 
 startAdminLogin();
 
