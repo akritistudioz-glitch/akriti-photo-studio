@@ -8,6 +8,7 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
@@ -16,23 +17,39 @@ body{
  justify-content:center;
  align-items:center;
  min-height:100vh;
+ padding:15px;
 }
+
 .container{
  background:white;
  padding:25px;
- width:85%;
+ width:100%;
  max-width:350px;
  border-radius:12px;
  box-shadow:0 3px 15px #ccc;
 }
-h2{text-align:center;color:#642db5}
+
+h2{
+ text-align:center;
+ color:#642db5;
+}
+
 input,button{
  width:100%;
  padding:13px;
  margin:9px 0;
  border-radius:6px;
 }
-input{border:1px solid #ccc}
+
+input{
+ border:1px solid #ccc;
+ outline:none;
+}
+
+input:focus{
+ border-color:#642db5;
+}
+
 button{
  border:0;
  background:#642db5;
@@ -40,23 +57,53 @@ button{
  font-size:16px;
  cursor:pointer;
 }
-button:disabled{opacity:.6}
-#message{text-align:center;overflow-wrap:anywhere}
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
+#message{
+ text-align:center;
+ overflow-wrap:anywhere;
+ font-size:14px;
+ line-height:1.5;
+}
+
+.back-link{
+ display:block;
+ text-align:center;
+ margin-top:15px;
+ color:#642db5;
+ text-decoration:none;
+ font-size:14px;
+}
 </style>
 </head>
 
 <body>
 
 <div class="container">
+
 <h2>AKRITI ADMIN LOGIN</h2>
 
 <form id="adminForm" style="display:none;">
 
-<input id="email" type="email"
-placeholder="Admin Email" autocomplete="username" required>
+<input
+ id="email"
+ type="email"
+ placeholder="Admin Email"
+ autocomplete="username"
+ required
+>
 
-<input id="password" type="password"
-placeholder="Admin Password" autocomplete="current-password" required>
+<input
+ id="password"
+ type="password"
+ placeholder="Admin Password"
+ autocomplete="current-password"
+ required
+>
 
 <button id="loginBtn" type="submit">
 Admin Login
@@ -65,12 +112,20 @@ Admin Login
 </form>
 
 <p id="message">Checking Admin Login...</p>
+
+<a href="index.html" class="back-link">
+Back to Home
+</a>
+
 </div>
 
 <script type="module">
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+ initializeApp,
+ getApps,
+ getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
  getAuth,
@@ -78,7 +133,7 @@ import {
  signOut,
  onAuthStateChanged,
  setPersistence,
- browserLocalPersistence
+ browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig={
@@ -87,11 +142,16 @@ const firebaseConfig={
  projectId:"akriti-photo-studio",
  storageBucket:"akriti-photo-studio.firebasestorage.app",
  messagingSenderId:"189183338386",
- appId:"1:189183338386:web:c7421ea3bd24833ff9434b",
+ appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
  measurementId:"G-Z2R6N5YZ10"
 };
 
-const adminApp=initializeApp(firebaseConfig,"AkritiAdminApp");
+const adminApp = getApps().some(
+ app => app.name === "AkritiAdminApp"
+)
+? getApp("AkritiAdminApp")
+: initializeApp(firebaseConfig,"AkritiAdminApp");
+
 const adminAuth=getAuth(adminApp);
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
@@ -101,12 +161,26 @@ const message=document.getElementById("message");
 const loginBtn=document.getElementById("loginBtn");
 
 let redirecting=false;
+let authReady=false;
+
+function showMessage(text,color="#642db5"){
+ message.style.color=color;
+ message.textContent=text;
+}
+
+function showLoginForm(){
+ form.style.display="block";
+}
 
 async function startAdminLogin(){
 
  try{
 
-  await setPersistence(adminAuth,browserLocalPersistence);
+  // Admin session browser session tak active rahega.
+  await setPersistence(
+   adminAuth,
+   browserSessionPersistence
+  );
 
   onAuthStateChanged(adminAuth,async user=>{
 
@@ -117,23 +191,26 @@ async function startAdminLogin(){
     if(user.uid===ADMIN_UID){
 
      redirecting=true;
-     sessionStorage.setItem("akritiAdminEnterOnce","yes");
+     showMessage("Admin verified. Opening Dashboard...");
      window.location.replace("admin.html");
      return;
 
     }
 
+    // Unauthorized account ko admin access nahi milega.
     await signOut(adminAuth);
-    sessionStorage.removeItem("akritiAdminEnterOnce");
 
-    message.style.color="red";
-    message.textContent="Access Denied. Admin Account Only.";
-    form.style.display="block";
+    showLoginForm();
+    showMessage(
+     "Access Denied. Admin Account Only.",
+     "red"
+    );
 
    }else{
 
-    form.style.display="block";
-    message.textContent="";
+    authReady=true;
+    showLoginForm();
+    showMessage("");
 
    }
 
@@ -141,96 +218,108 @@ async function startAdminLogin(){
 
  }catch(error){
 
-  form.style.display="block";
-  message.style.color="red";
-  alert("Firebase Error: "+error.message);
+  showLoginForm();
+
+  showMessage(
+   "Firebase Error: "+error.message,
+   "red"
+  );
+
+  loginBtn.disabled=false;
 
  }
 
 }
+
 
 // ADMIN LOGIN
 form.addEventListener("submit",async e=>{
 
  e.preventDefault();
 
- if(loginBtn.disabled)return;
+ if(loginBtn.disabled || !authReady)return;
 
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
+ const email=document
+  .getElementById("email")
+  .value.trim();
+
+ const password=document
+  .getElementById("password")
+  .value;
 
  if(!email){
-  alert("Please Enter Email");
+  showMessage("Please Enter Email","red");
   return;
  }
 
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-  alert("Wrong Email");
+  showMessage("Please Enter a Valid Email","red");
   return;
  }
 
  if(!password){
-  alert("Please Enter Password");
+  showMessage("Please Enter Password","red");
   return;
  }
 
- message.style.color="#642db5";
- message.textContent="Please wait...";
  loginBtn.disabled=true;
+
+ showMessage("Please wait...");
 
  try{
 
   const credential=await signInWithEmailAndPassword(
-   adminAuth,email,password
+   adminAuth,
+   email,
+   password
   );
 
   if(credential.user.uid!==ADMIN_UID){
 
    await signOut(adminAuth);
-   sessionStorage.removeItem("akritiAdminEnterOnce");
 
-   alert("Access Denied. Admin Account Only.");
+   showMessage(
+    "Access Denied. Admin Account Only.",
+    "red"
+   );
+
    loginBtn.disabled=false;
-   message.textContent="";
    return;
 
   }
 
   redirecting=true;
 
-  sessionStorage.setItem("akritiAdminEnterOnce","yes");
-
-  alert("Admin Login Successful!");
+  showMessage(
+   "Admin Login Successful! Opening Dashboard..."
+  );
 
   window.location.replace("admin.html");
 
  }catch(error){
 
-  sessionStorage.removeItem("akritiAdminEnterOnce");
-
   if(error.code==="auth/invalid-email"){
-   alert("Wrong Email");
+   showMessage("Wrong Email","red");
   }
-  else if(error.code==="auth/user-not-found"){
-   alert("Wrong Email");
+  else if(
+   error.code==="auth/user-not-found" ||
+   error.code==="auth/invalid-credential"
+  ){
+   showMessage("Wrong Email or Password","red");
   }
   else if(error.code==="auth/wrong-password"){
-   alert("Wrong Password");
-  }
-  else if(error.code==="auth/invalid-credential"){
-   alert("Wrong Password");
+   showMessage("Wrong Password","red");
   }
   else if(error.code==="auth/too-many-requests"){
-   alert("Too Many Attempts. Please Try Later.");
+   showMessage("Too Many Attempts. Please Try Later.","red");
   }
   else if(error.code==="auth/network-request-failed"){
-   alert("Please Check Your Internet Connection");
+   showMessage("Please Check Your Internet Connection","red");
   }
   else{
-   alert("Login Error: "+error.message);
+   showMessage("Login Error: "+error.message,"red");
   }
 
-  message.textContent="";
   loginBtn.disabled=false;
 
  }
@@ -240,5 +329,6 @@ form.addEventListener("submit",async e=>{
 startAdminLogin();
 
 </script>
+
 </body>
 </html>
