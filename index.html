@@ -412,10 +412,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let availablePhotos = additionalPhotos.slice();
 
   function renderPhotoSet(photos) {
-    renderPhotoSet(originalPhotos);
-  startGalleryRotation();
-
-  galleryItems.forEach(function (item, index) {
+    galleryItems.forEach(function (item, index) {
       const img = item.querySelector("img");
       const caption = item.querySelector("span");
       const photo = photos[index];
@@ -452,7 +449,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function startGalleryRotation() {
     stopGalleryRotation();
-    galleryRotationTimer = setInterval(rotateGalleryPhotos, 2000);
+    galleryRotationTimer = setInterval(rotateGalleryPhotos, 1000);
   }
 
   function showPhoto(index) {
@@ -487,6 +484,9 @@ document.addEventListener("DOMContentLoaded", function () {
     lightboxImage.src = "";
     startGalleryRotation();
   }
+
+  renderPhotoSet(originalPhotos);
+  startGalleryRotation();
 
   galleryItems.forEach(function (item, index) {
     item.addEventListener("click", function () {
