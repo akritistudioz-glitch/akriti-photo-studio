@@ -487,6 +487,7 @@ profileForm.addEventListener("submit",async event=>{
   userNameElement.textContent="Hello, "+name;
   document.getElementById("mobile").value=mobile;
   profileMessage.textContent="Profile saved successfully.";
+  showDashboardPage("profileHome");
  }catch(error){
   console.error("Profile save error:",error);
   profileMessage.style.color="#c0392b";
