@@ -35,14 +35,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <p id="status">Checking Admin Login...</p>
 <button id="logout" hidden>Logout</button>
 </div>
-<div class="card">
+<div class="card" id="customerDetailsSection">
 <button onclick="window.location.href='admin-users.html'">← Back to Registered Users</button>
 <button onclick="window.location.href='admin.html'">Admin Dashboard</button>
 <h3 id="customerHeading">Customer Details</h3>
 <div class="live-indicator"><span class="live-dot"></span>Live Updates Active</div>
 <div id="customerDetails">Loading customer details...</div>
 </div>
-<div class="card">
+<div class="card" id="bookingHistorySection">
 <h3>Booking History</h3>
 <div id="customerBookings">Loading booking history...</div>
 </div>
@@ -120,7 +120,7 @@ function showBookings(snapshot){
 function stopListeners(){if(unsubscribeCustomer){unsubscribeCustomer();unsubscribeCustomer=null;}if(unsubscribeBookings){unsubscribeBookings();unsubscribeBookings=null;}}
 async function startAdmin(){
  try{
-  await setPersistence(auth,browserSessionPersistence);
+  await auth.authStateReady();
   onAuthStateChanged(auth,async user=>{
    if(redirecting)return;
    if(!user){isAdmin=false;stopListeners();if(stopAdminInactivityTimer)stopAdminInactivityTimer();window.location.replace("index.html");return;}
