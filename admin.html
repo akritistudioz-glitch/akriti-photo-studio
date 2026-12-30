@@ -516,7 +516,7 @@ async function startAdminDashboard(){
 
 function startUsersListener(){
 
- if(!isAdmin)return;
+ if(!isAdmin||!users)return;
 
  users.textContent="Loading users...";
 
@@ -554,7 +554,7 @@ function startUsersListener(){
 
 function renderUsers(){
 
- if(!isAdmin)return;
+ if(!isAdmin||!users)return;
 
  users.innerHTML="";
 
@@ -637,7 +637,7 @@ function startBookingsListener(){
 
  if(!isAdmin)return;
 
- bookings.textContent="Loading bookings...";
+ if(bookings)bookings.textContent="Loading bookings...";
 
  if(unsubscribeBookings){
   unsubscribeBookings();
@@ -675,7 +675,7 @@ function startBookingsListener(){
 
 function renderBookings(){
 
- if(!isAdmin)return;
+ if(!isAdmin||!bookings)return;
 
  bookings.innerHTML="";
 
@@ -914,7 +914,7 @@ function startReviewsListener(){
 
 function renderReviews(){
 
- if(!isAdmin)return;
+ if(!isAdmin||!reviews)return;
 
  reviews.innerHTML="";
 
