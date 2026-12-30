@@ -223,13 +223,78 @@ let bookingUnsubscribe=null;
 let isLoggingOut=false;
 let activeSessionUnsubscribe=null;
 let profileLoadedUid=null;
+let stopCustomerInactivityTimer=null;
 
 const SESSION_KEY_PREFIX="akriti_customer_session_";
+const customerActivityKey=uid=>"akriti_last_activity_customer_"+uid;
+
+
+const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
+const INACTIVITY_EVENT_NAMES = ["pointerdown","keydown","touchstart","scroll","click","input","change"];
+
+function startInactivityTimer(storageKey, onExpire) {
+  let lastActivity = Number(localStorage.getItem(storageKey));
+  if (!Number.isFinite(lastActivity) || lastActivity <= 0) {
+    lastActivity = Date.now();
+    localStorage.setItem(storageKey, String(lastActivity));
+  }
+
+  const expired = () => Date.now() - Number(localStorage.getItem(storageKey) || 0) >= INACTIVITY_LIMIT_MS;
+  if (expired()) {
+    localStorage.removeItem(storageKey);
+    onExpire();
+    return () => {};
+  }
+
+  let stopped = false;
+  let lastWrite = 0;
+  let checkTimer = null;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (checkTimer) clearInterval(checkTimer);
+    INACTIVITY_EVENT_NAMES.forEach(name => window.removeEventListener(name, recordActivity, true));
+    document.removeEventListener("visibilitychange", checkExpiry);
+    window.removeEventListener("pageshow", checkExpiry);
+  };
+
+  const recordActivity = () => {
+    if (stopped || document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (now - lastWrite < 1000) return;
+    lastWrite = now;
+    localStorage.setItem(storageKey, String(now));
+  };
+
+  const checkExpiry = () => {
+    if (stopped) return;
+    if (expired()) {
+      stop();
+      localStorage.removeItem(storageKey);
+      onExpire();
+    }
+  };
+
+  INACTIVITY_EVENT_NAMES.forEach(name => window.addEventListener(name, recordActivity, {capture:true, passive:true}));
+  document.addEventListener("visibilitychange", checkExpiry);
+  window.addEventListener("pageshow", checkExpiry);
+  checkTimer = setInterval(checkExpiry, 1000);
+  return stop;
+}
+
 
 function invalidateCustomerSession(){
  if(isLoggingOut)return;
  isLoggingOut=true;
- if(currentUser?.uid) sessionStorage.removeItem(SESSION_KEY_PREFIX+currentUser.uid);
+ if(currentUser?.uid){
+  sessionStorage.removeItem(SESSION_KEY_PREFIX+currentUser.uid);
+  localStorage.removeItem(customerActivityKey(currentUser.uid));
+ }
+ if(stopCustomerInactivityTimer){
+  stopCustomerInactivityTimer();
+  stopCustomerInactivityTimer=null;
+ }
  currentUser=null;
 
  if(bookingUnsubscribe){
@@ -351,6 +416,18 @@ onAuthStateChanged(auth, user => {
   invalidateCustomerSession();
   return;
  }
+
+ if(stopCustomerInactivityTimer)stopCustomerInactivityTimer();
+ stopCustomerInactivityTimer=startInactivityTimer(
+  customerActivityKey(user.uid),
+  async()=>{
+   if(!isLoggingOut){
+    invalidateCustomerSession();
+    try{await signOut(auth);}catch(error){console.error("Inactivity logout error:",error);}
+   }
+  }
+ );
+ if(isLoggingOut)return;
 
  if(activeSessionUnsubscribe){
   activeSessionUnsubscribe();
@@ -755,6 +832,9 @@ logoutBtn.addEventListener("click",async()=>{
  }
 
  try{
+
+  if(currentUser?.uid)localStorage.removeItem(customerActivityKey(currentUser.uid));
+  if(stopCustomerInactivityTimer)stopCustomerInactivityTimer();
 
   await signOut(auth);
 
