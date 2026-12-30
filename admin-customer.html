@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Detail & Booking History - Akriti Photo Studio</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f1f8;margin:0;padding:15px;color:#333}
+.container{max-width:850px;margin:auto}
+header{background:#102b65;color:white;padding:20px;border-radius:12px}
+header h2{margin-top:0}
+.card{background:white;padding:18px;margin-top:15px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+button{background:#102b65;color:white;padding:10px 13px;border:0;border-radius:7px;margin:4px 2px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.detail-row{padding:10px 0;border-bottom:1px solid #e5e9f0;overflow-wrap:anywhere}
+.detail-row strong{display:block;color:#102b65;margin-bottom:4px}
+.customer-booking{border:1px solid #e5e9f0;border-radius:9px;padding:12px;margin:10px 0;background:#fbfcff;overflow-wrap:anywhere}
+.customer-booking p{margin:6px 0;line-height:1.45}
+.empty-message{color:#69758a;padding:12px 0}
+.live-indicator{color:#168b45;font-size:13px;font-weight:bold;margin:5px 0 10px}
+.live-dot{display:inline-block;width:8px;height:8px;background:#168b45;border-radius:50%;margin-right:5px}
+@media(max-width:600px){body{padding:10px}.card{padding:14px}header{padding:16px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h2>AKRITI PHOTO STUDIO</h2>
+<p>Customer Detail & Booking History</p>
+<button onclick="window.location.href='index.html'">Back to Home</button>
+</header>
+<div class="card">
+<h3>Admin Login Status</h3>
+<p id="status">Checking Admin Login...</p>
+<button id="logout" hidden>Logout</button>
+</div>
+<div class="card">
+<button onclick="window.location.href='admin-users.html'">← Back to Registered Users</button>
+<button onclick="window.location.href='admin.html'">Admin Dashboard</button>
+<h3 id="customerHeading">Customer Details</h3>
+<div class="live-indicator"><span class="live-dot"></span>Live Updates Active</div>
+<div id="customerDetails">Loading customer details...</div>
+</div>
+<div class="card">
+<h3>Booking History</h3>
+<div id="customerBookings">Loading booking history...</div>
+</div>
+</div>
+<script type="module">
+import {initializeApp,getApps,getApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut,setPersistence,browserSessionPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot,collection} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={
+ apiKey:"AIzaSyDMrX-rUJ8Ts8_aGZ3MMsx2unrsUo6tTY4",
+ authDomain:"akriti-photo-studio.firebaseapp.com",
+ projectId:"akriti-photo-studio",
+ storageBucket:"akriti-photo-studio.firebasestorage.app",
+ messagingSenderId:"189183338386",
+ appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
+ measurementId:"G-Z2R6N5YZ10"
+};
+const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+const adminApp=getApps().some(app=>app.name==="AkritiAdminApp")?getApp("AkritiAdminApp"):initializeApp(firebaseConfig,"AkritiAdminApp");
+const auth=getAuth(adminApp),db=getFirestore(adminApp);
+const status=document.getElementById("status"),logout=document.getElementById("logout");
+const customerDetails=document.getElementById("customerDetails"),customerBookings=document.getElementById("customerBookings");
+const customerHeading=document.getElementById("customerHeading");
+const customerId=new URLSearchParams(window.location.search).get("uid");
+let isAdmin=false,redirecting=false,stopAdminInactivityTimer=null,unsubscribeCustomer=null,unsubscribeBookings=null;
+const adminActivityKey=uid=>"akriti_last_activity_admin_"+uid;
+const INACTIVITY_LIMIT_MS=15*60*1000;
+const INACTIVITY_EVENT_NAMES=["pointerdown","pointermove","mousemove","keydown","touchstart","scroll","click","input","change"];
+function startInactivityTimer(storageKey,onExpire){
+ let lastActivity=Number(localStorage.getItem(storageKey));
+ if(!Number.isFinite(lastActivity)||lastActivity<=0){lastActivity=Date.now();localStorage.setItem(storageKey,String(lastActivity));}
+ const expired=()=>Date.now()-Number(localStorage.getItem(storageKey)||0)>=INACTIVITY_LIMIT_MS;
+ if(expired()){localStorage.removeItem(storageKey);onExpire();return ()=>{};}
+ let stopped=false,lastWrite=0,checkTimer=null;
+ const stop=()=>{if(stopped)return;stopped=true;if(checkTimer)clearInterval(checkTimer);INACTIVITY_EVENT_NAMES.forEach(name=>window.removeEventListener(name,recordActivity,true));document.removeEventListener("visibilitychange",checkExpiry);window.removeEventListener("pageshow",checkExpiry);};
+ const recordActivity=()=>{if(stopped||document.visibilityState==="hidden")return;const now=Date.now();if(now-lastWrite<1000)return;lastWrite=now;localStorage.setItem(storageKey,String(now));};
+ const checkExpiry=()=>{if(stopped)return;if(expired()){stop();localStorage.removeItem(storageKey);onExpire();}};
+ INACTIVITY_EVENT_NAMES.forEach(name=>window.addEventListener(name,recordActivity,{capture:true,passive:true}));
+ document.addEventListener("visibilitychange",checkExpiry);window.addEventListener("pageshow",checkExpiry);
+ checkTimer=setInterval(checkExpiry,1000);return stop;
+}
+function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined&&text!==null)node.textContent=String(text);if(className)node.className=className;return node;}
+function formatTimestamp(value){if(!value)return "Not available";try{if(typeof value.toDate==="function")return value.toDate().toLocaleString("en-IN");const date=new Date(value);if(!isNaN(date.getTime()))return date.toLocaleString("en-IN");}catch(error){console.error(error);}return "Not available";}
+function showCustomer(data){
+ customerDetails.innerHTML="";
+ customerHeading.textContent=data.name?("Customer: "+data.name):"Customer Details";
+ const fields=[
+  ["Customer ID",customerId],["Name",data.name],["Email",data.email],["Mobile",data.mobile],
+  ["House / Flat Number",data.houseNumber],["Street / Road",data.street],["Village / Town",data.village],
+  ["Area / Mohalla / Post Office",data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:"")],
+  ["PIN Code",data.pincode],["District",data.district],["State",data.state],["Profile Updated",formatTimestamp(data.updatedAt)]
+ ];
+ fields.forEach(([label,value])=>{const row=el("div",undefined,"detail-row");row.append(el("strong",label),el("span",value||"Not provided"));customerDetails.appendChild(row);});
+}
+function showBookings(snapshot){
+ customerBookings.innerHTML="";
+ const matches=snapshot.docs.filter(bookingDoc=>{
+  const booking=bookingDoc.data();
+  return booking.uid===customerId;
+ }).sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
+ if(!matches.length){customerBookings.textContent="No booking history found for this customer.";customerBookings.className="empty-message";return;}
+ customerBookings.className="";
+ matches.forEach(bookingDoc=>{
+  const booking=bookingDoc.data(),card=el("div",undefined,"customer-booking");
+  card.append(el("strong",booking.service||"Photography Booking"),
+   el("p","Booking Date: "+(booking.bookingDate||"Not available")),
+   el("p","Booking Status: "+(booking.status||"Pending")),
+   el("p","Payment Status: "+(booking.paymentStatus||"Unpaid")),
+   el("p","Mobile: "+(booking.mobile||"Not available")),
+   el("p","Details: "+(booking.details||"Not provided")),
+   el("p","Submitted: "+formatTimestamp(booking.createdAt)));
+  customerBookings.appendChild(card);
+ });
+}
+function stopListeners(){if(unsubscribeCustomer){unsubscribeCustomer();unsubscribeCustomer=null;}if(unsubscribeBookings){unsubscribeBookings();unsubscribeBookings=null;}}
+async function startAdmin(){
+ try{
+  await setPersistence(auth,browserSessionPersistence);
+  onAuthStateChanged(auth,async user=>{
+   if(redirecting)return;
+   if(!user){isAdmin=false;stopListeners();if(stopAdminInactivityTimer)stopAdminInactivityTimer();window.location.replace("index.html");return;}
+   if(user.uid!==ADMIN_UID){isAdmin=false;stopListeners();redirecting=true;try{await signOut(auth);}catch(error){console.error(error);}window.location.replace("index.html");return;}
+   if(isAdmin)return;
+   if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+   stopAdminInactivityTimer=startInactivityTimer(adminActivityKey(user.uid),async()=>{
+    if(redirecting)return;redirecting=true;isAdmin=false;stopListeners();
+    try{await signOut(auth);}catch(error){console.error("Admin inactivity logout error:",error);}
+    window.location.replace("index.html");
+   });
+   if(redirecting)return;
+   isAdmin=true;status.textContent="Admin logged in: "+(user.email||"Authorized Admin");logout.hidden=false;
+   if(!customerId){customerDetails.textContent="Customer ID missing. Please open this page from Registered Users.";customerBookings.textContent="";return;}
+   unsubscribeCustomer=onSnapshot(doc(db,"users",customerId),snapshot=>{
+    if(!isAdmin)return;
+    if(!snapshot.exists()){customerDetails.textContent="Customer record not found.";return;}
+    showCustomer(snapshot.data());
+   },error=>{console.error(error);customerDetails.textContent="Customer details load nahi hue: "+error.message;});
+   unsubscribeBookings=onSnapshot(collection(db,"bookings"),snapshot=>{if(isAdmin)showBookings(snapshot);},error=>{console.error(error);customerBookings.textContent="Booking history load nahi hui: "+error.message;});
+  });
+ }catch(error){status.textContent="Firebase Error: "+error.message;console.error(error);}
+}
+logout.onclick=async()=>{
+ if(!isAdmin)return;logout.disabled=true;
+ try{isAdmin=false;stopListeners();if(stopAdminInactivityTimer)stopAdminInactivityTimer();localStorage.removeItem(adminActivityKey(auth.currentUser?.uid||ADMIN_UID));await signOut(auth);window.location.replace("index.html");}
+ catch(error){isAdmin=true;logout.disabled=false;alert("Logout failed: "+error.message);}
+};
+startAdmin();
+</script>
+</body>
+</html>
