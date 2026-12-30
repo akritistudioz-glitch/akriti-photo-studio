@@ -251,19 +251,19 @@ Submit Booking
       <label for="profileMobile">Mobile Number</label>
       <input id="profileMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="tel" required placeholder="10 digit mobile number">
       <label for="profileHouseNumber">House / Flat Number</label>
-      <input id="profileHouseNumber" type="text" maxlength="100" autocomplete="address-line1" placeholder="Enter house or flat number">
+      <input id="profileHouseNumber" type="text" maxlength="100" autocomplete="address-line1" required placeholder="Enter house or flat number">
       <label for="profileStreet">Street / Road</label>
-      <input id="profileStreet" type="text" maxlength="150" autocomplete="address-line2" placeholder="Enter street or road">
+      <input id="profileStreet" type="text" maxlength="150" autocomplete="address-line2" required placeholder="Enter street or road">
       <label for="profileVillage">Village / Town</label>
-      <input id="profileVillage" type="text" maxlength="150" placeholder="Enter village or town">
+      <input id="profileVillage" type="text" maxlength="150" required placeholder="Enter village or town">
       <label for="profileLocality">Area / Mohalla / Post Office (Optional)</label>
       <input id="profileLocality" type="text" maxlength="150" placeholder="Enter area, mohalla or post office">
       <label for="profilePincode">PIN Code</label>
-      <input id="profilePincode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="postal-code" placeholder="6 digit PIN code">
+      <input id="profilePincode" type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" autocomplete="postal-code" required placeholder="6 digit PIN code">
       <label for="profileState">State</label>
-      <input id="profileState" type="text" maxlength="80" autocomplete="address-level1" placeholder="Enter state">
+      <input id="profileState" type="text" maxlength="80" autocomplete="address-level1" required placeholder="Enter state">
       <label for="profileDistrict">District</label>
-      <input id="profileDistrict" type="text" maxlength="80" placeholder="Enter district">
+      <input id="profileDistrict" type="text" maxlength="80" required placeholder="Enter district">
       <button class="submit" id="saveProfileBtn" type="submit">Save Profile</button>
       <p id="profileMessage" role="status" aria-live="polite"></p>
     </form>
@@ -458,7 +458,24 @@ profileForm.addEventListener("submit",async event=>{
  const saveBtn=document.getElementById("saveProfileBtn");
  if(!name){profileMessage.textContent="Please enter your name.";return;}
  if(!/^[0-9]{10}$/.test(mobile)){profileMessage.textContent="Enter a valid 10 digit mobile number.";return;}
- if(pincode && !/^[0-9]{6}$/.test(pincode)){profileMessage.textContent="Enter a valid 6 digit PIN code.";return;}
+ const requiredAddress=[
+  ["House / Flat Number",houseNumber],
+  ["Street / Road",street],
+  ["Village / Town",village],
+  ["PIN Code",pincode],
+  ["District",district],
+  ["State",state]
+ ];
+ const missingAddress=requiredAddress.find(([,value])=>!value);
+ if(missingAddress){profileMessage.textContent="Please enter "+missingAddress[0]+".";return;}
+ if(!/^[1-9][0-9]{5}$/.test(pincode)){profileMessage.textContent="Enter a valid 6 digit Indian PIN code.";return;}
+ const addressValues=[houseNumber,street,village,locality,pincode,district,state]
+  .filter(Boolean)
+  .map(value=>value.toLocaleLowerCase("en-IN").replace(/\\s+/g," ").trim());
+ if(new Set(addressValues).size!==addressValues.length){
+  profileMessage.textContent="Address ke har field mein alag information bharen. Same information repeat na karein.";
+  return;
+ }
  saveBtn.disabled=true; profileMessage.style.color="#168b45"; profileMessage.textContent="Saving...";
  try{
   await setDoc(doc(db,"users",currentUser.uid),{
