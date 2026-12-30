@@ -558,81 +558,26 @@ function startUsersListener(){
 }
 
 function renderUsers(){
-
  if(!isAdmin||!users)return;
-
  users.innerHTML="";
-
- userCount.textContent=
-  "Total Registered Users: "+latestUserDocs.length;
-
+ userCount.textContent="Total Registered Users: "+latestUserDocs.length;
  if(latestUserDocs.length===0){
-
   users.textContent="No user records found.";
   return;
-
  }
-
  latestUserDocs.forEach(userDoc=>{
-
   const data=userDoc.data();
-  const item=createElement("details",undefined,"user-item");
-  const summary=createElement("summary",undefined,"user-summary");
+  const item=createElement("div",undefined,"user-item");
+  const summary=createElement("div",undefined,"user-summary");
   const name=createElement("strong",data.name||data.email||"Customer");
   const contact=createElement("span",(data.mobile||"Mobile not available")+" · "+(data.email||"Email not available"));
-  summary.append(name,contact);
+  const viewButton=createElement("button","View Customer Detail & Booking History");
+  viewButton.type="button";
+  viewButton.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id);
+  summary.append(name,contact,viewButton);
   item.appendChild(summary);
-
-  const details=createElement("div",undefined,"user-details");
-  const addDetail=(label,value)=>{
-   details.appendChild(createElement("p",label+": "+(value||"Not provided")));
-  };
-
-  addDetail("Customer ID",userDoc.id);
-  addDetail("Name",data.name);
-  addDetail("Email",data.email);
-  addDetail("Mobile",data.mobile);
-  addDetail("House / Flat Number",data.houseNumber);
-  addDetail("Street / Road",data.street);
-  addDetail("Village / Town",data.village);
-  addDetail("Area / Mohalla / Post Office",data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:""));
-  addDetail("PIN Code",data.pincode);
-  addDetail("District",data.district);
-  addDetail("State",data.state);
-  addDetail("Profile Updated",formatTimestamp(data.updatedAt)||"Not available");
-
-  details.appendChild(createElement("h4","Booking History"));
-  const customerBookings=latestBookingDocs
-   .filter(bookingDoc=>{
-    const booking=bookingDoc.data();
-    return booking.uid===userDoc.id || booking.uid===data.uid;
-   })
-   .sort((left,right)=>(right.data().createdAt?.seconds||0)-(left.data().createdAt?.seconds||0));
-
-  if(customerBookings.length===0){
-   details.appendChild(createElement("p","No booking history found for this customer.","empty-message"));
-  }else{
-   customerBookings.forEach(bookingDoc=>{
-    const booking=bookingDoc.data();
-    const bookingCard=createElement("div",undefined,"customer-booking");
-    bookingCard.append(
-     createElement("strong",booking.service||"Photography Booking"),
-     createElement("p","Booking Date: "+(booking.bookingDate||"Not available")),
-     createElement("p","Booking Status: "+(booking.status||"Pending")),
-     createElement("p","Payment Status: "+(booking.paymentStatus||"Unpaid")),
-     createElement("p","Mobile: "+(booking.mobile||"Not available")),
-     createElement("p","Details: "+(booking.details||"Not provided")),
-     createElement("p","Submitted: "+(formatTimestamp(booking.createdAt)||"Not available"))
-    );
-    details.appendChild(bookingCard);
-   });
-  }
-
-  item.appendChild(details);
   users.appendChild(item);
-
  });
-
 }
 
 
