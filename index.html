@@ -621,6 +621,7 @@ function checkCustomerActiveSession(user) {
     clearCustomerSessionHint(user.uid);
     customerAuthReady = true;
     updateNavigation();
+    signOut(customerAuth).catch(error => console.error("Customer sign-out error:", error));
     return;
   }
 
