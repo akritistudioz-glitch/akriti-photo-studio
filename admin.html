@@ -223,8 +223,6 @@ Back to Home
 <h3>Admin Dashboard Menu</h3>
 <p>किसी भी सेक्शन को खोलने के लिए नीचे दिए गए बटन पर क्लिक करें।</p>
 <button class="nav-button" onclick="window.location.href='admin-bookings.html'">📅 Booking History</button>
-<input id="customerSearch" type="search" placeholder="Search customer by name, mobile, email or Customer ID..." aria-label="Search registered customers" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:12px 0 4px;">
-<div id="customerSearchResults" aria-live="polite"></div>
 <button class="nav-button" onclick="window.location.href='admin-users.html'">👥 Registered Users</button>
 <button class="nav-button" onclick="window.location.href='admin-reviews.html'">⭐ Review Management</button>
 </div>
@@ -280,10 +278,6 @@ const db=getFirestore(adminApp);
 
 // HTML ELEMENTS
 const status=document.getElementById("status");
-const customerSearch=document.getElementById("customerSearch");
-const customerSearchResults=document.getElementById("customerSearchResults");
-let dashboardUserDocs=[];
-let unsubscribeDashboardUsers=null;
 const users=document.getElementById("users");
 const bookings=document.getElementById("bookings");
 const reviews=document.getElementById("reviews");
@@ -390,8 +384,6 @@ function stopAllListeners(){
   unsubscribeBookings=null;
  }
 
- if(unsubscribeDashboardUsers){unsubscribeDashboardUsers();unsubscribeDashboardUsers=null;}
-
  if(unsubscribeUsers){
   unsubscribeUsers();
   unsubscribeUsers=null;
@@ -497,7 +489,6 @@ async function startAdminDashboard(){
    if(redirecting)return;
 
    isAdmin=true;
-   startDashboardUserSearch();
 
    status.textContent=
     "Admin logged in: "+(user.email||"Authorized Admin");
@@ -519,45 +510,6 @@ async function startAdminDashboard(){
 
 }
 
-
-// DASHBOARD CUSTOMER SEARCH - REAL TIME
-function startDashboardUserSearch(){
- if(!isAdmin||!customerSearch||!customerSearchResults)return;
- if(unsubscribeDashboardUsers)unsubscribeDashboardUsers();
- unsubscribeDashboardUsers=onSnapshot(collection(db,"users"),snapshot=>{
-  if(!isAdmin)return;
-  dashboardUserDocs=snapshot.docs;
-  renderDashboardUserSearch(customerSearch.value);
- },error=>{
-  console.error("Dashboard customer search error:",error);
-  customerSearchResults.textContent="Customer search load nahi ho paya.";
- });
-}
-function renderDashboardUserSearch(rawQuery){
- if(!customerSearchResults)return;
- const query=String(rawQuery||"").trim().toLowerCase();
- customerSearchResults.innerHTML="";
- if(!query)return;
- const matches=dashboardUserDocs.filter(userDoc=>{
-  const d=userDoc.data();
-  return [userDoc.id,d.name,d.mobile,d.email].some(value=>String(value||"").toLowerCase().includes(query));
- }).slice(0,10);
- if(!matches.length){
-  customerSearchResults.textContent="Koi matching customer nahi mila.";
-  return;
- }
- matches.forEach(userDoc=>{
-  const d=userDoc.data();
-  const button=createElement("button",(d.name||d.email||"Customer")+" · "+(d.mobile||d.email||userDoc.id));
-  button.type="button";
-  button.style.display="block";
-  button.style.width="100%";
-  button.style.textAlign="left";
-  button.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id);
-  customerSearchResults.appendChild(button);
- });
-}
-if(customerSearch)customerSearch.addEventListener("input",()=>renderDashboardUserSearch(customerSearch.value));
 
 // REGISTERED USERS - REAL TIME
 
