@@ -612,6 +612,14 @@ function checkCustomerActiveSession(user) {
     return;
   }
 
+  if (!user.emailVerified) {
+    clearCustomerSessionHint(user.uid);
+    customerAuthReady = true;
+    updateNavigation();
+    signOut(customerAuth).catch(error => console.error("Unverified customer sign-out error:", error));
+    return;
+  }
+
   const sessionId = sessionStorage.getItem(
     SESSION_KEY_PREFIX + user.uid
   );
