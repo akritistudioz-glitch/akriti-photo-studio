@@ -170,6 +170,8 @@ const customerAuth=getAuth(customerApp);
 /* ADMIN UID */
 
 const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+const ADMIN_ACTIVITY_KEY="akriti_last_activity_admin_"+ADMIN_UID;
+const INACTIVITY_LIMIT_MS=15*60*1000;
 
 
 /* ELEMENTS */
@@ -250,6 +252,19 @@ async function checkAdminSession(){
  if(adminUser && adminUser.uid!==ADMIN_UID){
   await signOut(adminAuth);
   return null;
+ }
+
+ if(adminUser){
+  let lastActivity=Number(localStorage.getItem(ADMIN_ACTIVITY_KEY));
+  if(!Number.isFinite(lastActivity)||lastActivity<=0){
+   lastActivity=Date.now();
+   localStorage.setItem(ADMIN_ACTIVITY_KEY,String(lastActivity));
+  }
+  if(Date.now()-lastActivity>=INACTIVITY_LIMIT_MS){
+   localStorage.removeItem(ADMIN_ACTIVITY_KEY);
+   await signOut(adminAuth);
+   return null;
+  }
  }
 
  return adminUser;
@@ -407,7 +422,8 @@ form.addEventListener("submit",async event=>{
   }
 
 
-  // Admin Login successful
+  // Admin Login successful: start the inactivity clock at this real login.
+  localStorage.setItem(ADMIN_ACTIVITY_KEY,String(Date.now()));
   redirecting=true;
 
   showMessage(
