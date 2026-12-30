@@ -471,7 +471,7 @@ profileForm.addEventListener("submit",async event=>{
  if(!/^[1-9][0-9]{5}$/.test(pincode)){profileMessage.textContent="Enter a valid 6 digit Indian PIN code.";return;}
  const addressValues=[houseNumber,street,village,locality,pincode,district,state]
   .filter(Boolean)
-  .map(value=>value.toLocaleLowerCase("en-IN").replace(/\\s+/g," ").trim());
+  .map(value=>value.toLocaleLowerCase("en-IN").replace(/\s+/g," ").trim());
  if(new Set(addressValues).size!==addressValues.length){
   profileMessage.textContent="Address ke har field mein alag information bharen. Same information repeat na karein.";
   return;
