@@ -439,11 +439,6 @@ async function loadCustomerProfile(user){
  customerName=user.displayName||"Customer";
 
  userNameElement.textContent="Hello, "+customerName;
-  const accountName=document.getElementById("accountName");
-  const accountEmail=document.getElementById("accountEmail");
-  if(accountName)accountName.textContent=customerName;
-  if(accountEmail)accountEmail.textContent=user.email||"Not available";
-  
  userEmailElement.textContent=user.email||"";
  const accountName=document.getElementById("accountName");
  const accountEmail=document.getElementById("accountEmail");
@@ -467,11 +462,10 @@ async function loadCustomerProfile(user){
    userNameElement.textContent="Hello, "+customerName;
 
    // Mobile number ko booking form mein prefill karein.
+   const accountMobile=document.getElementById("accountMobile");
+   if(accountMobile)accountMobile.textContent=profileData.mobile||"Not added";
    if(profileData.mobile){
-    document.getElementById("mobile").value=
-     profileData.mobile;
-    const accountMobile=document.getElementById("accountMobile");
-    if(accountMobile)accountMobile.textContent=profileData.mobile;
+    document.getElementById("mobile").value=profileData.mobile;
    }
 
   }
@@ -484,6 +478,11 @@ async function loadCustomerProfile(user){
   customerName=user.displayName||"Customer";
 
   userNameElement.textContent="Hello, "+customerName;
+  userEmailElement.textContent=user.email||"";
+  const fallbackAccountName=document.getElementById("accountName");
+  const fallbackAccountEmail=document.getElementById("accountEmail");
+  if(fallbackAccountName)fallbackAccountName.textContent=customerName;
+  if(fallbackAccountEmail)fallbackAccountEmail.textContent=user.email||"Not available";
 
  }
 
