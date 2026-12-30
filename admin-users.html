@@ -190,6 +190,25 @@ button:disabled{
  margin:5px 0;
 }
 
+/* Prevent Android browser tap highlight from coloring the whole customer panel. */
+#selectedCustomerPanel,
+#selectedCustomerPanel *{
+ -webkit-tap-highlight-color:transparent;
+}
+#selectedCustomerPanel button{
+ transition:filter .15s ease,outline-color .15s ease;
+}
+#selectedCustomerPanel button:active{
+ filter:brightness(.88);
+}
+#selectedCustomerPanel button:focus-visible,
+#selectedCustomerPanel input:focus-visible,
+#selectedCustomerPanel textarea:focus-visible,
+#selectedCustomerPanel select:focus-visible{
+ outline:2px solid #2563eb;
+ outline-offset:2px;
+}
+
 @media(max-width:600px){
  body{padding:10px}
  .card{padding:14px}
