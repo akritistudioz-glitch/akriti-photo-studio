@@ -1,0 +1,2132 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akriti Studio Admin - Registered Users</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f3f1f8;
+ margin:0;
+ padding:15px;
+ color:#333;
+}
+
+.container{
+ max-width:850px;
+ margin:auto;
+}
+
+header{
+ background:#102b65;
+ color:white;
+ padding:20px;
+ border-radius:12px;
+}
+
+header h2{
+ margin-top:0;
+}
+
+.card{
+ background:white;
+ padding:18px;
+ margin-top:15px;
+ border-radius:12px;
+ box-shadow:0 2px 8px #ddd;
+}
+
+button{
+ background:#102b65;
+ color:white;
+ padding:10px 13px;
+ border:0;
+ border-radius:7px;
+ margin:4px 2px;
+ cursor:pointer;
+}
+
+button:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+.approve,.paid{
+ background:#168b45;
+}
+
+.reject,.delete{
+ background:#d93636;
+}
+
+.unpaid{
+ background:#d18a00;
+}
+
+.booking{
+ border:1px solid #ddd;
+ padding:14px;
+ border-radius:9px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+
+.booking p{
+ margin:8px 0;
+ line-height:1.5;
+}
+
+.status{
+ font-weight:bold;
+}
+
+.review-card{
+ border:1px solid #e5e9f0;
+ border-left:4px solid #d7b66c;
+ padding:15px;
+ border-radius:9px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+ background:#fff;
+}
+
+.review-card h3{
+ margin:0 0 8px;
+ color:#102b65;
+}
+
+.review-stars{
+ color:#d7b66c;
+ font-size:20px;
+ letter-spacing:2px;
+}
+
+.review-message{
+ line-height:1.6;
+ margin:10px 0;
+}
+
+.review-status{
+ font-weight:bold;
+ color:#d18a00;
+}
+
+.review-status.approved{
+ color:#168b45;
+}
+
+.empty-message{
+ color:#69758a;
+ padding:12px 0;
+}
+
+.user-item{
+ border:1px solid #dfe6f1;
+ border-radius:12px;
+ padding:0;
+ margin:12px 0;
+ overflow:hidden;
+ background:#fff;
+}
+
+.user-summary{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ padding:15px;
+ cursor:pointer;
+ list-style:none;
+ background:#f8faff;
+}
+
+.user-summary::-webkit-details-marker{display:none}
+.user-summary::after{
+ content:"＋ View customer details & booking history";
+ color:#173d83;
+ font-size:13px;
+ font-weight:bold;
+ margin-top:5px;
+}
+.user-item[open] .user-summary::after{content:"－ Hide customer details"}
+.user-summary strong{font-size:16px;color:#102b65}
+.user-summary span{font-size:13px;color:#69758a;overflow-wrap:anywhere}
+.user-details{padding:14px 16px;border-top:1px solid #e5e9f0;overflow-wrap:anywhere}
+.user-details p{margin:8px 0;line-height:1.5}
+.user-details h4{margin:16px 0 8px;color:#102b65}
+.customer-booking{
+ border:1px solid #e5e9f0;
+ border-radius:9px;
+ padding:11px;
+ margin:9px 0;
+ background:#fbfcff;
+}
+.customer-booking p{margin:5px 0;font-size:13px}
+
+.live-indicator{
+ display:inline-block;
+ color:#168b45;
+ font-size:13px;
+ font-weight:bold;
+ margin:5px 0 10px;
+}
+
+.live-dot{
+ display:inline-block;
+ width:8px;
+ height:8px;
+ background:#168b45;
+ border-radius:50%;
+ margin-right:5px;
+}
+
+.section-count{
+ color:#69758a;
+ font-size:13px;
+ margin:5px 0;
+}
+
+@media(max-width:600px){
+ body{padding:10px}
+ .card{padding:14px}
+ header{padding:16px}
+ button{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h2>AKRITI PHOTO STUDIO</h2>
+<p>Registered Users</p>
+
+<button onclick="window.location.href='index.html'">
+Back to Home
+</button>
+</header>
+
+<div class="card">
+<h3>Admin Login Status</h3>
+<p id="status">Checking Admin Login...</p>
+<button id="logout" hidden>Logout</button>
+</div>
+
+<div class="card">
+<h3>📅 All Customer Bookings</h3>
+
+<div class="live-indicator">
+<span class="live-dot"></span>
+Live Updates Active
+</div>
+
+<p class="section-count" id="bookingCount"></p>
+
+<button id="refreshBookings" type="button">
+Refresh Bookings
+</button>
+
+<div id="bookings">Loading bookings...</div>
+</div>
+
+<div class="card">
+<h3>👥 Registered Users</h3>
+
+<div class="live-indicator">
+<span class="live-dot"></span>
+Live Updates Active
+</div>
+
+<p class="section-count" id="userCount"></p>
+
+<div id="users">Loading users...</div>
+</div>
+
+<div class="card">
+<h3>⭐ Customer Reviews Management</h3>
+
+<p>
+यहाँ सभी Customer Reviews दिखाई देंगे।
+Approve करने पर Review वेबसाइट पर प्रकाशित किया जा सकेगा।
+</p>
+
+<div class="live-indicator">
+<span class="live-dot"></span>
+Live Updates Active
+</div>
+
+<p class="section-count" id="reviewCount"></p>
+
+<button id="refreshReviews" type="button">
+Refresh Reviews
+</button>
+
+<div id="reviews">Loading reviews...</div>
+</div>
+
+</div>
+
+<script type="module">
+
+import {
+ initializeApp,
+ getApps,
+ getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,
+ onAuthStateChanged,
+ signOut,
+ setPersistence,
+ browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ onSnapshot,
+ doc,
+ updateDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+ authDomain:"akriti-photo-studio.firebaseapp.com",
+ projectId:"akriti-photo-studio",
+ storageBucket:"akriti-photo-studio.firebasestorage.app",
+ messagingSenderId:"189183338386",
+ appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
+ measurementId:"G-Z2R6N5YZ10"
+};
+
+const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+
+// FIREBASE APP
+const adminApp=getApps().some(
+ app=>app.name==="AkritiAdminApp"
+)
+?getApp("AkritiAdminApp")
+:initializeApp(firebaseConfig,"AkritiAdminApp");
+
+const auth=getAuth(adminApp);
+const db=getFirestore(adminApp);
+
+// HTML ELEMENTS
+const status=document.getElementById("status");
+const users=document.getElementById("users");
+const bookings=document.getElementById("bookings");
+const reviews=document.getElementById("reviews");
+const logout=document.getElementById("logout");
+
+const refreshBookings=document.getElementById("refreshBookings");
+const refreshReviews=document.getElementById("refreshReviews");
+
+const bookingCount=document.getElementById("bookingCount");
+const userCount=document.getElementById("userCount");
+const reviewCount=document.getElementById("reviewCount");
+
+let isAdmin=false;
+let redirecting=false;
+
+let unsubscribeBookings=null;
+let unsubscribeUsers=null;
+let unsubscribeReviews=null;
+
+let latestBookingDocs=[];
+let latestUserDocs=[];
+let latestReviewDocs=[];
+let stopAdminInactivityTimer=null;
+const adminActivityKey=uid=>"akriti_last_activity_admin_"+uid;
+
+
+const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
+const INACTIVITY_EVENT_NAMES = ["pointerdown","pointermove","mousemove","keydown","touchstart","scroll","click","input","change"];
+
+function startInactivityTimer(storageKey, onExpire) {
+  let lastActivity = Number(localStorage.getItem(storageKey));
+  if (!Number.isFinite(lastActivity) || lastActivity <= 0) {
+    lastActivity = Date.now();
+    localStorage.setItem(storageKey, String(lastActivity));
+  }
+
+  const expired = () => Date.now() - Number(localStorage.getItem(storageKey) || 0) >= INACTIVITY_LIMIT_MS;
+  if (expired()) {
+    localStorage.removeItem(storageKey);
+    onExpire();
+    return () => {};
+  }
+
+  let stopped = false;
+  let lastWrite = 0;
+  let checkTimer = null;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (checkTimer) clearInterval(checkTimer);
+    INACTIVITY_EVENT_NAMES.forEach(name => window.removeEventListener(name, recordActivity, true));
+    document.removeEventListener("visibilitychange", checkExpiry);
+    window.removeEventListener("pageshow", checkExpiry);
+  };
+
+  const recordActivity = () => {
+    if (stopped || document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (now - lastWrite < 1000) return;
+    lastWrite = now;
+    localStorage.setItem(storageKey, String(now));
+  };
+
+  const checkExpiry = () => {
+    if (stopped) return;
+    if (expired()) {
+      stop();
+      localStorage.removeItem(storageKey);
+      onExpire();
+    }
+  };
+
+  INACTIVITY_EVENT_NAMES.forEach(name => window.addEventListener(name, recordActivity, {capture:true, passive:true}));
+  document.addEventListener("visibilitychange", checkExpiry);
+  window.addEventListener("pageshow", checkExpiry);
+  checkTimer = setInterval(checkExpiry, 1000);
+  return stop;
+}
+
+
+// COMMON HELPERS
+
+function createElement(tag,text,className){
+
+ const element=document.createElement(tag);
+
+ if(text!==undefined && text!==null){
+  element.textContent=String(text);
+ }
+
+ if(className){
+  element.className=className;
+ }
+
+ return element;
+
+}
+
+function stopAllListeners(){
+
+ if(unsubscribeBookings){
+  unsubscribeBookings();
+  unsubscribeBookings=null;
+ }
+
+ if(unsubscribeUsers){
+  unsubscribeUsers();
+  unsubscribeUsers=null;
+ }
+
+ if(unsubscribeReviews){
+  unsubscribeReviews();
+  unsubscribeReviews=null;
+ }
+
+}
+
+function showError(element,message){
+
+ element.textContent=message;
+
+}
+
+function formatTimestamp(value){
+
+ if(!value)return "";
+
+ try{
+
+  if(typeof value.toDate==="function"){
+   return value.toDate().toLocaleString("en-IN");
+  }
+
+  const date=new Date(value);
+
+  if(!isNaN(date.getTime())){
+   return date.toLocaleString("en-IN");
+  }
+
+ }catch(error){
+  console.error(error);
+ }
+
+ return "";
+
+}
+
+
+// START ADMIN DASHBOARD
+
+async function startAdminDashboard(){
+
+ try{
+
+  // Browser session persistence.
+  await setPersistence(
+   auth,
+   browserSessionPersistence
+  );
+
+  onAuthStateChanged(auth,async user=>{
+
+   if(redirecting)return;
+
+   if(!user){
+
+    isAdmin=false;
+    stopAllListeners();
+    if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+
+    window.location.replace("index.html");
+    return;
+
+   }
+
+   // ADMIN UID VERIFICATION
+   if(user.uid!==ADMIN_UID){
+
+    isAdmin=false;
+    stopAllListeners();
+    redirecting=true;
+
+    try{
+     await signOut(auth);
+    }catch(error){
+     console.error(error);
+    }
+
+    window.location.replace("index.html");
+    return;
+
+   }
+
+   if(isAdmin)return;
+
+   if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+   stopAdminInactivityTimer=startInactivityTimer(
+    adminActivityKey(user.uid),
+    async()=>{
+     if(redirecting)return;
+     redirecting=true;
+     isAdmin=false;
+     stopAllListeners();
+     try{await signOut(auth);}catch(error){console.error("Admin inactivity logout error:",error);}
+     window.location.replace("index.html");
+    }
+   );
+   if(redirecting)return;
+
+   isAdmin=true;
+
+   status.textContent=
+    "Admin logged in: "+(user.email||"Authorized Admin");
+
+   logout.hidden=false;
+
+   startUsersListener();
+   startBookingsListener();
+   startReviewsListener();
+
+  });
+
+ }catch(error){
+
+  status.textContent=
+   "Firebase Error: "+error.message;
+
+  console.error(error);
+
+ }
+
+}
+
+
+// REGISTERED USERS - REAL TIME
+
+function startUsersListener(){
+
+ if(!isAdmin)return;
+
+ users.textContent="Loading users...";
+
+ if(unsubscribeUsers){
+  unsubscribeUsers();
+ }
+
+ unsubscribeUsers=onSnapshot(
+  collection(db,"users"),
+
+  snapshot=>{
+
+   if(!isAdmin)return;
+
+   latestUserDocs=snapshot.docs;
+
+   renderUsers();
+
+  },
+
+  error=>{
+
+   console.error("Users listener error:",error);
+
+   showError(
+    users,
+    "Users load nahi hue: "+error.message
+   );
+
+  }
+
+ );
+
+}
+
+function renderUsers(){
+
+ if(!isAdmin)return;
+
+ users.innerHTML="";
+
+ userCount.textContent=
+  "Total Registered Users: "+latestUserDocs.length;
+
+ if(latestUserDocs.length===0){
+
+  users.textContent="No user records found.";
+  return;
+
+ }
+
+ latestUserDocs.forEach(userDoc=>{
+
+  const data=userDoc.data();
+  const item=createElement("details",undefined,"user-item");
+  const summary=createElement("summary",undefined,"user-summary");
+  const name=createElement("strong",data.name||data.email||"Customer");
+  const contact=createElement("span",(data.mobile||"Mobile not available")+" · "+(data.email||"Email not available"));
+  summary.append(name,contact);
+  item.appendChild(summary);
+
+  const details=createElement("div",undefined,"user-details");
+  const addDetail=(label,value)=>{
+   details.appendChild(createElement("p",label+": "+(value||"Not provided")));
+  };
+
+  addDetail("Customer ID",userDoc.id);
+  addDetail("Name",data.name);
+  addDetail("Email",data.email);
+  addDetail("Mobile",data.mobile);
+  addDetail("House / Flat Number",data.houseNumber);
+  addDetail("Street / Road",data.street);
+  addDetail("Village / Town",data.village);
+  addDetail("Area / Mohalla / Post Office",data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:""));
+  addDetail("PIN Code",data.pincode);
+  addDetail("District",data.district);
+  addDetail("State",data.state);
+  addDetail("Profile Updated",formatTimestamp(data.updatedAt)||"Not available");
+
+  details.appendChild(createElement("h4","Booking History"));
+  const customerBookings=latestBookingDocs
+   .filter(bookingDoc=>{
+    const booking=bookingDoc.data();
+    return booking.uid===userDoc.id || booking.uid===data.uid;
+   })
+   .sort((left,right)=>(right.data().createdAt?.seconds||0)-(left.data().createdAt?.seconds||0));
+
+  if(customerBookings.length===0){
+   details.appendChild(createElement("p","No booking history found for this customer.","empty-message"));
+  }else{
+   customerBookings.forEach(bookingDoc=>{
+    const booking=bookingDoc.data();
+    const bookingCard=createElement("div",undefined,"customer-booking");
+    bookingCard.append(
+     createElement("strong",booking.service||"Photography Booking"),
+     createElement("p","Booking Date: "+(booking.bookingDate||"Not available")),
+     createElement("p","Booking Status: "+(booking.status||"Pending")),
+     createElement("p","Payment Status: "+(booking.paymentStatus||"Unpaid")),
+     createElement("p","Mobile: "+(booking.mobile||"Not available")),
+     createElement("p","Details: "+(booking.details||"Not provided")),
+     createElement("p","Submitted: "+(formatTimestamp(booking.createdAt)||"Not available"))
+    );
+    details.appendChild(bookingCard);
+   });
+  }
+
+  item.appendChild(details);
+  users.appendChild(item);
+
+ });
+
+}
+
+
+// ALL BOOKINGS - REAL TIME
+
+function startBookingsListener(){
+
+ if(!isAdmin)return;
+
+ bookings.textContent="Loading bookings...";
+
+ if(unsubscribeBookings){
+  unsubscribeBookings();
+ }
+
+ unsubscribeBookings=onSnapshot(
+  collection(db,"bookings"),
+
+  snapshot=>{
+
+   if(!isAdmin)return;
+
+   latestBookingDocs=snapshot.docs;
+
+   renderBookings();
+   renderUsers();
+
+  },
+
+  error=>{
+
+   console.error("Bookings listener error:",error);
+
+   showError(
+    bookings,
+    "Bookings load nahi hui: "+error.message
+   );
+
+  }
+
+ );
+
+}
+
+
+function renderBookings(){
+
+ if(!isAdmin)return;
+
+ bookings.innerHTML="";
+
+ bookingCount.textContent=
+  "Total Bookings: "+latestBookingDocs.length;
+
+ if(latestBookingDocs.length===0){
+
+  bookings.textContent="No bookings found.";
+  return;
+
+ }
+
+ // Latest bookings first
+ const sortedBookings=[...latestBookingDocs].sort((a,b)=>{
+
+  const dateA=a.data().createdAt?.seconds||0;
+  const dateB=b.data().createdAt?.seconds||0;
+
+  return dateB-dateA;
+
+ });
+
+ sortedBookings.forEach(bookingDoc=>{
+
+  const b=bookingDoc.data();
+
+  const item=createElement(
+   "div",
+   undefined,
+   "booking"
+  );
+
+  const title=createElement(
+   "h3",
+   b.service||"Booking"
+  );
+
+  const name=createElement(
+   "p",
+   "Customer: "+(b.name||"Customer")
+  );
+
+  const email=createElement(
+   "p",
+   "Email: "+(b.email||"")
+  );
+
+  const mobile=createElement(
+   "p",
+   "Mobile: "+(b.mobile||"")
+  );
+
+  const date=createElement(
+   "p",
+   "Booking Date: "+(b.bookingDate||"")
+  );
+
+  const details=createElement(
+   "p",
+   "Details: "+(b.details||"Not provided")
+  );
+
+  const createdAt=formatTimestamp(b.createdAt);
+
+  const created=createElement(
+   "p",
+   "Booking Submitted: "+(createdAt||"Not available")
+  );
+
+  const bookingStatus=createElement(
+   "p",
+   "Booking Status: "+(b.status||"Pending"),
+   "status"
+  );
+
+  const paymentStatus=createElement(
+   "p",
+   "Payment Status: "+(b.paymentStatus||"Unpaid"),
+   "status"
+  );
+
+  // APPROVE
+  const approveBtn=createElement(
+   "button",
+   "Approve",
+   "approve"
+  );
+
+  approveBtn.disabled=b.status==="Approved";
+
+  approveBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {status:"Approved"}
+   );
+  };
+
+  // REJECT
+  const rejectBtn=createElement(
+   "button",
+   "Reject",
+   "reject"
+  );
+
+  rejectBtn.disabled=b.status==="Rejected";
+
+  rejectBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {status:"Rejected"}
+   );
+  };
+
+  // MARK PAID
+  const paidBtn=createElement(
+   "button",
+   "Mark Paid",
+   "paid"
+  );
+
+  paidBtn.disabled=b.paymentStatus==="Paid";
+
+  paidBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {paymentStatus:"Paid"}
+   );
+  };
+
+  // MARK UNPAID
+  const unpaidBtn=createElement(
+   "button",
+   "Mark Unpaid",
+   "unpaid"
+  );
+
+  unpaidBtn.disabled=b.paymentStatus==="Unpaid";
+
+  unpaidBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {paymentStatus:"Unpaid"}
+   );
+  };
+
+  item.append(
+   title,
+   name,
+   email,
+   mobile,
+   date,
+   details,
+   created,
+   bookingStatus,
+   paymentStatus,
+   approveBtn,
+   rejectBtn,
+   paidBtn,
+   unpaidBtn
+  );
+
+  bookings.appendChild(item);
+
+ });
+
+}
+
+
+// UPDATE BOOKING STATUS
+
+async function updateBooking(bookingId,changes){
+
+ if(!isAdmin)return;
+
+ try{
+
+  await updateDoc(
+   doc(db,"bookings",bookingId),
+   changes
+  );
+
+  // onSnapshot automatically updates the booking list.
+
+ }catch(error){
+
+  alert("Booking Update Failed: "+error.message);
+
+  console.error(error);
+
+ }
+
+}
+
+
+// CUSTOMER REVIEWS - REAL TIME
+
+function startReviewsListener(){
+
+ if(!isAdmin)return;
+
+ reviews.textContent="Loading reviews...";
+
+ if(unsubscribeReviews){
+  unsubscribeReviews();
+ }
+
+ unsubscribeReviews=onSnapshot(
+  collection(db,"reviews"),
+
+  snapshot=>{
+
+   if(!isAdmin)return;
+
+   latestReviewDocs=snapshot.docs;
+
+   renderReviews();
+
+  },
+
+  error=>{
+
+   console.error("Reviews listener error:",error);
+
+   showError(
+    reviews,
+    "Reviews load nahi hue: "+error.message
+   );
+
+  }
+
+ );
+
+}
+
+
+function renderReviews(){
+
+ if(!isAdmin)return;
+
+ reviews.innerHTML="";
+
+ reviewCount.textContent=
+  "Total Reviews: "+latestReviewDocs.length;
+
+ if(latestReviewDocs.length===0){
+
+  reviews.textContent="No customer reviews found.";
+  return;
+
+ }
+
+ latestReviewDocs.forEach(reviewDoc=>{
+
+  const r=reviewDoc.data();
+
+  const item=createElement(
+   "div",
+   undefined,
+   "review-card"
+  );
+
+  const name=createElement(
+   "h3",
+   r.name||"Customer"
+  );
+
+  const rating=Math.max(
+   0,
+   Math.min(5,Number(r.rating)||0)
+  );
+
+  const stars=createElement(
+   "div",
+   "★".repeat(rating)+"☆".repeat(5-rating),
+   "review-stars"
+  );
+
+  const message=createElement(
+   "p",
+   r.review||r.message||"No review text",
+   "review-message"
+  );
+
+  const approved=r.status==="approved";
+
+  const reviewStatus=createElement(
+   "p",
+   approved
+    ?"Status: Approved"
+    :"Status: Pending Approval",
+   approved
+    ?"review-status approved"
+    :"review-status"
+  );
+
+  // APPROVE REVIEW
+  const approveBtn=createElement(
+   "button",
+   "Approve Review",
+   "approve"
+  );
+
+  approveBtn.disabled=approved;
+
+  approveBtn.onclick=()=>{
+   updateReview(
+    reviewDoc.id,
+    {status:"approved"}
+   );
+  };
+
+  // MOVE TO PENDING
+  const rejectBtn=createElement(
+   "button",
+   "Move to Pending",
+   "reject"
+  );
+
+  rejectBtn.disabled=!approved;
+
+  rejectBtn.onclick=()=>{
+   updateReview(
+    reviewDoc.id,
+    {status:"pending"}
+   );
+  };
+
+  // DELETE REVIEW
+  const deleteBtn=createElement(
+   "button",
+   "Delete Review",
+   "delete"
+  );
+
+  deleteBtn.onclick=()=>{
+   deleteReview(reviewDoc.id);
+  };
+
+  item.append(
+   name,
+   stars,
+   message,
+   reviewStatus,
+   approveBtn,
+   rejectBtn,
+   deleteBtn
+  );
+
+  reviews.appendChild(item);
+
+ });
+
+}
+
+
+// UPDATE REVIEW
+
+async function updateReview(reviewId,changes){
+
+ if(!isAdmin)return;
+
+ try{
+
+  await updateDoc(
+   doc(db,"reviews",reviewId),
+   changes
+  );
+
+  // onSnapshot automatically updates reviews.
+
+ }catch(error){
+
+  alert("Review Update Failed: "+error.message);
+
+  console.error(error);
+
+ }
+
+}
+
+
+// DELETE REVIEW
+
+async function deleteReview(reviewId){
+
+ if(!isAdmin)return;
+
+ const confirmed=confirm(
+  "Kya aap is customer review ko permanently delete karna chahte hain?"
+ );
+
+ if(!confirmed)return;
+
+ try{
+
+  await deleteDoc(
+   doc(db,"reviews",reviewId)
+  );
+
+  // onSnapshot automatically removes deleted review.
+
+ }catch(error){
+
+  alert("Review Delete Failed: "+error.message);
+
+  console.error(error);
+
+ }
+
+}
+
+
+// MANUAL REFRESH BUTTONS
+// Real-time listeners already active hain.
+// Ye buttons current received data ko dobara display karte hain.
+
+if(refreshBookings)refreshBookings.onclick=()=>{
+
+ if(!isAdmin)return;
+
+ renderBookings();
+
+};
+
+if(refreshReviews)refreshReviews.onclick=()=>{
+
+ if(!isAdmin)return;
+
+ renderReviews();
+
+};
+
+
+// LOGOUT
+
+logout.onclick=async()=>{
+
+ if(!isAdmin)return;
+
+ logout.disabled=true;
+
+ try{
+
+  isAdmin=false;
+
+  stopAllListeners();
+  if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+  localStorage.removeItem(adminActivityKey(auth.currentUser?.uid||"RsW1zf1xobgoXZNv0OPMXuTBN9v2"));
+
+  await signOut(auth);
+
+  window.location.replace("index.html");
+
+ }catch(error){
+
+  isAdmin=true;
+  logout.disabled=false;
+
+  alert("Logout failed: "+error.message);
+
+ }
+
+};
+
+
+// START
+
+startAdminDashboard();
+
+</script>
+
+</body>
+</html><div class="card"><button onclick="window.location.href='admin.html'">← Back to Admin Dashboard</button><h3>Registered Users</h3></div>
+<div class="card">
+<h3>👥 Registered Users</h3>
+
+<div class="live-indicator">
+<span class="live-dot"></span>
+Live Updates Active
+</div>
+
+<p class="section-count" id="userCount"></p>
+
+<div id="users">Loading users...</div>
+</div>
+</div>
+
+<script type="module">
+
+import {
+ initializeApp,
+ getApps,
+ getApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,
+ onAuthStateChanged,
+ signOut,
+ setPersistence,
+ browserSessionPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ onSnapshot,
+ doc,
+ updateDoc,
+ deleteDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyDMrX-rUJ8Ts8_aG3ZMMsx2unrsUo6tTY4",
+ authDomain:"akriti-photo-studio.firebaseapp.com",
+ projectId:"akriti-photo-studio",
+ storageBucket:"akriti-photo-studio.firebasestorage.app",
+ messagingSenderId:"189183338386",
+ appId:"1:183183338386:web:c7421ea3bd24833ff9434b",
+ measurementId:"G-Z2R6N5YZ10"
+};
+
+const ADMIN_UID="RsW1zf1xobgoXZNv0OPMXuTBN9v2";
+
+// FIREBASE APP
+const adminApp=getApps().some(
+ app=>app.name==="AkritiAdminApp"
+)
+?getApp("AkritiAdminApp")
+:initializeApp(firebaseConfig,"AkritiAdminApp");
+
+const auth=getAuth(adminApp);
+const db=getFirestore(adminApp);
+
+// HTML ELEMENTS
+const status=document.getElementById("status");
+const users=document.getElementById("users");
+const bookings=document.getElementById("bookings");
+const reviews=document.getElementById("reviews");
+const logout=document.getElementById("logout");
+
+const refreshBookings=document.getElementById("refreshBookings");
+const refreshReviews=document.getElementById("refreshReviews");
+
+const bookingCount=document.getElementById("bookingCount");
+const userCount=document.getElementById("userCount");
+const reviewCount=document.getElementById("reviewCount");
+
+let isAdmin=false;
+let redirecting=false;
+
+let unsubscribeBookings=null;
+let unsubscribeUsers=null;
+let unsubscribeReviews=null;
+
+let latestBookingDocs=[];
+let latestUserDocs=[];
+let latestReviewDocs=[];
+let stopAdminInactivityTimer=null;
+const adminActivityKey=uid=>"akriti_last_activity_admin_"+uid;
+
+
+const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
+const INACTIVITY_EVENT_NAMES = ["pointerdown","pointermove","mousemove","keydown","touchstart","scroll","click","input","change"];
+
+function startInactivityTimer(storageKey, onExpire) {
+  let lastActivity = Number(localStorage.getItem(storageKey));
+  if (!Number.isFinite(lastActivity) || lastActivity <= 0) {
+    lastActivity = Date.now();
+    localStorage.setItem(storageKey, String(lastActivity));
+  }
+
+  const expired = () => Date.now() - Number(localStorage.getItem(storageKey) || 0) >= INACTIVITY_LIMIT_MS;
+  if (expired()) {
+    localStorage.removeItem(storageKey);
+    onExpire();
+    return () => {};
+  }
+
+  let stopped = false;
+  let lastWrite = 0;
+  let checkTimer = null;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (checkTimer) clearInterval(checkTimer);
+    INACTIVITY_EVENT_NAMES.forEach(name => window.removeEventListener(name, recordActivity, true));
+    document.removeEventListener("visibilitychange", checkExpiry);
+    window.removeEventListener("pageshow", checkExpiry);
+  };
+
+  const recordActivity = () => {
+    if (stopped || document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (now - lastWrite < 1000) return;
+    lastWrite = now;
+    localStorage.setItem(storageKey, String(now));
+  };
+
+  const checkExpiry = () => {
+    if (stopped) return;
+    if (expired()) {
+      stop();
+      localStorage.removeItem(storageKey);
+      onExpire();
+    }
+  };
+
+  INACTIVITY_EVENT_NAMES.forEach(name => window.addEventListener(name, recordActivity, {capture:true, passive:true}));
+  document.addEventListener("visibilitychange", checkExpiry);
+  window.addEventListener("pageshow", checkExpiry);
+  checkTimer = setInterval(checkExpiry, 1000);
+  return stop;
+}
+
+
+// COMMON HELPERS
+
+function createElement(tag,text,className){
+
+ const element=document.createElement(tag);
+
+ if(text!==undefined && text!==null){
+  element.textContent=String(text);
+ }
+
+ if(className){
+  element.className=className;
+ }
+
+ return element;
+
+}
+
+function stopAllListeners(){
+
+ if(unsubscribeBookings){
+  unsubscribeBookings();
+  unsubscribeBookings=null;
+ }
+
+ if(unsubscribeUsers){
+  unsubscribeUsers();
+  unsubscribeUsers=null;
+ }
+
+ if(unsubscribeReviews){
+  unsubscribeReviews();
+  unsubscribeReviews=null;
+ }
+
+}
+
+function showError(element,message){
+
+ element.textContent=message;
+
+}
+
+function formatTimestamp(value){
+
+ if(!value)return "";
+
+ try{
+
+  if(typeof value.toDate==="function"){
+   return value.toDate().toLocaleString("en-IN");
+  }
+
+  const date=new Date(value);
+
+  if(!isNaN(date.getTime())){
+   return date.toLocaleString("en-IN");
+  }
+
+ }catch(error){
+  console.error(error);
+ }
+
+ return "";
+
+}
+
+
+// START ADMIN DASHBOARD
+
+async function startAdminDashboard(){
+
+ try{
+
+  // Browser session persistence.
+  await setPersistence(
+   auth,
+   browserSessionPersistence
+  );
+
+  onAuthStateChanged(auth,async user=>{
+
+   if(redirecting)return;
+
+   if(!user){
+
+    isAdmin=false;
+    stopAllListeners();
+    if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+
+    window.location.replace("index.html");
+    return;
+
+   }
+
+   // ADMIN UID VERIFICATION
+   if(user.uid!==ADMIN_UID){
+
+    isAdmin=false;
+    stopAllListeners();
+    redirecting=true;
+
+    try{
+     await signOut(auth);
+    }catch(error){
+     console.error(error);
+    }
+
+    window.location.replace("index.html");
+    return;
+
+   }
+
+   if(isAdmin)return;
+
+   if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+   stopAdminInactivityTimer=startInactivityTimer(
+    adminActivityKey(user.uid),
+    async()=>{
+     if(redirecting)return;
+     redirecting=true;
+     isAdmin=false;
+     stopAllListeners();
+     try{await signOut(auth);}catch(error){console.error("Admin inactivity logout error:",error);}
+     window.location.replace("index.html");
+    }
+   );
+   if(redirecting)return;
+
+   isAdmin=true;
+
+   status.textContent=
+    "Admin logged in: "+(user.email||"Authorized Admin");
+
+   logout.hidden=false;
+
+   startUsersListener();
+   startBookingsListener();
+   startReviewsListener();
+
+  });
+
+ }catch(error){
+
+  status.textContent=
+   "Firebase Error: "+error.message;
+
+  console.error(error);
+
+ }
+
+}
+
+
+// REGISTERED USERS - REAL TIME
+
+function startUsersListener(){
+
+ if(!isAdmin)return;
+
+ users.textContent="Loading users...";
+
+ if(unsubscribeUsers){
+  unsubscribeUsers();
+ }
+
+ unsubscribeUsers=onSnapshot(
+  collection(db,"users"),
+
+  snapshot=>{
+
+   if(!isAdmin)return;
+
+   latestUserDocs=snapshot.docs;
+
+   renderUsers();
+
+  },
+
+  error=>{
+
+   console.error("Users listener error:",error);
+
+   showError(
+    users,
+    "Users load nahi hue: "+error.message
+   );
+
+  }
+
+ );
+
+}
+
+function renderUsers(){
+
+ if(!isAdmin)return;
+
+ users.innerHTML="";
+
+ userCount.textContent=
+  "Total Registered Users: "+latestUserDocs.length;
+
+ if(latestUserDocs.length===0){
+
+  users.textContent="No user records found.";
+  return;
+
+ }
+
+ latestUserDocs.forEach(userDoc=>{
+
+  const data=userDoc.data();
+  const item=createElement("details",undefined,"user-item");
+  const summary=createElement("summary",undefined,"user-summary");
+  const name=createElement("strong",data.name||data.email||"Customer");
+  const contact=createElement("span",(data.mobile||"Mobile not available")+" · "+(data.email||"Email not available"));
+  summary.append(name,contact);
+  item.appendChild(summary);
+
+  const details=createElement("div",undefined,"user-details");
+  const addDetail=(label,value)=>{
+   details.appendChild(createElement("p",label+": "+(value||"Not provided")));
+  };
+
+  addDetail("Customer ID",userDoc.id);
+  addDetail("Name",data.name);
+  addDetail("Email",data.email);
+  addDetail("Mobile",data.mobile);
+  addDetail("House / Flat Number",data.houseNumber);
+  addDetail("Street / Road",data.street);
+  addDetail("Village / Town",data.village);
+  addDetail("Area / Mohalla / Post Office",data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:""));
+  addDetail("PIN Code",data.pincode);
+  addDetail("District",data.district);
+  addDetail("State",data.state);
+  addDetail("Profile Updated",formatTimestamp(data.updatedAt)||"Not available");
+
+  details.appendChild(createElement("h4","Booking History"));
+  const customerBookings=latestBookingDocs
+   .filter(bookingDoc=>{
+    const booking=bookingDoc.data();
+    return booking.uid===userDoc.id || booking.uid===data.uid;
+   })
+   .sort((left,right)=>(right.data().createdAt?.seconds||0)-(left.data().createdAt?.seconds||0));
+
+  if(customerBookings.length===0){
+   details.appendChild(createElement("p","No booking history found for this customer.","empty-message"));
+  }else{
+   customerBookings.forEach(bookingDoc=>{
+    const booking=bookingDoc.data();
+    const bookingCard=createElement("div",undefined,"customer-booking");
+    bookingCard.append(
+     createElement("strong",booking.service||"Photography Booking"),
+     createElement("p","Booking Date: "+(booking.bookingDate||"Not available")),
+     createElement("p","Booking Status: "+(booking.status||"Pending")),
+     createElement("p","Payment Status: "+(booking.paymentStatus||"Unpaid")),
+     createElement("p","Mobile: "+(booking.mobile||"Not available")),
+     createElement("p","Details: "+(booking.details||"Not provided")),
+     createElement("p","Submitted: "+(formatTimestamp(booking.createdAt)||"Not available"))
+    );
+    details.appendChild(bookingCard);
+   });
+  }
+
+  item.appendChild(details);
+  users.appendChild(item);
+
+ });
+
+}
+
+
+// ALL BOOKINGS - REAL TIME
+
+function startBookingsListener(){
+
+ if(!isAdmin)return;
+
+ bookings.textContent="Loading bookings...";
+
+ if(unsubscribeBookings){
+  unsubscribeBookings();
+ }
+
+ unsubscribeBookings=onSnapshot(
+  collection(db,"bookings"),
+
+  snapshot=>{
+
+   if(!isAdmin)return;
+
+   latestBookingDocs=snapshot.docs;
+
+   renderBookings();
+   renderUsers();
+
+  },
+
+  error=>{
+
+   console.error("Bookings listener error:",error);
+
+   showError(
+    bookings,
+    "Bookings load nahi hui: "+error.message
+   );
+
+  }
+
+ );
+
+}
+
+
+function renderBookings(){
+
+ if(!isAdmin)return;
+
+ bookings.innerHTML="";
+
+ bookingCount.textContent=
+  "Total Bookings: "+latestBookingDocs.length;
+
+ if(latestBookingDocs.length===0){
+
+  bookings.textContent="No bookings found.";
+  return;
+
+ }
+
+ // Latest bookings first
+ const sortedBookings=[...latestBookingDocs].sort((a,b)=>{
+
+  const dateA=a.data().createdAt?.seconds||0;
+  const dateB=b.data().createdAt?.seconds||0;
+
+  return dateB-dateA;
+
+ });
+
+ sortedBookings.forEach(bookingDoc=>{
+
+  const b=bookingDoc.data();
+
+  const item=createElement(
+   "div",
+   undefined,
+   "booking"
+  );
+
+  const title=createElement(
+   "h3",
+   b.service||"Booking"
+  );
+
+  const name=createElement(
+   "p",
+   "Customer: "+(b.name||"Customer")
+  );
+
+  const email=createElement(
+   "p",
+   "Email: "+(b.email||"")
+  );
+
+  const mobile=createElement(
+   "p",
+   "Mobile: "+(b.mobile||"")
+  );
+
+  const date=createElement(
+   "p",
+   "Booking Date: "+(b.bookingDate||"")
+  );
+
+  const details=createElement(
+   "p",
+   "Details: "+(b.details||"Not provided")
+  );
+
+  const createdAt=formatTimestamp(b.createdAt);
+
+  const created=createElement(
+   "p",
+   "Booking Submitted: "+(createdAt||"Not available")
+  );
+
+  const bookingStatus=createElement(
+   "p",
+   "Booking Status: "+(b.status||"Pending"),
+   "status"
+  );
+
+  const paymentStatus=createElement(
+   "p",
+   "Payment Status: "+(b.paymentStatus||"Unpaid"),
+   "status"
+  );
+
+  // APPROVE
+  const approveBtn=createElement(
+   "button",
+   "Approve",
+   "approve"
+  );
+
+  approveBtn.disabled=b.status==="Approved";
+
+  approveBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {status:"Approved"}
+   );
+  };
+
+  // REJECT
+  const rejectBtn=createElement(
+   "button",
+   "Reject",
+   "reject"
+  );
+
+  rejectBtn.disabled=b.status==="Rejected";
+
+  rejectBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {status:"Rejected"}
+   );
+  };
+
+  // MARK PAID
+  const paidBtn=createElement(
+   "button",
+   "Mark Paid",
+   "paid"
+  );
+
+  paidBtn.disabled=b.paymentStatus==="Paid";
+
+  paidBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {paymentStatus:"Paid"}
+   );
+  };
+
+  // MARK UNPAID
+  const unpaidBtn=createElement(
+   "button",
+   "Mark Unpaid",
+   "unpaid"
+  );
+
+  unpaidBtn.disabled=b.paymentStatus==="Unpaid";
+
+  unpaidBtn.onclick=()=>{
+   updateBooking(
+    bookingDoc.id,
+    {paymentStatus:"Unpaid"}
+   );
+  };
+
+  item.append(
+   title,
+   name,
+   email,
+   mobile,
+   date,
+   details,
+   created,
+   bookingStatus,
+   paymentStatus,
+   approveBtn,
+   rejectBtn,
+   paidBtn,
+   unpaidBtn
+  );
+
+  bookings.appendChild(item);
+
+ });
+
+}
+
+
+// UPDATE BOOKING STATUS
+
+async function updateBooking(bookingId,changes){
+
+ if(!isAdmin)return;
+
+ try{
+
+  await updateDoc(
+   doc(db,"bookings",bookingId),
+   changes
+  );
+
+  // onSnapshot automatically updates the booking list.
+
+ }catch(error){
+
+  alert("Booking Update Failed: "+error.message);
+
+  console.error(error);
+
+ }
+
+}
+
+
+// CUSTOMER REVIEWS - REAL TIME
+
+function startReviewsListener(){
+
+ if(!isAdmin)return;
+
+ reviews.textContent="Loading reviews...";
+
+ if(unsubscribeReviews){
+  unsubscribeReviews();
+ }
+
+ unsubscribeReviews=onSnapshot(
+  collection(db,"reviews"),
+
+  snapshot=>{
+
+   if(!isAdmin)return;
+
+   latestReviewDocs=snapshot.docs;
+
+   renderReviews();
+
+  },
+
+  error=>{
+
+   console.error("Reviews listener error:",error);
+
+   showError(
+    reviews,
+    "Reviews load nahi hue: "+error.message
+   );
+
+  }
+
+ );
+
+}
+
+
+function renderReviews(){
+
+ if(!isAdmin)return;
+
+ reviews.innerHTML="";
+
+ reviewCount.textContent=
+  "Total Reviews: "+latestReviewDocs.length;
+
+ if(latestReviewDocs.length===0){
+
+  reviews.textContent="No customer reviews found.";
+  return;
+
+ }
+
+ latestReviewDocs.forEach(reviewDoc=>{
+
+  const r=reviewDoc.data();
+
+  const item=createElement(
+   "div",
+   undefined,
+   "review-card"
+  );
+
+  const name=createElement(
+   "h3",
+   r.name||"Customer"
+  );
+
+  const rating=Math.max(
+   0,
+   Math.min(5,Number(r.rating)||0)
+  );
+
+  const stars=createElement(
+   "div",
+   "★".repeat(rating)+"☆".repeat(5-rating),
+   "review-stars"
+  );
+
+  const message=createElement(
+   "p",
+   r.review||r.message||"No review text",
+   "review-message"
+  );
+
+  const approved=r.status==="approved";
+
+  const reviewStatus=createElement(
+   "p",
+   approved
+    ?"Status: Approved"
+    :"Status: Pending Approval",
+   approved
+    ?"review-status approved"
+    :"review-status"
+  );
+
+  // APPROVE REVIEW
+  const approveBtn=createElement(
+   "button",
+   "Approve Review",
+   "approve"
+  );
+
+  approveBtn.disabled=approved;
+
+  approveBtn.onclick=()=>{
+   updateReview(
+    reviewDoc.id,
+    {status:"approved"}
+   );
+  };
+
+  // MOVE TO PENDING
+  const rejectBtn=createElement(
+   "button",
+   "Move to Pending",
+   "reject"
+  );
+
+  rejectBtn.disabled=!approved;
+
+  rejectBtn.onclick=()=>{
+   updateReview(
+    reviewDoc.id,
+    {status:"pending"}
+   );
+  };
+
+  // DELETE REVIEW
+  const deleteBtn=createElement(
+   "button",
+   "Delete Review",
+   "delete"
+  );
+
+  deleteBtn.onclick=()=>{
+   deleteReview(reviewDoc.id);
+  };
+
+  item.append(
+   name,
+   stars,
+   message,
+   reviewStatus,
+   approveBtn,
+   rejectBtn,
+   deleteBtn
+  );
+
+  reviews.appendChild(item);
+
+ });
+
+}
+
+
+// UPDATE REVIEW
+
+async function updateReview(reviewId,changes){
+
+ if(!isAdmin)return;
+
+ try{
+
+  await updateDoc(
+   doc(db,"reviews",reviewId),
+   changes
+  );
+
+  // onSnapshot automatically updates reviews.
+
+ }catch(error){
+
+  alert("Review Update Failed: "+error.message);
+
+  console.error(error);
+
+ }
+
+}
+
+
+// DELETE REVIEW
+
+async function deleteReview(reviewId){
+
+ if(!isAdmin)return;
+
+ const confirmed=confirm(
+  "Kya aap is customer review ko permanently delete karna chahte hain?"
+ );
+
+ if(!confirmed)return;
+
+ try{
+
+  await deleteDoc(
+   doc(db,"reviews",reviewId)
+  );
+
+  // onSnapshot automatically removes deleted review.
+
+ }catch(error){
+
+  alert("Review Delete Failed: "+error.message);
+
+  console.error(error);
+
+ }
+
+}
+
+
+// MANUAL REFRESH BUTTONS
+// Real-time listeners already active hain.
+// Ye buttons current received data ko dobara display karte hain.
+
+refreshBookings.onclick=()=>{
+
+ if(!isAdmin)return;
+
+ renderBookings();
+
+};
+
+refreshReviews.onclick=()=>{
+
+ if(!isAdmin)return;
+
+ renderReviews();
+
+};
+
+
+// LOGOUT
+
+logout.onclick=async()=>{
+
+ if(!isAdmin)return;
+
+ logout.disabled=true;
+
+ try{
+
+  isAdmin=false;
+
+  stopAllListeners();
+  if(stopAdminInactivityTimer)stopAdminInactivityTimer();
+  localStorage.removeItem(adminActivityKey(auth.currentUser?.uid||"RsW1zf1xobgoXZNv0OPMXuTBN9v2"));
+
+  await signOut(auth);
+
+  window.location.replace("index.html");
+
+ }catch(error){
+
+  isAdmin=true;
+  logout.disabled=false;
+
+  alert("Logout failed: "+error.message);
+
+ }
+
+};
+
+
+// START
+
+startAdminDashboard();
+
+</script>
+
+</body>
+</html>
