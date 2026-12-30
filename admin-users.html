@@ -312,6 +312,7 @@ let latestUserDocs=[];
 let latestReviewDocs=[];
 let stopAdminInactivityTimer=null;
 const adminActivityKey=uid=>"akriti_last_activity_admin_"+uid;
+let selectedCustomerPanel=null;
 
 
 const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
@@ -559,6 +560,30 @@ function startUsersListener(){
 
 }
 
+function renderSelectedCustomerPanel(){
+ if(!selectedCustomerPanel||!isAdmin)return;
+ const {userDoc,mode,content,title}=selectedCustomerPanel,data=userDoc.data();
+ content.innerHTML="";title.textContent=(mode==="details"?"Customer Details: ":"Booking History: ")+(data.name||data.email||userDoc.id);
+ if(mode==="details"){
+  const fields=[["Customer ID",userDoc.id],["Name",data.name],["Email",data.email],["Mobile",data.mobile],["House / Flat Number",data.houseNumber],["Street / Road",data.street],["Village / Town",data.village],["Area / Mohalla / Post Office",data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:"")],["PIN Code",data.pincode],["District",data.district],["State",data.state],["Profile Updated",formatTimestamp(data.updatedAt)]];
+  fields.forEach(([label,value])=>{const row=createElement("div",undefined,"detail-row");row.append(createElement("strong",label),createElement("span",value||"Not provided"));content.appendChild(row);});
+ }else{
+  const matches=latestBookingDocs.filter(bookingDoc=>bookingDoc.data().uid===userDoc.id).sort((a,b)=>(b.data().createdAt?.seconds||0)-(a.data().createdAt?.seconds||0));
+  if(!matches.length){content.textContent="No booking history found for this customer.";return;}
+  matches.forEach(bookingDoc=>{const booking=bookingDoc.data(),card=createElement("div",undefined,"user-item");card.append(createElement("strong",booking.service||"Photography Booking"),createElement("p","Booking Date: "+(booking.bookingDate||"Not available")),createElement("p","Booking Status: "+(booking.status||"Pending")),createElement("p","Payment Status: "+(booking.paymentStatus||"Unpaid")),createElement("p","Mobile: "+(booking.mobile||"Not available")),createElement("p","Details: "+(booking.details||"Not provided")),createElement("p","Submitted: "+formatTimestamp(booking.createdAt)));content.appendChild(card);});
+ }
+}
+function openCustomerPanel(userDoc,mode){
+ if(!isAdmin)return;
+ let panel=document.getElementById("selectedCustomerPanel");
+ if(!panel){
+  panel=createElement("section",undefined,"card");panel.id="selectedCustomerPanel";panel.style.cssText="margin:16px 0;padding:16px;border:2px solid #2563eb;border-radius:12px;background:#fff;color:#111;scroll-margin-top:20px";
+  const header=createElement("div",undefined,"user-summary"),title=createElement("h3","Customer Information"),close=createElement("button","Close");close.type="button";close.onclick=()=>{panel.remove();selectedCustomerPanel=null;};
+  header.append(title,close);const content=createElement("div");panel.append(header,content);users.parentNode.insertBefore(panel,users);selectedCustomerPanel={userDoc,mode,content,title};
+ }else{selectedCustomerPanel={userDoc,mode,content:panel.lastElementChild,title:panel.querySelector("h3")};}
+ renderSelectedCustomerPanel();panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function renderUsers(){
  if(!isAdmin||!users)return;
  users.innerHTML="";
@@ -590,10 +615,10 @@ function renderUsers(){
   const contact=createElement("span",(data.mobile||"Mobile not available")+" · "+(data.email||"Email not available"));
   const detailButton=createElement("button","View Customer Detail");
   detailButton.type="button";
-  detailButton.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id)+"#customerDetailsSection";
+  detailButton.onclick=()=>openCustomerPanel(userDoc,"details");
   const historyButton=createElement("button","Booking History");
   historyButton.type="button";
-  historyButton.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id)+"#bookingHistorySection";
+  historyButton.onclick=()=>openCustomerPanel(userDoc,"history");
   summary.append(name,contact,detailButton,historyButton);
   item.appendChild(summary);
   users.appendChild(item);
@@ -625,6 +650,7 @@ function startBookingsListener(){
 
    renderBookings();
    renderUsers();
+   renderSelectedCustomerPanel();
 
   },
 
