@@ -126,14 +126,46 @@ button:disabled{
 }
 
 .user-item{
- border-bottom:1px solid #eee;
- padding:12px 0;
- overflow-wrap:anywhere;
+ border:1px solid #dfe6f1;
+ border-radius:12px;
+ padding:0;
+ margin:12px 0;
+ overflow:hidden;
+ background:#fff;
 }
 
-.user-item:last-child{
- border-bottom:0;
+.user-summary{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ padding:15px;
+ cursor:pointer;
+ list-style:none;
+ background:#f8faff;
 }
+
+.user-summary::-webkit-details-marker{display:none}
+.user-summary::after{
+ content:"＋ View customer details & booking history";
+ color:#173d83;
+ font-size:13px;
+ font-weight:bold;
+ margin-top:5px;
+}
+.user-item[open] .user-summary::after{content:"－ Hide customer details"}
+.user-summary strong{font-size:16px;color:#102b65}
+.user-summary span{font-size:13px;color:#69758a;overflow-wrap:anywhere}
+.user-details{padding:14px 16px;border-top:1px solid #e5e9f0;overflow-wrap:anywhere}
+.user-details p{margin:8px 0;line-height:1.5}
+.user-details h4{margin:16px 0 8px;color:#102b65}
+.customer-booking{
+ border:1px solid #e5e9f0;
+ border-radius:9px;
+ padding:11px;
+ margin:9px 0;
+ background:#fbfcff;
+}
+.customer-booking p{margin:5px 0;font-size:13px}
 
 .live-indicator{
  display:inline-block;
@@ -583,30 +615,59 @@ function renderUsers(){
  latestUserDocs.forEach(userDoc=>{
 
   const data=userDoc.data();
+  const item=createElement("details",undefined,"user-item");
+  const summary=createElement("summary",undefined,"user-summary");
+  const name=createElement("strong",data.name||data.email||"Customer");
+  const contact=createElement("span",(data.mobile||"Mobile not available")+" · "+(data.email||"Email not available"));
+  summary.append(name,contact);
+  item.appendChild(summary);
 
-  const item=createElement("div",undefined,"user-item");
+  const details=createElement("div",undefined,"user-details");
+  const addDetail=(label,value)=>{
+   details.appendChild(createElement("p",label+": "+(value||"Not provided")));
+  };
 
-  const name=createElement(
-   "strong",
-   data.name||data.email||"Customer"
-  );
+  addDetail("Customer ID",userDoc.id);
+  addDetail("Name",data.name);
+  addDetail("Email",data.email);
+  addDetail("Mobile",data.mobile);
+  addDetail("House / Flat Number",data.houseNumber);
+  addDetail("Street / Road",data.street);
+  addDetail("Village / Town",data.village);
+  addDetail("Area / Mohalla / Post Office",data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:""));
+  addDetail("PIN Code",data.pincode);
+  addDetail("District",data.district);
+  addDetail("State",data.state);
+  addDetail("Profile Updated",formatTimestamp(data.updatedAt)||"Not available");
 
-  const email=createElement(
-   "p",
-   "Email: "+(data.email||"Not available")
-  );
+  details.appendChild(createElement("h4","Booking History"));
+  const customerBookings=latestBookingDocs
+   .filter(bookingDoc=>{
+    const booking=bookingDoc.data();
+    return booking.uid===userDoc.id || booking.uid===data.uid;
+   })
+   .sort((left,right)=>(right.data().createdAt?.seconds||0)-(left.data().createdAt?.seconds||0));
 
-  const mobile=createElement("p","Mobile: "+(data.mobile||"Not available"));
-  const houseNumber=createElement("p","House / Flat Number: "+(data.houseNumber||"Not provided"));
-  const street=createElement("p","Street / Road: "+(data.street||"Not provided"));
-  const village=createElement("p","Village / Town: "+(data.village||"Not provided"));
-  const locality=createElement("p","Area / Mohalla / Post Office: "+(data.locality||(!data.houseNumber&&!data.street&&!data.village?data.address:"")||"Not provided"));
-  const pincode=createElement("p","PIN Code: "+(data.pincode||"Not provided"));
-  const state=createElement("p","State: "+(data.state||"Not provided"));
-  const district=createElement("p","District: "+(data.district||"Not provided"));
-  const updated=createElement("p","Profile Updated: "+(formatTimestamp(data.updatedAt)||"Not available"));
-  item.append(name,email,mobile,houseNumber,street,village,locality,pincode,state,district,updated);
+  if(customerBookings.length===0){
+   details.appendChild(createElement("p","No booking history found for this customer.","empty-message"));
+  }else{
+   customerBookings.forEach(bookingDoc=>{
+    const booking=bookingDoc.data();
+    const bookingCard=createElement("div",undefined,"customer-booking");
+    bookingCard.append(
+     createElement("strong",booking.service||"Photography Booking"),
+     createElement("p","Booking Date: "+(booking.bookingDate||"Not available")),
+     createElement("p","Booking Status: "+(booking.status||"Pending")),
+     createElement("p","Payment Status: "+(booking.paymentStatus||"Unpaid")),
+     createElement("p","Mobile: "+(booking.mobile||"Not available")),
+     createElement("p","Details: "+(booking.details||"Not provided")),
+     createElement("p","Submitted: "+(formatTimestamp(booking.createdAt)||"Not available"))
+    );
+    details.appendChild(bookingCard);
+   });
+  }
 
+  item.appendChild(details);
   users.appendChild(item);
 
  });
@@ -636,6 +697,7 @@ function startBookingsListener(){
    latestBookingDocs=snapshot.docs;
 
    renderBookings();
+   renderUsers();
 
   },
 
