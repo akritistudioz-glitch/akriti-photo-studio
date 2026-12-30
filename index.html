@@ -513,7 +513,7 @@ let stopAdminInactivityTimer = null;
 
 
 const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
-const INACTIVITY_EVENT_NAMES = ["pointerdown","keydown","touchstart","scroll","click","input","change"];
+const INACTIVITY_EVENT_NAMES = ["pointerdown","pointermove","mousemove","keydown","touchstart","scroll","click","input","change"];
 
 function startInactivityTimer(storageKey, onExpire) {
   let lastActivity = Number(localStorage.getItem(storageKey));
