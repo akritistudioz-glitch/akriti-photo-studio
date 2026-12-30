@@ -568,7 +568,7 @@ async function loadCustomerProfile(user){
 
 /* CUSTOMER SINGLE SESSION CHECK */
 
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
 
  if(isLoggingOut)return;
 
@@ -587,6 +587,19 @@ onAuthStateChanged(auth, user => {
   }
 
   window.location.replace("index.html");
+  return;
+ }
+
+ if(!user.emailVerified){
+  isLoggingOut=true;
+  sessionStorage.removeItem(SESSION_KEY_PREFIX+user.uid);
+  localStorage.removeItem(customerActivityKey(user.uid));
+  try{
+   await signOut(auth);
+  }catch(error){
+   console.error("Unverified customer sign-out error:",error);
+  }
+  window.location.replace("login.html?verify=email");
   return;
  }
 
