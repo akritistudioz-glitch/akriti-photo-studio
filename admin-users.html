@@ -249,9 +249,7 @@ import {
  getAuth,
  onAuthStateChanged,
  signOut,
- setPersistence,
- browserSessionPersistence
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+ } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
  getFirestore,
@@ -444,10 +442,7 @@ async function startAdminDashboard(){
  try{
 
   // Browser session persistence.
-  await setPersistence(
-   auth,
-   browserSessionPersistence
-  );
+  await auth.authStateReady();
 
   onAuthStateChanged(auth,async user=>{
 
@@ -591,10 +586,13 @@ function renderUsers(){
   const summary=createElement("div",undefined,"user-summary");
   const name=createElement("strong",data.name||data.email||"Customer");
   const contact=createElement("span",(data.mobile||"Mobile not available")+" · "+(data.email||"Email not available"));
-  const viewButton=createElement("button","View Customer Detail & Booking History");
-  viewButton.type="button";
-  viewButton.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id);
-  summary.append(name,contact,viewButton);
+  const detailButton=createElement("button","View Customer Detail");
+  detailButton.type="button";
+  detailButton.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id)+"#customerDetailsSection";
+  const historyButton=createElement("button","Booking History");
+  historyButton.type="button";
+  historyButton.onclick=()=>window.location.href="admin-customer.html?uid="+encodeURIComponent(userDoc.id)+"#bookingHistorySection";
+  summary.append(name,contact,detailButton,historyButton);
   item.appendChild(summary);
   users.appendChild(item);
  });
