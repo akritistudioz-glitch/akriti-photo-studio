@@ -88,8 +88,12 @@ main{max-width:900px;padding:24px 18px 40px}
 .welcome-card{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px;border-radius:20px;background:linear-gradient(125deg,#102b65,#168bcb);color:#fff;box-shadow:0 10px 28px #b7d8ed}
 .welcome-card h1{font-size:clamp(25px,5vw,34px);margin:9px 0;color:#fff}.welcome-card p{margin:6px 0}.welcome-card #userName{font-weight:700;font-size:18px}.welcome-card .muted{color:#e3f3ff;font-size:14px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#168bcb}.welcome-card .eyebrow{color:#bfe9ff}.welcome-mark{font-size:55px;background:#ffffff20;border:1px solid #ffffff40;border-radius:18px;padding:14px}
 .section-heading{margin:28px 2px 16px}.section-heading h2{margin:7px 0;font-size:22px}.section-heading p,.section-intro{color:#647b8c;line-height:1.6}
-.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:22px}.menu-card{display:flex;align-items:center;text-align:left;gap:13px;min-height:91px;padding:16px;background:#fff;border:1px solid #dcecf6;border-radius:15px;color:#183b56;box-shadow:0 4px 15px #d5eaf766;transition:transform .18s,box-shadow .18s}.menu-card:active{transform:scale(.985)}.menu-card.primary-menu{border-color:#168bcb;background:#f4fbff}.menu-icon{font-size:25px;width:43px;height:43px;display:grid;place-items:center;background:#eaf7ff;border-radius:12px;flex-shrink:0}.menu-card strong,.menu-card small{display:block}.menu-card strong{font-size:15px}.menu-card small{font-size:12px;color:#718596;margin-top:5px;line-height:1.4}.menu-arrow{margin-left:auto;font-size:25px;color:#168bcb}.back-dashboard{background:#e2f3fc;color:#126e9f;font-weight:700;margin:0 0 14px;padding:11px 15px}.service-list{display:grid;gap:10px;margin:18px 0}.service-item{display:flex;gap:13px;align-items:flex-start;padding:14px;border:1px solid #e0edf5;border-radius:12px}.service-item>span{font-size:25px}.service-item h3{margin:0 0 5px;font-size:16px}.service-item p,.about-card p{margin:0;color:#647b8c;line-height:1.6;font-size:14px}.about-card p{margin:13px 0}.about-card a{color:#168bcb}.account-row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #e7f0f5}.account-row span{color:#718596}.account-row strong{text-align:right;overflow-wrap:anywhere}.account-note{font-size:13px;color:#718596;margin-top:18px}.page-section>.card{margin-bottom:18px}.studio{margin-top:22px}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:22px}.menu-card{display:flex;align-items:center;text-align:left;gap:13px;min-height:91px;padding:16px;background:#fff;border:1px solid #dcecf6;border-radius:15px;color:#183b56;box-shadow:0 4px 15px #d5eaf766;transition:transform .18s,box-shadow .18s}.menu-card:active{transform:scale(.985)}.menu-card.primary-menu{border-color:#168bcb;background:#f4fbff}.menu-icon{font-size:25px;width:43px;height:43px;display:grid;place-items:center;background:#eaf7ff;border-radius:12px;flex-shrink:0}.menu-card strong,.menu-card small{display:block}.menu-card strong{font-size:15px}.menu-card small{font-size:12px;color:#718596;margin-top:5px;line-height:1.4}.menu-arrow{margin-left:auto;font-size:25px;color:#168bcb}.back-dashboard{background:#e2f3fc;color:#126e9f;font-weight:700;margin:0 0 14px;padding:11px 15px}.service-list{display:grid;gap:10px;margin:18px 0}.service-item{display:flex;gap:13px;align-items:flex-start;padding:14px;border:1px solid #e0edf5;border-radius:12px}.service-link{cursor:pointer;transition:background .15s,border-color .15s}.service-link:hover,.service-link:focus{background:#f0f9ff;border-color:#168bcb;outline:2px solid #bfe6fb;outline-offset:1px}.service-item>span{font-size:25px}.service-item h3{margin:0 0 5px;font-size:16px}.service-item p,.about-card p{margin:0;color:#647b8c;line-height:1.6;font-size:14px}.about-card p{margin:13px 0}.about-card a{color:#168bcb}.account-row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #e7f0f5}.account-row span{color:#718596}.account-row strong{text-align:right;overflow-wrap:anywhere}.account-note{font-size:13px;color:#718596;margin-top:18px}.page-section>.card{margin-bottom:18px}.studio{margin-top:22px}
 @media(max-width:560px){main{padding:16px 13px 30px}.welcome-card{padding:22px 18px}.welcome-mark{font-size:38px;padding:10px}.menu-grid{grid-template-columns:1fr;gap:10px}.menu-card{min-height:78px}.card{padding:18px}}
+
+#profileForm label{display:block;font-weight:600;font-size:14px;margin-top:10px;color:#36566d}
+#profileForm input[readonly]{background:#f2f6f9;color:#667788}
+#profileMessage{font-weight:600;font-size:14px;min-height:20px}
 </style>
 </head>
 
@@ -212,12 +216,12 @@ Submit Booking
     <span class="eyebrow">WHAT WE OFFER</span><h2>Our Services</h2>
     <p class="section-intro">Make your special moments memorable with Akriti Photo Studio.</p>
     <div class="service-list">
-      <article class="service-item"><span>💍</span><div><h3>Wedding Photography</h3><p>Beautifully capture the emotions and special moments of your wedding day.</p></div></article>
-      <article class="service-item"><span>❤️</span><div><h3>Pre-Wedding Shoot</h3><p>Creative pre-wedding portraits and couple photography.</p></div></article>
-      <article class="service-item"><span>🎂</span><div><h3>Birthday Photography</h3><p>Capture celebrations, family moments and birthday memories.</p></div></article>
-      <article class="service-item"><span>🎥</span><div><h3>Video Shooting</h3><p>Professional event videography and memorable video coverage.</p></div></article>
-      <article class="service-item"><span>🖼️</span><div><h3>Photo Editing</h3><p>Careful photo enhancement and creative editing.</p></div></article>
-      <article class="service-item"><span>📸</span><div><h3>Other Photography</h3><p>Contact us to discuss your photography requirements.</p></div></article>
+      <article class="service-item service-link" role="button" tabindex="0" data-service="Wedding Photography"><span>💍</span><div><h3>Wedding Photography</h3><p>Beautifully capture the emotions and special moments of your wedding day.</p></div></article>
+      <article class="service-item service-link" role="button" tabindex="0" data-service="Pre-Wedding Shoot"><span>❤️</span><div><h3>Pre-Wedding Shoot</h3><p>Creative pre-wedding portraits and couple photography.</p></div></article>
+      <article class="service-item service-link" role="button" tabindex="0" data-service="Birthday Photography"><span>🎂</span><div><h3>Birthday Photography</h3><p>Capture celebrations, family moments and birthday memories.</p></div></article>
+      <article class="service-item service-link" role="button" tabindex="0" data-service="Video Shooting"><span>🎥</span><div><h3>Video Shooting</h3><p>Professional event videography and memorable video coverage.</p></div></article>
+      <article class="service-item service-link" role="button" tabindex="0" data-service="Photo Editing"><span>🖼️</span><div><h3>Photo Editing</h3><p>Careful photo enhancement and creative editing.</p></div></article>
+      <article class="service-item service-link" role="button" tabindex="0" data-service="Other Photography"><span>📸</span><div><h3>Other Photography</h3><p>Contact us to discuss your photography requirements.</p></div></article>
     </div>
     <button class="submit" type="button" data-page="bookingSection">Book a Service</button>
   </div>
@@ -239,10 +243,24 @@ Submit Booking
   <button class="back-dashboard" type="button" data-page="profileHome">← Profile Home</button>
   <div class="card">
     <span class="eyebrow">PERSONAL DETAILS</span><h2>My Account</h2>
-    <div class="account-row"><span>Name</span><strong id="accountName">Loading...</strong></div>
-    <div class="account-row"><span>Email</span><strong id="accountEmail">Loading...</strong></div>
-    <div class="account-row"><span>Mobile</span><strong id="accountMobile">Not added</strong></div>
-    <p class="account-note">To update your registered details, please contact the studio.</p>
+    <form id="profileForm">
+      <label for="profileName">Full Name</label>
+      <input id="profileName" type="text" maxlength="100" autocomplete="name" required placeholder="Enter your full name">
+      <label>Email Address</label>
+      <input id="profileEmail" type="email" readonly>
+      <label for="profileMobile">Mobile Number</label>
+      <input id="profileMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="tel" required placeholder="10 digit mobile number">
+      <label for="profileAddress">Full Address (House / Street / Village)</label>
+      <textarea id="profileAddress" rows="3" maxlength="500" autocomplete="street-address" placeholder="Enter house number, street, village or locality"></textarea>
+      <label for="profilePincode">PIN Code</label>
+      <input id="profilePincode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="postal-code" placeholder="6 digit PIN code">
+      <label for="profileState">State</label>
+      <input id="profileState" type="text" maxlength="80" autocomplete="address-level1" placeholder="Enter state">
+      <label for="profileDistrict">District</label>
+      <input id="profileDistrict" type="text" maxlength="80" placeholder="Enter district">
+      <button class="submit" id="saveProfileBtn" type="submit">Save Profile</button>
+      <p id="profileMessage" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 </main>
@@ -265,6 +283,7 @@ import {
  getFirestore,
  collection,
  addDoc,
+ setDoc,
  query,
  where,
  onSnapshot,
@@ -415,6 +434,51 @@ document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => showDashboardPage(button.dataset.page));
 });
 
+const profileForm=document.getElementById("profileForm");
+profileForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!currentUser){alert("Please login again.");return;}
+ const name=document.getElementById("profileName").value.trim();
+ const mobile=document.getElementById("profileMobile").value.trim();
+ const address=document.getElementById("profileAddress").value.trim();
+ const pincode=document.getElementById("profilePincode").value.trim();
+ const state=document.getElementById("profileState").value.trim();
+ const district=document.getElementById("profileDistrict").value.trim();
+ const profileMessage=document.getElementById("profileMessage");
+ const saveBtn=document.getElementById("saveProfileBtn");
+ if(!name){profileMessage.textContent="Please enter your name.";return;}
+ if(!/^[0-9]{10}$/.test(mobile)){profileMessage.textContent="Enter a valid 10 digit mobile number.";return;}
+ if(pincode && !/^[0-9]{6}$/.test(pincode)){profileMessage.textContent="Enter a valid 6 digit PIN code.";return;}
+ saveBtn.disabled=true; profileMessage.style.color="#168b45"; profileMessage.textContent="Saving...";
+ try{
+  await setDoc(doc(db,"users",currentUser.uid),{
+   uid:currentUser.uid,name,mobile,email:currentUser.email||"",
+   address,pincode,state,district,updatedAt:serverTimestamp()
+  },{merge:true});
+  customerName=name;
+  userNameElement.textContent="Hello, "+name;
+  document.getElementById("mobile").value=mobile;
+  profileMessage.textContent="Profile saved successfully.";
+ }catch(error){
+  console.error("Profile save error:",error);
+  profileMessage.style.color="#c0392b";
+  profileMessage.textContent="Save failed: "+error.message;
+ }finally{saveBtn.disabled=false;}
+});
+document.querySelectorAll(".service-link").forEach(card=>{
+ const openService=()=>{
+  const selected=card.dataset.service;
+  showDashboardPage("bookingSection");
+  document.getElementById("service").value=selected;
+  document.getElementById("service").focus();
+ };
+ card.addEventListener("click",openService);
+ card.addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){event.preventDefault();openService();}
+ });
+});
+
+
 
 
 /* LOCAL DATE */
@@ -435,57 +499,34 @@ function getLocalDate(){
 /* LOAD CUSTOMER PROFILE */
 
 async function loadCustomerProfile(user){
-
  customerName=user.displayName||"Customer";
-
  userNameElement.textContent="Hello, "+customerName;
  userEmailElement.textContent=user.email||"";
- const accountName=document.getElementById("accountName");
- const accountEmail=document.getElementById("accountEmail");
- if(accountName)accountName.textContent=customerName;
- if(accountEmail)accountEmail.textContent=user.email||"Not available";
+ document.getElementById("profileEmail").value=user.email||"";
 
  try{
-
-  const profileRef=doc(db,"users",user.uid);
-  const profileSnap=await getDoc(profileRef);
-
+  const profileSnap=await getDoc(doc(db,"users",user.uid));
   if(profileSnap.exists()){
-
-   const profileData=profileSnap.data();
-
-   customerName=
-    profileData.name ||
-    user.displayName ||
-    "Customer";
-
-   userNameElement.textContent="Hello, "+customerName;
-
-   // Mobile number ko booking form mein prefill karein.
-   const accountMobile=document.getElementById("accountMobile");
-   if(accountMobile)accountMobile.textContent=profileData.mobile||"Not added";
-   if(profileData.mobile){
-    document.getElementById("mobile").value=profileData.mobile;
-   }
-
+   const data=profileSnap.data();
+   customerName=data.name||user.displayName||"Customer";
+   document.getElementById("profileName").value=customerName;
+   document.getElementById("profileMobile").value=data.mobile||"";
+   document.getElementById("profileAddress").value=data.address||"";
+   document.getElementById("profilePincode").value=data.pincode||"";
+   document.getElementById("profileState").value=data.state||"";
+   document.getElementById("profileDistrict").value=data.district||"";
+   if(data.mobile)document.getElementById("mobile").value=data.mobile;
+  }else{
+   document.getElementById("profileName").value=customerName;
   }
-
- }catch(error){
-
-  console.error("Profile loading error:",error);
-
-  // Firestore profile load na hone par Auth name fallback.
-  customerName=user.displayName||"Customer";
-
   userNameElement.textContent="Hello, "+customerName;
-  userEmailElement.textContent=user.email||"";
-  const fallbackAccountName=document.getElementById("accountName");
-  const fallbackAccountEmail=document.getElementById("accountEmail");
-  if(fallbackAccountName)fallbackAccountName.textContent=customerName;
-  if(fallbackAccountEmail)fallbackAccountEmail.textContent=user.email||"Not available";
-
+ }catch(error){
+  console.error("Profile loading error:",error);
+  document.getElementById("profileName").value=customerName;
+  const msg=document.getElementById("profileMessage");
+  msg.style.color="#b45309";
+  msg.textContent="Saved details could not be loaded. Please try again.";
  }
-
 }
 
 
