@@ -227,6 +227,9 @@ Back to Home
 Live Updates Active
 </div>
 
+<input id="userSearch" type="search" placeholder="Search by name, mobile, email or Customer ID..." aria-label="Search registered users" style="width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:12px 0;">
+<p class="section-count" id="searchCount">Showing all registered users</p>
+
 <p class="section-count" id="userCount"></p>
 
 <div id="users">Loading users...</div>
@@ -284,6 +287,8 @@ const db=getFirestore(adminApp);
 // HTML ELEMENTS
 const status=document.getElementById("status");
 const users=document.getElementById("users");
+const userSearch=document.getElementById("userSearch");
+const searchCount=document.getElementById("searchCount");
 const bookings=document.getElementById("bookings");
 const reviews=document.getElementById("reviews");
 const logout=document.getElementById("logout");
@@ -561,11 +566,26 @@ function renderUsers(){
  if(!isAdmin||!users)return;
  users.innerHTML="";
  userCount.textContent="Total Registered Users: "+latestUserDocs.length;
+ const query=String(userSearch?.value||"").trim().toLowerCase();
+ const filteredUsers=latestUserDocs.filter(userDoc=>{
+  const data=userDoc.data();
+  return !query||[userDoc.id,data.name,data.mobile,data.email]
+   .some(value=>String(value||"").toLowerCase().includes(query));
+ });
+ if(searchCount){
+  searchCount.textContent=query
+   ? "Search results: "+filteredUsers.length+" of "+latestUserDocs.length
+   : "Showing all registered users: "+latestUserDocs.length;
+ }
  if(latestUserDocs.length===0){
   users.textContent="No user records found.";
   return;
  }
- latestUserDocs.forEach(userDoc=>{
+ if(filteredUsers.length===0){
+  users.textContent="Koi matching customer nahi mila.";
+  return;
+ }
+ filteredUsers.forEach(userDoc=>{
   const data=userDoc.data();
   const item=createElement("div",undefined,"user-item");
   const summary=createElement("div",undefined,"user-summary");
@@ -579,6 +599,7 @@ function renderUsers(){
   users.appendChild(item);
  });
 }
+if(userSearch)userSearch.addEventListener("input",renderUsers);
 
 
 // ALL BOOKINGS - REAL TIME
