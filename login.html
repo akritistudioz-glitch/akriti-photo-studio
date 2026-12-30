@@ -211,6 +211,7 @@ async function activateCustomerSession(user){
  });
 
  sessionStorage.setItem(SESSION_KEY_PREFIX+user.uid,sessionId);
+ localStorage.setItem("akriti_last_activity_customer_"+user.uid,String(Date.now()));
  return sessionId;
 }
 

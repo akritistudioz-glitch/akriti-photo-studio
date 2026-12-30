@@ -141,9 +141,22 @@
 (function () {
   try {
     const prefix = "akriti_customer_session_";
-    const hasCustomerSession = Object.keys(sessionStorage).some(
-      key => key.startsWith(prefix) && !!sessionStorage.getItem(key)
-    );
+    const hasCustomerSession = Object.keys(sessionStorage).some(key => {
+      if (!key.startsWith(prefix) || !sessionStorage.getItem(key)) return false;
+      const uid = key.slice(prefix.length);
+      const activityKey = "akriti_last_activity_customer_" + uid;
+      let lastActivity = Number(localStorage.getItem(activityKey));
+      if (!Number.isFinite(lastActivity) || lastActivity <= 0) {
+        lastActivity = Date.now();
+        localStorage.setItem(activityKey, String(lastActivity));
+      }
+      if (Date.now() - lastActivity >= 15 * 60 * 1000) {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(activityKey);
+        return false;
+      }
+      return true;
+    });
     if (hasCustomerSession) {
       const profile = document.getElementById("dashboardNav");
       const login = document.getElementById("authNav");
@@ -438,7 +451,8 @@ import {
 
 import {
   getAuth,
-  onAuthStateChanged
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
@@ -494,6 +508,78 @@ let customerAuthReady = false;
 
 const SESSION_KEY_PREFIX = "akriti_customer_session_";
 let activeSessionUnsubscribe = null;
+let stopCustomerInactivityTimer = null;
+let stopAdminInactivityTimer = null;
+
+
+const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
+const INACTIVITY_EVENT_NAMES = ["pointerdown","keydown","touchstart","scroll","click","input","change"];
+
+function startInactivityTimer(storageKey, onExpire) {
+  let lastActivity = Number(localStorage.getItem(storageKey));
+  if (!Number.isFinite(lastActivity) || lastActivity <= 0) {
+    lastActivity = Date.now();
+    localStorage.setItem(storageKey, String(lastActivity));
+  }
+
+  const expired = () => Date.now() - Number(localStorage.getItem(storageKey) || 0) >= INACTIVITY_LIMIT_MS;
+  if (expired()) {
+    localStorage.removeItem(storageKey);
+    onExpire();
+    return () => {};
+  }
+
+  let stopped = false;
+  let lastWrite = 0;
+  let checkTimer = null;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (checkTimer) clearInterval(checkTimer);
+    INACTIVITY_EVENT_NAMES.forEach(name => window.removeEventListener(name, recordActivity, true));
+    document.removeEventListener("visibilitychange", checkExpiry);
+    window.removeEventListener("pageshow", checkExpiry);
+  };
+
+  const recordActivity = () => {
+    if (stopped || document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (now - lastWrite < 1000) return;
+    lastWrite = now;
+    localStorage.setItem(storageKey, String(now));
+  };
+
+  const checkExpiry = () => {
+    if (stopped) return;
+    if (expired()) {
+      stop();
+      localStorage.removeItem(storageKey);
+      onExpire();
+    }
+  };
+
+  INACTIVITY_EVENT_NAMES.forEach(name => window.addEventListener(name, recordActivity, {capture:true, passive:true}));
+  document.addEventListener("visibilitychange", checkExpiry);
+  window.addEventListener("pageshow", checkExpiry);
+  checkTimer = setInterval(checkExpiry, 1000);
+  return stop;
+}
+
+
+function stopCustomerActivityTimer() {
+  if (stopCustomerInactivityTimer) {
+    stopCustomerInactivityTimer();
+    stopCustomerInactivityTimer = null;
+  }
+}
+
+function stopAdminActivityTimer() {
+  if (stopAdminInactivityTimer) {
+    stopAdminInactivityTimer();
+    stopAdminInactivityTimer = null;
+  }
+}
 
 function clearCustomerSessionHint(uid) {
   if (uid) {
@@ -519,6 +605,7 @@ function checkCustomerActiveSession(user) {
   updateNavigation();
 
   if (!user) {
+    stopCustomerActivityTimer();
     clearCustomerSessionHint();
     customerAuthReady = true;
     updateNavigation();
@@ -529,8 +616,26 @@ function checkCustomerActiveSession(user) {
     SESSION_KEY_PREFIX + user.uid
   );
 
+  stopCustomerActivityTimer();
   if (!sessionId) {
     clearCustomerSessionHint(user.uid);
+    customerAuthReady = true;
+    updateNavigation();
+    return;
+  }
+
+  stopCustomerInactivityTimer = startInactivityTimer(
+    "akriti_last_activity_customer_" + user.uid,
+    async () => {
+      clearCustomerSessionHint(user.uid);
+      customerUser = null;
+      customerAuthReady = true;
+      stopActiveSessionListener();
+      updateNavigation();
+      try { await signOut(customerAuth); } catch (error) { console.error("Customer inactivity logout error:", error); }
+    }
+  );
+  if (!sessionStorage.getItem(SESSION_KEY_PREFIX + user.uid)) {
     customerAuthReady = true;
     updateNavigation();
     return;
@@ -612,10 +717,24 @@ onAuthStateChanged(customerAuth, user => {
 });
 
 // ADMIN AUTH STATE
-onAuthStateChanged(adminAuth, (user) => {
+onAuthStateChanged(adminAuth, async (user) => {
 
-  adminUser =
-    user && user.uid === ADMIN_UID ? user : null;
+  stopAdminActivityTimer();
+  adminUser = null;
+
+  if (user && user.uid === ADMIN_UID) {
+    stopAdminInactivityTimer = startInactivityTimer(
+      "akriti_last_activity_admin_" + user.uid,
+      async () => {
+        adminUser = null;
+        updateNavigation();
+        try { await signOut(adminAuth); } catch (error) { console.error("Admin inactivity logout error:", error); }
+      }
+    );
+    if (adminAuth.currentUser && Number(localStorage.getItem("akriti_last_activity_admin_" + user.uid)) > 0) {
+      adminUser = user;
+    }
+  }
 
   updateNavigation();
 
