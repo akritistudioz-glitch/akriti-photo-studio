@@ -596,12 +596,13 @@ function renderUsers(){
    "Email: "+(data.email||"Not available")
   );
 
-  const mobile=createElement(
-   "p",
-   "Mobile: "+(data.mobile||"Not available")
-  );
-
-  item.append(name,email,mobile);
+  const mobile=createElement("p","Mobile: "+(data.mobile||"Not available"));
+  const address=createElement("p","Address: "+(data.address||"Not provided"));
+  const pincode=createElement("p","PIN Code: "+(data.pincode||"Not provided"));
+  const state=createElement("p","State: "+(data.state||"Not provided"));
+  const district=createElement("p","District: "+(data.district||"Not provided"));
+  const updated=createElement("p","Profile Updated: "+(formatTimestamp(data.updatedAt)||"Not available"));
+  item.append(name,email,mobile,address,pincode,state,district,updated);
 
   users.appendChild(item);
 
