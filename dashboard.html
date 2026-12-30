@@ -307,6 +307,7 @@ function invalidateCustomerSession(){
   activeSessionUnsubscribe=null;
  }
 
+ signOut(auth).catch(error=>console.error("Customer sign-out error:",error));
  bookingList.textContent="Your account was signed in on another device. This session is no longer active.";
  window.location.replace("index.html");
 }
@@ -420,11 +421,8 @@ onAuthStateChanged(auth, user => {
  if(stopCustomerInactivityTimer)stopCustomerInactivityTimer();
  stopCustomerInactivityTimer=startInactivityTimer(
   customerActivityKey(user.uid),
-  async()=>{
-   if(!isLoggingOut){
-    invalidateCustomerSession();
-    try{await signOut(auth);}catch(error){console.error("Inactivity logout error:",error);}
-   }
+  ()=>{
+   if(!isLoggingOut)invalidateCustomerSession();
   }
  );
  if(isLoggingOut)return;
