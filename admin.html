@@ -226,6 +226,7 @@ Back to Home
 <button class="nav-button" onclick="window.location.href='admin-users.html'">👥 Registered Users</button>
 <button class="nav-button" onclick="window.location.href='admin-reviews.html'">⭐ Review Management</button>
 </div>
+
 </div>
 
 <script type="module">
@@ -494,9 +495,7 @@ async function startAdminDashboard(){
 
    logout.hidden=false;
 
-   startUsersListener();
-   startBookingsListener();
-   startReviewsListener();
+   // Dashboard page only; data sections open separately.
 
   });
 
