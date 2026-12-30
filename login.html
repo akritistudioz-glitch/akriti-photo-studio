@@ -534,7 +534,7 @@ form.addEventListener("submit",async event=>{
      console.error("Sign out error:",signOutError);
     }
     throw new Error(
-     "Your account was created, but customer profile/session could not be saved. "+
+     "Your account was created, but customer profile could not be saved. "+
      "Please check Firestore Rules. Details: "+getFriendlyError(profileError)
     );
    }
@@ -565,7 +565,7 @@ form.addEventListener("submit",async event=>{
      handleCodeInApp:false
     });
     await signOut(auth);
-    showMessage("Invalid / unverified email. Verification link dobara bhej diya gaya hai. Inbox ya Spam check karein, verify karke login karein.","#c0392b");
+    showMessage("Email verification pending. Verification link dobara bhej diya gaya hai. Inbox ya Spam check karein, verify karke login karein.","#c0392b");
     return;
    }
 
@@ -589,6 +589,9 @@ form.addEventListener("submit",async event=>{
 
 /* START */
 initializeLogin();
+if(new URLSearchParams(window.location.search).get("verify")==="email"){
+ showMessage("Please verify your email address before logging in. Check your inbox and Spam folder.","#c0392b");
+}
 </script>
 </body>
 </html>
