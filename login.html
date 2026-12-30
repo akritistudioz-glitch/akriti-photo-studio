@@ -158,7 +158,7 @@ import {
 
 import {
  getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
- updateProfile,sendPasswordResetEmail,onAuthStateChanged,
+ updateProfile,sendPasswordResetEmail,sendEmailVerification,onAuthStateChanged,
  setPersistence,browserSessionPersistence,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -526,9 +526,6 @@ form.addEventListener("submit",async event=>{
      createdAt:serverTimestamp()
     });
 
-    // Registration ke baad naya active session
-    await activateCustomerSession(credential.user);
-
    }catch(profileError){
     console.error("Customer profile/session save error:",profileError);
     try{
@@ -542,7 +539,13 @@ form.addEventListener("submit",async event=>{
     );
    }
 
-   showMessage("Registration successful! Opening Home Page...","#16804a");
+   await sendEmailVerification(credential.user,{
+    url:window.location.origin+window.location.pathname,
+    handleCodeInApp:false
+   });
+   await signOut(auth);
+   showMessage("Registration successful! Verification link sent to "+email+". Please verify your email, then log in.","#16804a");
+   return;
 
   }else{
    showMessage("Logging in...");
@@ -556,7 +559,17 @@ form.addEventListener("submit",async event=>{
     return;
    }
 
-   // Successful customer login par purana session replace hoga
+   if(!credential.user.emailVerified){
+    await sendEmailVerification(credential.user,{
+     url:window.location.origin+window.location.pathname,
+     handleCodeInApp:false
+    });
+    await signOut(auth);
+    showMessage("Invalid / unverified email. Verification link dobara bhej diya gaya hai. Inbox ya Spam check karein, verify karke login karein.","#c0392b");
+    return;
+   }
+
+   // Verified customer login par purana session replace hoga
    await activateCustomerSession(credential.user);
 
    showMessage("Login successful! Opening Home Page...","#16804a");
