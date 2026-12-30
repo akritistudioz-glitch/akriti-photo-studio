@@ -184,6 +184,7 @@ button:disabled{
  margin-right:5px;
 }
 
+.nav-button{display:block;width:100%;text-align:left;padding:16px;margin:10px 0;font-size:16px;font-weight:bold}
 .section-count{
  color:#69758a;
  font-size:13px;
@@ -219,57 +220,12 @@ Back to Home
 </div>
 
 <div class="card">
-<h3>📅 All Customer Bookings</h3>
-
-<div class="live-indicator">
-<span class="live-dot"></span>
-Live Updates Active
+<h3>Admin Dashboard Menu</h3>
+<p>किसी भी सेक्शन को खोलने के लिए नीचे दिए गए बटन पर क्लिक करें।</p>
+<button class="nav-button" onclick="window.location.href='admin-bookings.html'">📅 Booking History</button>
+<button class="nav-button" onclick="window.location.href='admin-users.html'">👥 Registered Users</button>
+<button class="nav-button" onclick="window.location.href='admin-reviews.html'">⭐ Review Management</button>
 </div>
-
-<p class="section-count" id="bookingCount"></p>
-
-<button id="refreshBookings" type="button">
-Refresh Bookings
-</button>
-
-<div id="bookings">Loading bookings...</div>
-</div>
-
-<div class="card">
-<h3>👥 Registered Users</h3>
-
-<div class="live-indicator">
-<span class="live-dot"></span>
-Live Updates Active
-</div>
-
-<p class="section-count" id="userCount"></p>
-
-<div id="users">Loading users...</div>
-</div>
-
-<div class="card">
-<h3>⭐ Customer Reviews Management</h3>
-
-<p>
-यहाँ सभी Customer Reviews दिखाई देंगे।
-Approve करने पर Review वेबसाइट पर प्रकाशित किया जा सकेगा।
-</p>
-
-<div class="live-indicator">
-<span class="live-dot"></span>
-Live Updates Active
-</div>
-
-<p class="section-count" id="reviewCount"></p>
-
-<button id="refreshReviews" type="button">
-Refresh Reviews
-</button>
-
-<div id="reviews">Loading reviews...</div>
-</div>
-
 </div>
 
 <script type="module">
@@ -1137,7 +1093,7 @@ async function deleteReview(reviewId){
 // Real-time listeners already active hain.
 // Ye buttons current received data ko dobara display karte hain.
 
-refreshBookings.onclick=()=>{
+if(refreshBookings)refreshBookings.onclick=()=>{
 
  if(!isAdmin)return;
 
@@ -1145,7 +1101,7 @@ refreshBookings.onclick=()=>{
 
 };
 
-refreshReviews.onclick=()=>{
+if(refreshReviews)refreshReviews.onclick=()=>{
 
  if(!isAdmin)return;
 
