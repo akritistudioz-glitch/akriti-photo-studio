@@ -442,7 +442,7 @@ async function startAdminDashboard(){
  try{
 
   // Browser session persistence.
-  await auth.authStateReady();
+  await setPersistence(auth,browserSessionPersistence);
 
   onAuthStateChanged(auth,async user=>{
 
