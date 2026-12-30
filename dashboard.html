@@ -250,8 +250,14 @@ Submit Booking
       <input id="profileEmail" type="email" readonly>
       <label for="profileMobile">Mobile Number</label>
       <input id="profileMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" autocomplete="tel" required placeholder="10 digit mobile number">
-      <label for="profileAddress">Full Address (House / Street / Village)</label>
-      <textarea id="profileAddress" rows="3" maxlength="500" autocomplete="street-address" placeholder="Enter house number, street, village or locality"></textarea>
+      <label for="profileHouseNumber">House / Flat Number</label>
+      <input id="profileHouseNumber" type="text" maxlength="100" autocomplete="address-line1" placeholder="Enter house or flat number">
+      <label for="profileStreet">Street / Road</label>
+      <input id="profileStreet" type="text" maxlength="150" autocomplete="address-line2" placeholder="Enter street or road">
+      <label for="profileVillage">Village / Town</label>
+      <input id="profileVillage" type="text" maxlength="150" placeholder="Enter village or town">
+      <label for="profileLocality">Area / Mohalla / Post Office (Optional)</label>
+      <input id="profileLocality" type="text" maxlength="150" placeholder="Enter area, mohalla or post office">
       <label for="profilePincode">PIN Code</label>
       <input id="profilePincode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="postal-code" placeholder="6 digit PIN code">
       <label for="profileState">State</label>
@@ -440,7 +446,11 @@ profileForm.addEventListener("submit",async event=>{
  if(!currentUser){alert("Please login again.");return;}
  const name=document.getElementById("profileName").value.trim();
  const mobile=document.getElementById("profileMobile").value.trim();
- const address=document.getElementById("profileAddress").value.trim();
+ const houseNumber=document.getElementById("profileHouseNumber").value.trim();
+ const street=document.getElementById("profileStreet").value.trim();
+ const village=document.getElementById("profileVillage").value.trim();
+ const locality=document.getElementById("profileLocality").value.trim();
+ const address=[houseNumber,street,village,locality].filter(Boolean).join(", ");
  const pincode=document.getElementById("profilePincode").value.trim();
  const state=document.getElementById("profileState").value.trim();
  const district=document.getElementById("profileDistrict").value.trim();
@@ -453,7 +463,8 @@ profileForm.addEventListener("submit",async event=>{
  try{
   await setDoc(doc(db,"users",currentUser.uid),{
    uid:currentUser.uid,name,mobile,email:currentUser.email||"",
-   address,pincode,state,district,updatedAt:serverTimestamp()
+   houseNumber,street,village,locality,address,pincode,state,district,
+   updatedAt:serverTimestamp()
   },{merge:true});
   customerName=name;
   userNameElement.textContent="Hello, "+name;
@@ -511,7 +522,14 @@ async function loadCustomerProfile(user){
    customerName=data.name||user.displayName||"Customer";
    document.getElementById("profileName").value=customerName;
    document.getElementById("profileMobile").value=data.mobile||"";
-   document.getElementById("profileAddress").value=data.address||"";
+   document.getElementById("profileHouseNumber").value=data.houseNumber||"";
+   document.getElementById("profileStreet").value=data.street||"";
+   document.getElementById("profileVillage").value=data.village||"";
+   document.getElementById("profileLocality").value=data.locality||"";
+   // Backward compatibility: old saved single-line address is retained in locality if split fields are empty.
+   if(!data.houseNumber&&!data.street&&!data.village&&!data.locality&&data.address){
+    document.getElementById("profileLocality").value=data.address;
+   }
    document.getElementById("profilePincode").value=data.pincode||"";
    document.getElementById("profileState").value=data.state||"";
    document.getElementById("profileDistrict").value=data.district||"";
