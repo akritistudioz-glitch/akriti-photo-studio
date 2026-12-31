@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b65"><title>Video Editing Gallery | Akriti Photo Studioz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>
+.gallery-page{max-width:1200px;margin:auto;padding:48px 5% 80px}.gallery-head{text-align:center;margin-bottom:30px}.gallery-head h1{color:#102b65;font-size:clamp(30px,5vw,48px);margin:12px 0}.gallery-head p{color:#69758a;line-height:1.7}.photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.photo-tile{margin:0;overflow:hidden;border-radius:11px;background:#eef1f6;min-height:190px}.photo-tile img{width:100%;height:210px;object-fit:cover;display:block;transition:opacity .35s ease}.photo-tile figcaption{padding:9px 10px;background:#fff;color:#102b65;font-size:12px;font-weight:700}.gallery-note{padding:25px;text-align:center;border:1px dashed #cbd3e0;border-radius:12px;color:#69758a;line-height:1.8;background:#fafbfd}.gallery-note strong{display:block;color:#102b65;margin-bottom:7px}.gallery-actions{display:flex;justify-content:center;margin-top:35px}.gallery-actions a{display:inline-flex;padding:15px 30px;background:#102b65;color:white;border-radius:6px;font-weight:700}.gallery-back{display:inline-block;margin-bottom:22px;color:#102b65;font-weight:700}
+@media(max-width:800px){.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo-tile img{height:175px}}
+@media(max-width:560px){.gallery-page{padding:30px 4% 60px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo-tile{min-height:155px}.photo-tile img{height:155px}}
+</style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="akriti_photo_studio_logo_option4%20(1).png" alt="Akriti Photo Studioz"></a><a class="header-cta" href="index.html#services">All Services</a></header>
+<main class="gallery-page"><a class="gallery-back" href="index.html#services">← Back to Services</a><div class="gallery-head"><div class="section-kicker">AKRITI PHOTO STUDIOZ · SERVICE COLLECTION</div><h1>Video Editing</h1><p>Wedding highlights, cinematic films और event-video editing के नमूने।</p><p id="photoCount"></p></div>
+<div id="photoGrid" class="photo-grid"></div><div id="emptyNote" class="gallery-note" hidden><strong>Real photo collection is being prepared</strong>इस Gallery में केवल वास्तविक और उपयोग-अधिकार वाली तस्वीरें जोड़ी जाएँगी। AI से बनी तस्वीरें नहीं लगाई जाएँगी।</div>
+<div class="gallery-actions"><a id="bookNow" href="#">Book Now</a></div></main>
+<script>
+const photos=[];
+const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
+const service="Video Editing";
+function render(){grid.replaceChildren();if(!photos.length){note.hidden=false;count.textContent="0 verified photographs currently available";return;}
+note.hidden=true;count.textContent=photos.length+" verified photographs currently available";
+photos.forEach((src,i)=>{const f=document.createElement("figure");f.className="photo-tile";const im=document.createElement("img");im.src=src;im.alt="Video Editing"+" photograph "+(i+1);im.loading="lazy";const cap=document.createElement("figcaption");cap.textContent="Video Editing"+" · "+(i+1);f.append(im,cap);grid.append(f);});
+}
+render();
+if(photos.length>1){let offset=0;setInterval(()=>{offset=(offset+1)%photos.length;grid.querySelectorAll("img").forEach((img,i)=>{img.style.opacity="0";setTimeout(()=>{img.src=photos[(i+offset)%photos.length];img.style.opacity="1";},220);});},3500);}
+document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent(service);
+</script></body></html>
