@@ -430,9 +430,7 @@ document.addEventListener("DOMContentLoaded", function () {
       !closeBtn || !prevBtn || !nextBtn) return;
 
   let currentIndex = 0;
-  let galleryRotationTimer = null;
-
-  // Keep the six existing studio gallery photos and add thirteen Indian wedding photos.
+  // Keep the six existing local wedding gallery photographs.
   const originalPhotos = [
     {src:"wedding1.jpg", alt:"Akriti Wedding Photography 1", caption:"Village Wedding"},
     {src:"wedding2.jpg", alt:"Akriti Wedding Photography 2", caption:"Wedding Celebration"},
@@ -476,7 +474,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openViewer(index) {
     showPhoto(index);
-    stopGalleryRotation();
     lightbox.classList.add("active");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
