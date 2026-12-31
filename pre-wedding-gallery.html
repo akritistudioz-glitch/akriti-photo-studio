@@ -15,7 +15,7 @@
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
 const service="Pre-Wedding";
 const total=100,intervalMs=1000;
-const photoSources=["https://cdn0.weddingwire.in/vendor/2561/3_2/960/jpg/ssc-1403-copy_15_242561-1564947166.jpeg","https://chitrageek.com/wp-content/uploads/2024/09/DSC_65985-1024x678.jpg","https://www.pexels.com/photo/traditional-indian-wedding-outdoor-photoshoot-36098378/","https://www.pexels.com/photo/traditional-indian-wedding-portrait-outdoors-36098369/"];
+const photoSources=["https://cdn0.weddingwire.in/vendor/2561/3_2/960/jpg/ssc-1403-copy_15_242561-1564947166.jpeg","https://chitrageek.com/wp-content/uploads/2024/09/DSC_65985-1024x678.jpg"];
 const sources=Array.from({length:total},(_,i)=>photoSources[i%photoSources.length]);
 const tiles=[];
 function render(){
