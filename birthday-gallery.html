@@ -13,30 +13,27 @@
 <div class="gallery-actions"><a id="bookNow" href="#">Book Now</a></div></main>
 <script>
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
-const service="Birthday Photography",keywords="birthday,party,cake",slug="birthday";
+const service="Birthday Photography",slug="birthday";
 const total=100,intervalMs=250;
-const photoUrl=(index,turn=0)=>"https://loremflickr.com/640/480/"+keywords+"?lock="+(700000+index+turn*total);
+const sources=Array.from({length:total},(_,i)=>"https://picsum.photos/seed/akriti-"+slug+"-"+(i+1)+"/640/480");
+const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
- count.textContent="100 sample photographs · Auto-changing every 0.25 seconds";
- const images=[];
+ count.textContent="100 photographs · Auto-changing every 0.25 seconds";
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photograph "+(i+1);
-  im.loading=i<12?"eager":"lazy";im.decoding="async";im.src=photoUrl(i);
-  im.onerror=()=>{im.onerror=null;im.src="https://picsum.photos/seed/akriti-"+slug+"-"+i+"/640/480";};
+  im.loading=i<12?"eager":"lazy";im.decoding="async";im.src=sources[i];
+  im.onerror=()=>{im.onerror=null;im.src="https://placehold.co/640x480?text=Photo+"+(i+1);};
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
-  f.append(im,cap);grid.append(f);images.push(im);
+  f.append(im,cap);grid.append(f);tiles.push(im);
  }
- let turn=0;
- window.setInterval(()=>{
-  turn++;
-  images.forEach((im,i)=>{
-   im.style.opacity="0";
-   window.setTimeout(()=>{im.src=photoUrl(i,turn);im.style.opacity="1";},40);
-  });
- },intervalMs);
 }
 render();
+let offset=0;
+window.setInterval(()=>{
+ offset=(offset+1)%total;
+ tiles.forEach((im,i)=>{im.src=sources[(i+offset)%total];});
+},intervalMs);
 document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Birthday Photography");
 </script></body></html>
