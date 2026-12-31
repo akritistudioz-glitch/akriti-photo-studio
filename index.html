@@ -430,7 +430,9 @@ document.addEventListener("DOMContentLoaded", function () {
       !closeBtn || !prevBtn || !nextBtn) return;
 
   let currentIndex = 0;
-  // Keep the six existing local wedding gallery photographs.
+  let galleryRotationTimer = null;
+
+  // Keep the six existing studio gallery photos and add thirteen Indian wedding photos.
   const originalPhotos = [
     {src:"wedding1.jpg", alt:"Akriti Wedding Photography 1", caption:"Village Wedding"},
     {src:"wedding2.jpg", alt:"Akriti Wedding Photography 2", caption:"Wedding Celebration"},
@@ -440,7 +442,24 @@ document.addEventListener("DOMContentLoaded", function () {
     {src:"wedding6.jpg", alt:"Akriti Wedding Photography 6", caption:"Special Events"}
   ];
 
+  const additionalPhotos = [
+    {src:"https://images.unsplash.com/photo-1771929836785-065bb7635053?auto=format&fit=crop&w=1000&q=80",alt:"Indian wedding ceremony with bride and groom performing a ritual",caption:"Wedding Ritual"},
+    {src:"https://images.unsplash.com/photo-1665960213530-3fb10da1f25e?auto=format&fit=crop&w=1000&q=80",alt:"Traditional Indian bride and groom portrait",caption:"Traditional Couple"},
+    {src:"https://images.unsplash.com/photo-1697684458782-aa963fc73bcc?auto=format&fit=crop&w=1000&q=80",alt:"Bride and groom in traditional Indian wedding attire",caption:"Wedding Portrait"},
+    {src:"https://images.unsplash.com/photo-1665960213533-52fc5b41daff?auto=format&fit=crop&w=1000&q=80",alt:"Indian wedding couple in traditional clothing",caption:"Wedding Couple"},
+    {src:"https://images.unsplash.com/photo-1680491026339-ee9176d87111?auto=format&fit=crop&w=1000&q=80",alt:"Indian bride and groom during wedding celebration",caption:"Wedding Celebration"},
+    {src:"https://images.unsplash.com/photo-1754782915842-aa4fca6c203a?auto=format&fit=crop&w=1000&q=80",alt:"Couple showered with flower petals at an Indian wedding",caption:"Flower Shower"},
+    {src:"https://images.unsplash.com/photo-1766590864665-7c81f43c3318?auto=format&fit=crop&w=1000&q=80",alt:"Bride and groom at a traditional Indian wedding ceremony",caption:"Wedding Ceremony"},
+    {src:"https://images.unsplash.com/photo-1722952934531-8e6b39c6f928?auto=format&fit=crop&w=1000&q=80",alt:"Indian bride and groom in red traditional wedding attire",caption:"Bridal Portrait"},
+    {src:"https://images.unsplash.com/photo-1760080903525-d3608e3bbe2d?auto=format&fit=crop&w=1000&q=80",alt:"Indian bride and groom at a wedding reception",caption:"Wedding Reception"},
+    {src:"https://images.unsplash.com/photo-1744804298523-9e4ddf5e6dc4?auto=format&fit=crop&w=1000&q=80",alt:"Guests escorting a bride at an Indian wedding",caption:"Bride's Celebration"},
+    {src:"https://images.unsplash.com/photo-1774024051129-90d3fb8e30fe?auto=format&fit=crop&w=1000&q=80",alt:"Bride and groom participating in a traditional wedding ceremony",caption:"Mandap Moments"},
+    {src:"https://images.unsplash.com/photo-1759906693830-a2449013bd94?auto=format&fit=crop&w=1000&q=80",alt:"Groom in traditional Indian wedding attire with floral garlands",caption:"Groom Portrait"},
+    {src:"https://images.unsplash.com/photo-1794599094209-0f24a6dedc2b?auto=format&fit=crop&w=1000&q=80",alt:"Bride and groom performing a traditional wedding ritual",caption:"Wedding Traditions"}
+  ];
+
   let currentPhotoSet = originalPhotos.slice();
+  let availablePhotos = additionalPhotos.slice();
 
   function renderPhotoSet(photos) {
     galleryItems.forEach(function (item, index) {
@@ -454,6 +473,33 @@ document.addEventListener("DOMContentLoaded", function () {
       if (caption) caption.textContent = photo.caption;
     });
     currentPhotoSet = photos.slice();
+  }
+
+  function rotateGalleryPhotos() {
+    if (availablePhotos.length < 6) {
+      availablePhotos = originalPhotos.concat(additionalPhotos)
+        .filter(photo => !currentPhotoSet.some(current => current.src === photo.src));
+    }
+
+    const shuffled = availablePhotos.slice().sort(() => Math.random() - 0.5);
+    const nextSet = shuffled.slice(0, 6);
+    const nextSources = new Set(nextSet.map(photo => photo.src));
+
+    availablePhotos = availablePhotos.filter(photo => !nextSources.has(photo.src));
+    availablePhotos = availablePhotos.concat(currentPhotoSet);
+    renderPhotoSet(nextSet);
+  }
+
+  function stopGalleryRotation() {
+    if (galleryRotationTimer) {
+      clearInterval(galleryRotationTimer);
+      galleryRotationTimer = null;
+    }
+  }
+
+  function startGalleryRotation() {
+    stopGalleryRotation();
+    galleryRotationTimer = setInterval(rotateGalleryPhotos, 1000);
   }
 
   function showPhoto(index) {
@@ -474,6 +520,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function openViewer(index) {
     showPhoto(index);
+    stopGalleryRotation();
     lightbox.classList.add("active");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -485,9 +532,11 @@ document.addEventListener("DOMContentLoaded", function () {
     lightbox.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     lightboxImage.src = "";
+    startGalleryRotation();
   }
 
   renderPhotoSet(originalPhotos);
+  startGalleryRotation();
 
   galleryItems.forEach(function (item, index) {
     item.addEventListener("click", function () {
