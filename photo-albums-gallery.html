@@ -14,18 +14,17 @@
 <script>
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
 const service="Photo Albums";
-const total=100,intervalMs=1000;
-const photoSources=["https://images-pw.pixieset.com/elementfield/myPr0KR/AC-14-4f814214-1500.jpg","https://www.nationsphotolab.com/cdn/shop/files/1040w_Album99_5_ec69e6ca-2501-49e8-b35b-5e69c4486cdf_958x.jpg?v=1767984253","https://fliphtml5.com/learning-center/wp-content/uploads/2017/02/7-Creative-Wedding-Photobook-Ideas-5.jpg","https://www.meinfoto.de/assets/blog/mf/blog/artikel-64/hochzeitsfotobuch-gestalten-03.jpg","https://c-static.smartphoto.com/structured/repositoryimage/tilegroup/events/weddingsg/highlightedtiles/productcategory/photobooks/all/tileimages/tileimage1x1/image/highlightedtile-photobooks.jpg"];
-const sources=Array.from({length:total},(_,i)=>photoSources[i%photoSources.length]);
+const total=10,intervalMs=1000;
+const sources=["https://images-pw.pixieset.com/elementfield/myPr0KR/AC-14-4f814214-1500.jpg","https://www.zno.com/clientassets/portal/zno-node/layflat-photo-book/wap/layflat-photo-book-375-7.jpg?q=75&w=384","https://www.nationsphotolab.com/cdn/shop/files/1040w_Album99_5_ec69e6ca-2501-49e8-b35b-5e69c4486cdf.jpg?height=690&v=1767984253","https://fotolifeakademi.com/uploads/2020/06/dugun-albumu-hazirlama.jpg","https://fliphtml5.com/learning-center/wp-content/uploads/2017/02/7-Creative-Wedding-Photobook-Ideas-5.jpg","https://www.meinfoto.de/assets/blog/mf/blog/artikel-64/hochzeitsfotobuch-gestalten-03.jpg","https://c-static.smartphoto.com/structured/repositoryimage/tilegroup/events/weddingsg/highlightedtiles/productcategory/photobooks/all/tileimages/tileimage1x1/image/highlightedtile-photobooks.jpg","https://images.unsplash.com/photo-1544816155-12df9643f363?w=800","https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800","https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=800"];
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
- count.textContent="100 service-related sample photos · Auto-changing every 1 second";
+ count.textContent="10 अलग-अलग service photos · हर 1 सेकंड में बदलती तस्वीरें";
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
-  im.loading=i<12?"eager":"lazy";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;f.classList.add("photo-unavailable");im.alt=service+" photo unavailable";};
+  im.loading="eager";im.decoding="async";im.src=sources[i];
+  im.onerror=()=>{im.onerror=null;im.alt=service+" image could not load";f.classList.add("photo-unavailable");};
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
@@ -33,7 +32,7 @@ function render(){
 render();
 let offset=0;
 window.setInterval(()=>{
- offset=(offset+1)%photoSources.length;
- tiles.forEach((im,i)=>{im.src=photoSources[(i+offset)%photoSources.length];});
+ offset=(offset+1)%total;
+ tiles.forEach((im,i)=>{im.src=sources[(i+offset)%total];});
 },intervalMs);
 document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Photo Album");</script></body></html>
