@@ -14,18 +14,17 @@
 <script>
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
 const service="Video Editing";
-const total=100,intervalMs=1000;
-const photoSources=["https://www.motionedits.com/wp-content/uploads/2025/04/Wedding-Video-Editing-Techniques-We-Swear-by-in-2025.webp","https://images.wondershare.com/filmora/ai-prompt/wedding-video-caption-prompts/wedding-captions-prompts-4.png","https://static.wixstatic.com/media/9fa12d_58d8bd847da94b0c8a9960fc2962f8f0~mv2.png/v1/fill/w_980%2Ch_551%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/9fa12d_58d8bd847da94b0c8a9960fc2962f8f0~mv2.png"];
-const sources=Array.from({length:total},(_,i)=>photoSources[i%photoSources.length]);
+const total=10,intervalMs=1000;
+const sources=["https://fiverr-res.cloudinary.com/images/q_auto%2Cf_auto/gigs2/142563364/original/a82de7dff9c3cdb0df62bb4803b81c5ba413c811/edit-a-professional-wedding-highlight-film-for-you.jpg","https://storage.ghost.io/c/eb/7d/eb7d4c74-db89-4536-8fac-dd9ab04659f6/content/images/2026/07/inline1-11.jpg","https://www.motionedits.com/wp-content/uploads/2025/04/Wedding-Video-Editing-Techniques-We-Swear-by-in-2025.webp","https://images.wondershare.com/filmora/ai-prompt/wedding-video-caption-prompts/wedding-captions-prompts-4.png","https://assets.nichedirectories.nz/Articles/2282/znvx52cy.jpeg","https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800","https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=800","https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=800","https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800","https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800"];
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
- count.textContent="100 service-related sample photos · Auto-changing every 1 second";
+ count.textContent="10 अलग-अलग service photos · हर 1 सेकंड में बदलती तस्वीरें";
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
-  im.loading=i<12?"eager":"lazy";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;f.classList.add("photo-unavailable");im.alt=service+" photo unavailable";};
+  im.loading="eager";im.decoding="async";im.src=sources[i];
+  im.onerror=()=>{im.onerror=null;im.alt=service+" image could not load";f.classList.add("photo-unavailable");};
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
@@ -33,7 +32,7 @@ function render(){
 render();
 let offset=0;
 window.setInterval(()=>{
- offset=(offset+1)%photoSources.length;
- tiles.forEach((im,i)=>{im.src=photoSources[(i+offset)%photoSources.length];});
+ offset=(offset+1)%total;
+ tiles.forEach((im,i)=>{im.src=sources[(i+offset)%total];});
 },intervalMs);
 document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Video Editing");</script></body></html>
