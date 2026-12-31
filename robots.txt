@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://akritistudioz-glitch.github.io/akriti-photo-studio/sitemap.xml
+Sitemap: https://akriti-photo-studio.pages.dev/sitemap.xml
