@@ -16,15 +16,16 @@ const grid=document.getElementById("photoGrid"),note=document.getElementById("em
 const service="Wedding Photography";
 const total=10,intervalMs=5000;
 const sources=["https://res.cloudinary.com/liaison-inc/image/upload/f_auto/q_auto%2Cw_1200/v1694101952/content/fash/fash-bride-and-groom-at-Indian-wedding.jpg","https://cdn0.weddingwire.in/vendor/2105/3_2/960/jpeg/19599da2-c851-4996-a7ef-f7b0126d4bd2_15_242105-169814522340766.jpeg","https://images-pw.pixieset.com/elementfield/7EQM8a9/indian-wedding-new-jersey-janaki-nikhil-56-14d76c6b-2500.jpg","https://akm-img-a-in.tosshub.com/indiatoday/images/story/202511/t-171415517-1x1.png?VersionId=uricQmCGZWO3njaFUssktmiql_k1B95J","https://images-pw.pixieset.com/elementfield/myPr0KR/AC-14-4f814214-1500.jpg","https://fotolifeakademi.com/uploads/2020/06/dugun-albumu-hazirlama.jpg","https://www.weddingsutra.com/wp-content/nitya_punit_01.jpg","https://cdn0.weddingwire.in/vendor/3855/3_2/960/jpg/15871771-1826246637514115-45154673721603882-n_15_13855.jpeg","https://www.pexels.com/photo/traditional-indian-wedding-couple-outdoors-36098390/","https://images.wedmegood.com/uploads/vendor_menu_brochure/Studio%20S%20Weddingz_55735.pdf"];
+const fallbackSources=["https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1519225421980-888cb4b1b0da?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85"];
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
- count.textContent="10 अलग-अलग service photos · हर 1 सेकंड में बदलती तस्वीरें";
+ count.textContent="10 अलग-अलग service photos · हर 5 सेकंड में बदलती तस्वीरें";
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
   im.loading="eager";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;im.alt=service+" image could not load";f.classList.add("photo-unavailable");};
+  im.onerror=()=>{im.onerror=null;im.src=fallbackSources[i];im.alt=service+" sample photo "+(i+1);};
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
