@@ -14,18 +14,17 @@
 <script>
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
 const service="Wedding Photography";
-const total=100,intervalMs=1000;
-const photoSources=["https://images.squarespace-cdn.com/content/v1/6744250b81521d675423a80c/e3503c58-902e-43a1-9a81-581b91500524/_DSC8250.jpg","https://weddingsutra.com/images/wedding-images/real_wed/featured/karishma-rohit/karishma-rohit-img41.jpg","https://cdn0.weddingwire.in/vendor/2561/3_2/960/jpg/ssc-1403-copy_15_242561-1564947166.jpeg"];
-const sources=Array.from({length:total},(_,i)=>photoSources[i%photoSources.length]);
+const total=10,intervalMs=1000;
+const sources=["https://res.cloudinary.com/liaison-inc/image/upload/f_auto/q_auto%2Cw_1200/v1694101952/content/fash/fash-bride-and-groom-at-Indian-wedding.jpg","https://cdn0.weddingwire.in/vendor/2105/3_2/960/jpeg/19599da2-c851-4996-a7ef-f7b0126d4bd2_15_242105-169814522340766.jpeg","https://images-pw.pixieset.com/elementfield/7EQM8a9/indian-wedding-new-jersey-janaki-nikhil-56-14d76c6b-2500.jpg","https://akm-img-a-in.tosshub.com/indiatoday/images/story/202511/t-171415517-1x1.png?VersionId=uricQmCGZWO3njaFUssktmiql_k1B95J","https://images-pw.pixieset.com/elementfield/myPr0KR/AC-14-4f814214-1500.jpg","https://fotolifeakademi.com/uploads/2020/06/dugun-albumu-hazirlama.jpg","https://www.weddingsutra.com/wp-content/nitya_punit_01.jpg","https://cdn0.weddingwire.in/vendor/3855/3_2/960/jpg/15871771-1826246637514115-45154673721603882-n_15_13855.jpeg","https://www.pexels.com/photo/traditional-indian-wedding-couple-outdoors-36098390/","https://images.wedmegood.com/uploads/vendor_menu_brochure/Studio%20S%20Weddingz_55735.pdf"];
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
- count.textContent="100 service-related sample photos · Auto-changing every 1 second";
+ count.textContent="10 अलग-अलग service photos · हर 1 सेकंड में बदलती तस्वीरें";
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
-  im.loading=i<12?"eager":"lazy";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;f.classList.add("photo-unavailable");im.alt=service+" photo unavailable";};
+  im.loading="eager";im.decoding="async";im.src=sources[i];
+  im.onerror=()=>{im.onerror=null;im.alt=service+" image could not load";f.classList.add("photo-unavailable");};
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
@@ -33,7 +32,7 @@ function render(){
 render();
 let offset=0;
 window.setInterval(()=>{
- offset=(offset+1)%photoSources.length;
- tiles.forEach((im,i)=>{im.src=photoSources[(i+offset)%photoSources.length];});
+ offset=(offset+1)%total;
+ tiles.forEach((im,i)=>{im.src=sources[(i+offset)%total];});
 },intervalMs);
 document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Wedding Photography");</script></body></html>
