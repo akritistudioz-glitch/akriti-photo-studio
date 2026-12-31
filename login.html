@@ -572,11 +572,18 @@ form.addEventListener("submit",async event=>{
    // Verified customer login par purana session replace hoga
    await activateCustomerSession(credential.user);
 
-   showMessage("Login successful! Opening Home Page...","#16804a");
+   showMessage("Login successful! Opening your booking page...","#16804a");
   }
 
   isRedirecting=true;
-  window.location.replace("index.html");
+  const params=new URLSearchParams(window.location.search);
+  const next=params.get("next"), section=params.get("section"), service=params.get("service");
+  if(next==="dashboard.html" && section==="bookingSection"){
+    const target=new URL("dashboard.html",window.location.href);
+    target.searchParams.set("section","bookingSection");
+    if(service)target.searchParams.set("service",service);
+    window.location.replace(target.href);
+  }else{window.location.replace("index.html");}
 
  }catch(error){
   console.error("Authentication error:",error);
