@@ -15,7 +15,7 @@
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
 const service="Wedding Photography";
 const total=100,intervalMs=1000;
-const photoSources=["https://images.squarespace-cdn.com/content/v1/6744250b81521d675423a80c/e3503c58-902e-43a1-9a81-581b91500524/_DSC8250.jpg","https://weddingsutra.com/images/wedding-images/real_wed/featured/karishma-rohit/karishma-rohit-img41.jpg","https://cdn0.weddingwire.in/vendor/2561/3_2/960/jpg/ssc-1403-copy_15_242561-1564947166.jpeg","https://www.pexels.com/photo/traditional-indian-wedding-couple-outdoors-36098390/"];
+const photoSources=["https://images.squarespace-cdn.com/content/v1/6744250b81521d675423a80c/e3503c58-902e-43a1-9a81-581b91500524/_DSC8250.jpg","https://weddingsutra.com/images/wedding-images/real_wed/featured/karishma-rohit/karishma-rohit-img41.jpg","https://cdn0.weddingwire.in/vendor/2561/3_2/960/jpg/ssc-1403-copy_15_242561-1564947166.jpeg"];
 const sources=Array.from({length:total},(_,i)=>photoSources[i%photoSources.length]);
 const tiles=[];
 function render(){
