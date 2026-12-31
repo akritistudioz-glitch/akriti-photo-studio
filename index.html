@@ -120,26 +120,11 @@
 @media(max-width:600px){.owner-signature{padding:20px 6% 18px}.owner-signature h2{font-size:36px}.owner-signature .owner-founder{font-size:10px;letter-spacing:1.2px}}
 
 
-/* SERVICE GALLERY MODAL */
-.service-card{cursor:pointer}
+/* SERVICE PAGE LINKS */
+.service-card{display:block;text-decoration:none;color:inherit;cursor:pointer}
 .service-card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-.service-card::after{content:"VIEW GALLERY ↗";display:inline-block;margin-top:16px;color:#a17e40;font:700 9px "DM Sans",sans-serif;letter-spacing:1.2px}
-.service-gallery-modal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(5,12,28,.96);padding:22px;overflow-y:auto}
-.service-gallery-modal.active{display:block}
-.service-gallery-panel{position:relative;max-width:1100px;margin:28px auto;background:#fff;border-radius:16px;padding:28px}
-.service-gallery-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
-.service-gallery-kicker{color:#a17e40;font:700 10px "DM Sans",sans-serif;letter-spacing:2px}
-.service-gallery-title{margin:7px 0;color:#102b65;font:700 clamp(25px,4vw,38px) "Playfair Display",serif}
-.service-gallery-description{color:#69758a;font-size:14px;line-height:1.7;margin:0}
-.service-gallery-close{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;background:#102b65;color:#fff;font-size:26px;cursor:pointer}
-.service-gallery-grid{display:block;max-width:850px;margin:0 auto}.service-gallery-photo{overflow:hidden;border-radius:10px;background:#eef1f6;margin:0}.service-gallery-photo img{display:block;width:100%;height:min(62vh,560px);object-fit:contain;background:#101827}.service-gallery-photo span{display:block;padding:12px;color:#102b65;font-size:13px;font-weight:700;text-align:center}.service-gallery-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}.service-gallery-controls button{width:42px;height:42px;border:1px solid #d7b66c;border-radius:50%;background:#fff;color:#102b65;font-size:22px;cursor:pointer}.service-gallery-counter{color:#69758a;font:600 13px "DM Sans",sans-serif;min-width:70px;text-align:center}
-.service-gallery-empty{padding:34px 20px;border:1px dashed #cbd3e0;border-radius:12px;text-align:center;color:#69758a;line-height:1.8}
-.service-gallery-empty strong{display:block;color:#102b65;font:700 19px "Playfair Display",serif;margin-bottom:8px}
-.service-gallery-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.service-gallery-actions a{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:6px;background:#102b65;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
-.service-gallery-actions button{padding:12px 18px;border:1px solid #d7b66c;border-radius:6px;background:#fff;color:#102b65;font:700 12px "DM Sans",sans-serif;cursor:pointer}
-@media(max-width:650px){.service-gallery-modal{padding:10px}.service-gallery-panel{margin:12px auto;padding:18px}.service-gallery-photo img{height:52vh}.service-gallery-title{font-size:27px}}
-
+.service-view{display:inline-block;margin-top:16px;color:#a17e40;font:700 9px "DM Sans",sans-serif;letter-spacing:1.2px}
+.service-card:hover .service-view{color:#102b65}
 </style>
 </head>
 
@@ -244,100 +229,15 @@
 <p>Thoughtful coverage for the moments<br>you never want to forget.</p>
 </div>
 <div class="service-grid">
-<article class="service-card" data-service-gallery="wedding" tabindex="0" role="button" aria-label="Open Wedding Photography gallery"><span class="service-no">01</span><div class="service-icon">♡</div><h3>Wedding Photography</h3><p>Real emotions, rituals and once-in-a-lifetime memories.</p></article>
-<article class="service-card" data-service-gallery="prewedding" tabindex="0" role="button" aria-label="Open Pre-Wedding gallery"><span class="service-no">02</span><div class="service-icon">✦</div><h3>Pre-Wedding</h3><p>Creative couple portraits and cinematic love stories.</p></article>
-<article class="service-card" data-service-gallery="birthday" tabindex="0" role="button" aria-label="Open Birthday Photography gallery"><span class="service-no">03</span><div class="service-icon">✷</div><h3>Birthday Photography</h3><p>Fun, candid moments from your special celebration.</p></article>
-<article class="service-card" data-service-gallery="editing" tabindex="0" role="button" aria-label="Open Video Editing gallery"><span class="service-no">04</span><div class="service-icon">▶</div><h3>Video Editing</h3><p>Beautifully edited films, highlights and event videos.</p></article>
-<article class="service-card" data-service-gallery="albums" tabindex="0" role="button" aria-label="Open Photo Albums gallery"><span class="service-no">05</span><div class="service-icon">▤</div><h3>Photo Albums</h3><p>Printed keepsakes to revisit your favourite memories.</p></article>
+<a class="service-card" href="wedding-gallery.html"><span class="service-no">01</span><div class="service-icon">♡</div><h3>Wedding Photography</h3><p>Real emotions, rituals and once-in-a-lifetime memories.</p><span class="service-view">VIEW GALLERY ↗</span></a>
+<a class="service-card" href="pre-wedding-gallery.html"><span class="service-no">02</span><div class="service-icon">✦</div><h3>Pre-Wedding</h3><p>Creative couple portraits and cinematic love stories.</p><span class="service-view">VIEW GALLERY ↗</span></a>
+<a class="service-card" href="birthday-gallery.html"><span class="service-no">03</span><div class="service-icon">✷</div><h3>Birthday Photography</h3><p>Fun, candid moments from your special celebration.</p><span class="service-view">VIEW GALLERY ↗</span></a>
+<a class="service-card" href="video-editing-gallery.html"><span class="service-no">04</span><div class="service-icon">▶</div><h3>Video Editing</h3><p>Beautifully edited films, highlights and event videos.</p><span class="service-view">VIEW GALLERY ↗</span></a>
+<a class="service-card" href="photo-albums-gallery.html"><span class="service-no">05</span><div class="service-icon">▤</div><h3>Photo Albums</h3><p>Printed keepsakes to revisit your favourite memories.</p><span class="service-view">VIEW GALLERY ↗</span></a>
 </div>
 </section>
 
-<div class="service-gallery-modal" id="serviceGalleryModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="serviceGalleryTitle">
-  <div class="service-gallery-panel">
-    <div class="service-gallery-top">
-      <div><div class="service-gallery-kicker">AKRITI PHOTO STUDIOZ · SERVICE COLLECTION</div><h2 class="service-gallery-title" id="serviceGalleryTitle">Service Gallery</h2><p class="service-gallery-description" id="serviceGalleryDescription"></p></div>
-      <button class="service-gallery-close" id="serviceGalleryClose" type="button" aria-label="Close gallery">×</button>
-    </div>
-    <div class="service-gallery-grid" id="serviceGalleryGrid"></div>
-    <div class="service-gallery-controls" id="serviceGalleryControls" hidden><button id="serviceGalleryPrev" type="button" aria-label="Previous photo">‹</button><span class="service-gallery-counter" id="serviceGalleryCounter" aria-live="polite">1 / 1</span><button id="serviceGalleryNext" type="button" aria-label="Next photo">›</button></div>
-    <div class="service-gallery-empty" id="serviceGalleryEmpty" hidden><strong>Genuine photo collection is being prepared</strong>इस सेवा की वास्तविक तस्वीरें और उनके उपयोग-अधिकार जाँचकर ही यहाँ जोड़ी जाएँगी। इस Gallery में AI से बनी तस्वीरें नहीं लगाई जाएँगी।</div>
-    <div class="service-gallery-actions"><a id="serviceGalleryBook" href="#booking">Book this service</a><button id="serviceGalleryBack" type="button">Close gallery</button></div>
-  </div>
-</div>
 
-<section class="gallery-section section" id="gallery">
-<div class="section-heading">
-<div><div class="section-kicker">BIHAR WEDDING COLLECTION</div><h2>Our <em>Wedding Gallery</em></h2></div>
-<p>Beautiful village wedding moments<br>captured with love.</p>
-</div>
-
-<div class="gallery-grid">
-<div class="gallery-item gallery-tall"><img src="wedding1.jpg" alt="Akriti Wedding Photography 1" loading="lazy"><span>Village Wedding</span></div>
-<div class="gallery-item"><img src="wedding2.jpg" alt="Akriti Wedding Photography 2" loading="lazy"><span>Wedding Celebration</span></div>
-<div class="gallery-item"><img src="wedding3.jpg" alt="Akriti Wedding Photography 3" loading="lazy"><span>Wedding Moments</span></div>
-<div class="gallery-item"><img src="wedding4.jpg" alt="Akriti Wedding Photography 4" loading="lazy"><span>Couple Photography</span></div>
-<div class="gallery-item"><img src="wedding5.jpg" alt="Akriti Wedding Photography 5" loading="lazy"><span>Wedding Decoration</span></div>
-<div class="gallery-item"><img src="wedding6.jpg" alt="Akriti Wedding Photography 6" loading="lazy"><span>Special Events</span></div>
-</div>
-<div class="gallery-disclaimer">Existing wedding gallery photographs. Please contact Akriti Photo Studio for details about a specific event or portfolio sample.</div>
-
-<div class="gallery-lightbox" id="galleryLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Wedding photo viewer">
-<div class="gallery-lightbox-content">
-<button class="gallery-lightbox-close" id="galleryClose" type="button" aria-label="Close photo viewer">×</button>
-<button class="gallery-lightbox-prev" id="galleryPrev" type="button" aria-label="Previous photo">‹</button>
-<img id="lightboxImage" src="" alt="Wedding Photography">
-<button class="gallery-lightbox-next" id="galleryNext" type="button" aria-label="Next photo">›</button>
-<div class="gallery-lightbox-caption" id="lightboxCaption"></div>
-</div>
-</div>
-</section>
-
-<section class="reviews-section" id="reviews">
-<div class="section-heading">
-<div><div class="section-kicker">YOUR EXPERIENCE MATTERS</div><h2>Customer <em>Reviews</em></h2></div>
-</div>
-<p class="reviews-intro">Every celebration we capture is special to us. Your feedback helps us improve and helps other families choose the right photography studio for their moments.</p>
-
-<div class="reviews-layout">
-<div class="review-form-card">
-<h3>Share Your Experience</h3>
-<p>We would love to know about your experience with Akriti Photo Studio.</p>
-
-<form id="customerReviewForm">
-<div class="review-field">
-<label for="reviewName">Your Name</label>
-<input type="text" id="reviewName" name="name" minlength="2" maxlength="60" placeholder="Enter your name" required>
-</div>
-
-<div class="review-field">
-<label for="reviewRating">Your Rating</label>
-<select id="reviewRating" name="rating" required>
-<option value="">Select your rating</option>
-<option value="5">★★★★★ - Excellent (5 Stars)</option>
-<option value="4">★★★★ - Very Good (4 Stars)</option>
-<option value="3">★★★ - Good (3 Stars)</option>
-<option value="2">★★ - Average (2 Stars)</option>
-<option value="1">★ - Poor (1 Star)</option>
-</select>
-</div>
-
-<div class="review-field">
-<label for="reviewMessage">Your Review</label>
-<textarea id="reviewMessage" name="review" minlength="5" maxlength="1000" placeholder="Write about your experience..." required></textarea>
-</div>
-
-<button class="btn btn-blue review-submit" id="reviewSubmitButton" type="submit">Submit Your Review</button>
-<div class="review-form-message" id="reviewFormMessage" role="status" aria-live="polite"></div>
-<small class="review-note">Your review will be checked by our team before appearing publicly on the website.</small>
-</form>
-</div>
-
-<div class="review-list-card">
-<h3>What Our Customers Say</h3>
-<p>Read feedback shared by our customers.</p>
-<div id="approvedReviews"><div class="reviews-loading">Loading customer reviews...</div></div>
-</div>
-</div>
 </section>
 
 <section class="booking section" id="booking">
@@ -563,82 +463,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (event.key === "ArrowRight") showPhoto(currentIndex + 1);
   });
 
-});
-</script>
-
-<!-- SERVICE GALLERY NAVIGATION -->
-<script>
-document.addEventListener("DOMContentLoaded",function(){
-  const modal=document.getElementById("serviceGalleryModal");
-  const title=document.getElementById("serviceGalleryTitle");
-  const description=document.getElementById("serviceGalleryDescription");
-  const grid=document.getElementById("serviceGalleryGrid");
-  const empty=document.getElementById("serviceGalleryEmpty");
-  const controls=document.getElementById("serviceGalleryControls");
-  const counter=document.getElementById("serviceGalleryCounter");
-  const prev=document.getElementById("serviceGalleryPrev");
-  const next=document.getElementById("serviceGalleryNext");
-  const close=document.getElementById("serviceGalleryClose");
-  const back=document.getElementById("serviceGalleryBack");
-  const book=document.getElementById("serviceGalleryBook");
-  if(!modal||!title||!description||!grid||!empty||!controls||!counter||!prev||!next||!close||!back||!book)return;
-  const collections={
-    wedding:{title:"Wedding Photography",description:"बिहार की पारंपरिक शादी, रस्में और परिवार के खास पलों की वास्तविक तस्वीरें।",photos:[
-      ["wedding1.jpg","Wedding photograph 1"],["wedding2.jpg","Wedding photograph 2"],["wedding3.jpg","Wedding photograph 3"],["wedding4.jpg","Wedding photograph 4"],["wedding5.jpg","Wedding photograph 5"],["wedding6.jpg","Wedding photograph 6"]
-    ]},
-    prewedding:{title:"Pre-Wedding",description:"गाँव और बिहार की स्थानीय जगहों पर कपल पोर्ट्रेट और प्री-वेडिंग कहानियाँ।",photos:[]},
-    birthday:{title:"Birthday Photography",description:"जन्मदिन, परिवार, बच्चों और गाँव के उत्सवों के खास पल।",photos:[]},
-    editing:{title:"Video Editing",description:"Wedding highlights, cinematic films और event-video editing के नमूने।",photos:[]},
-    albums:{title:"Photo Albums",description:"शादी और पारिवारिक अवसरों के प्रिंटेड एल्बम और डिजाइन के नमूने।",photos:[]}
-  };
-  let previousFocus=null,currentPhotos=[],currentIndex=0,rotationTimer=null;
-  function stopRotation(){if(rotationTimer){clearInterval(rotationTimer);rotationTimer=null;}}
-  function showPhoto(index){
-    if(!currentPhotos.length)return;
-    currentIndex=(index+currentPhotos.length)%currentPhotos.length;
-    grid.replaceChildren();
-    const photo=currentPhotos[currentIndex];
-    const figure=document.createElement("figure");figure.className="service-gallery-photo";
-    const img=document.createElement("img");img.src=photo[0];img.alt=photo[1];img.loading="eager";
-    const caption=document.createElement("span");caption.textContent=photo[1];
-    figure.append(img,caption);grid.append(figure);
-    counter.textContent=(currentIndex+1)+" / "+currentPhotos.length;
-  }
-  function openGallery(key){
-    const item=collections[key];if(!item)return;
-    stopRotation();previousFocus=document.activeElement;
-    title.textContent=item.title;description.textContent=item.description;
-    currentPhotos=item.photos;currentIndex=0;
-    empty.hidden=currentPhotos.length>0;controls.hidden=currentPhotos.length<2;
-    grid.hidden=currentPhotos.length===0;grid.replaceChildren();
-    if(currentPhotos.length){
-      showPhoto(0);
-      if(currentPhotos.length>1)rotationTimer=setInterval(()=>showPhoto(currentIndex+1),3000);
-    }
-    book.href="#booking";
-    const serviceSelect=document.getElementById("serviceType");
-    if(serviceSelect){const match=Array.from(serviceSelect.options).find(option=>option.text.trim().toLowerCase()===item.title.toLowerCase()||(key==="albums"&&option.text.trim().toLowerCase()==="photo album"));if(match)match.selected=true;}
-    modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";close.focus();
-  }
-  function closeGallery(){
-    stopRotation();modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
-    if(previousFocus&&previousFocus.focus)previousFocus.focus();
-  }
-  document.querySelectorAll("[data-service-gallery]").forEach(card=>{
-    card.addEventListener("click",()=>openGallery(card.dataset.serviceGallery));
-    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openGallery(card.dataset.serviceGallery);}});
-  });
-  prev.addEventListener("click",()=>showPhoto(currentIndex-1));
-  next.addEventListener("click",()=>showPhoto(currentIndex+1));
-  close.addEventListener("click",closeGallery);back.addEventListener("click",closeGallery);
-  modal.addEventListener("click",event=>{if(event.target===modal)closeGallery();});
-  document.addEventListener("keydown",event=>{
-    if(!modal.classList.contains("active"))return;
-    if(event.key==="Escape")closeGallery();
-    if(event.key==="ArrowLeft")showPhoto(currentIndex-1);
-    if(event.key==="ArrowRight")showPhoto(currentIndex+1);
-  });
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRotation();else if(modal.classList.contains("active")&&currentPhotos.length>1&&!rotationTimer)rotationTimer=setInterval(()=>showPhoto(currentIndex+1),3000);});
 });
 </script>
 
