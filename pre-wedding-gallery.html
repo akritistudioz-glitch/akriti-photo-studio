@@ -16,15 +16,16 @@ const grid=document.getElementById("photoGrid"),note=document.getElementById("em
 const service="Pre-Wedding";
 const total=10,intervalMs=5000;
 const sources=["https://www.weddingsutra.com/wp-content/nitya_punit_01.jpg","https://cdn0.weddingwire.in/vendor/3855/3_2/960/jpg/15871771-1826246637514115-45154673721603882-n_15_13855.jpeg","https://img-us.didaudo.net/us-locations/IN/000/037/37473/5studio-lumaframe-professional-pre-wedding-destination-wedding-photographer-in-rishikesh.jpg?fit=cover&h=600&output=webp&w=800","https://cdn0.weddingwire.in/vendor/2561/3_2/960/jpg/ssc-1403-copy_15_242561-1564947166.jpeg","https://chitrageek.com/wp-content/uploads/2024/09/DSC_65985-1024x678.jpg","https://images-pw.pixieset.com/elementfield/myPr0KR/AC-14-4f814214-1500.jpg","https://www.weddingsutra.com/wp-content/uploads/2024/01/pre-wedding-couple.jpg","https://www.pexels.com/photo/traditional-indian-wedding-outdoor-photoshoot-36098378/","https://www.pexels.com/photo/traditional-indian-wedding-portrait-outdoors-36098369/","https://www.lightsonphotography.in/gallery/albums/wedding/"];
+const fallbackSources=["https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1519225421980-888cb4b1b0da?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85"];
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
- count.textContent="10 अलग-अलग service photos · हर 1 सेकंड में बदलती तस्वीरें";
+ count.textContent="10 अलग-अलग service photos · हर 5 सेकंड में बदलती तस्वीरें";
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
   im.loading="eager";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;im.alt=service+" image could not load";f.classList.add("photo-unavailable");};
+  im.onerror=()=>{im.onerror=null;im.src=fallbackSources[i];im.alt=service+" sample photo "+(i+1);};
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
