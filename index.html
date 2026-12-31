@@ -119,6 +119,30 @@
 .owner-signature .owner-founder{margin:0;color:#fff;font:600 11px "DM Sans",sans-serif;letter-spacing:1.8px;text-transform:uppercase}
 @media(max-width:600px){.owner-signature{padding:20px 6% 18px}.owner-signature h2{font-size:36px}.owner-signature .owner-founder{font-size:10px;letter-spacing:1.2px}}
 
+
+/* SERVICE GALLERY MODAL */
+.service-card{cursor:pointer}
+.service-card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.service-card::after{content:"VIEW GALLERY ↗";display:inline-block;margin-top:16px;color:#a17e40;font:700 9px "DM Sans",sans-serif;letter-spacing:1.2px}
+.service-gallery-modal{display:none;position:fixed;inset:0;z-index:100000;background:rgba(5,12,28,.96);padding:22px;overflow-y:auto}
+.service-gallery-modal.active{display:block}
+.service-gallery-panel{position:relative;max-width:1100px;margin:28px auto;background:#fff;border-radius:16px;padding:28px}
+.service-gallery-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+.service-gallery-kicker{color:#a17e40;font:700 10px "DM Sans",sans-serif;letter-spacing:2px}
+.service-gallery-title{margin:7px 0;color:#102b65;font:700 clamp(25px,4vw,38px) "Playfair Display",serif}
+.service-gallery-description{color:#69758a;font-size:14px;line-height:1.7;margin:0}
+.service-gallery-close{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;background:#102b65;color:#fff;font-size:26px;cursor:pointer}
+.service-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.service-gallery-photo{overflow:hidden;border-radius:10px;background:#eef1f6}
+.service-gallery-photo img{display:block;width:100%;height:220px;object-fit:cover}
+.service-gallery-photo span{display:block;padding:10px 12px;color:#102b65;font-size:12px;font-weight:700}
+.service-gallery-empty{padding:34px 20px;border:1px dashed #cbd3e0;border-radius:12px;text-align:center;color:#69758a;line-height:1.8}
+.service-gallery-empty strong{display:block;color:#102b65;font:700 19px "Playfair Display",serif;margin-bottom:8px}
+.service-gallery-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.service-gallery-actions a{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:6px;background:#102b65;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.service-gallery-actions button{padding:12px 18px;border:1px solid #d7b66c;border-radius:6px;background:#fff;color:#102b65;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+@media(max-width:650px){.service-gallery-modal{padding:10px}.service-gallery-panel{margin:12px auto;padding:18px}.service-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service-gallery-photo img{height:155px}.service-gallery-title{font-size:27px}}
+
 </style>
 </head>
 
@@ -223,13 +247,25 @@
 <p>Thoughtful coverage for the moments<br>you never want to forget.</p>
 </div>
 <div class="service-grid">
-<article class="service-card"><span class="service-no">01</span><div class="service-icon">♡</div><h3>Wedding Photography</h3><p>Real emotions, rituals and once-in-a-lifetime memories.</p></article>
-<article class="service-card"><span class="service-no">02</span><div class="service-icon">✦</div><h3>Pre-Wedding</h3><p>Creative couple portraits and cinematic love stories.</p></article>
-<article class="service-card"><span class="service-no">03</span><div class="service-icon">✷</div><h3>Birthday Photography</h3><p>Fun, candid moments from your special celebration.</p></article>
-<article class="service-card"><span class="service-no">04</span><div class="service-icon">▶</div><h3>Video Editing</h3><p>Beautifully edited films, highlights and event videos.</p></article>
-<article class="service-card"><span class="service-no">05</span><div class="service-icon">▤</div><h3>Photo Albums</h3><p>Printed keepsakes to revisit your favourite memories.</p></article>
+<article class="service-card" data-service-gallery="wedding" tabindex="0" role="button" aria-label="Open Wedding Photography gallery"><span class="service-no">01</span><div class="service-icon">♡</div><h3>Wedding Photography</h3><p>Real emotions, rituals and once-in-a-lifetime memories.</p></article>
+<article class="service-card" data-service-gallery="prewedding" tabindex="0" role="button" aria-label="Open Pre-Wedding gallery"><span class="service-no">02</span><div class="service-icon">✦</div><h3>Pre-Wedding</h3><p>Creative couple portraits and cinematic love stories.</p></article>
+<article class="service-card" data-service-gallery="birthday" tabindex="0" role="button" aria-label="Open Birthday Photography gallery"><span class="service-no">03</span><div class="service-icon">✷</div><h3>Birthday Photography</h3><p>Fun, candid moments from your special celebration.</p></article>
+<article class="service-card" data-service-gallery="editing" tabindex="0" role="button" aria-label="Open Video Editing gallery"><span class="service-no">04</span><div class="service-icon">▶</div><h3>Video Editing</h3><p>Beautifully edited films, highlights and event videos.</p></article>
+<article class="service-card" data-service-gallery="albums" tabindex="0" role="button" aria-label="Open Photo Albums gallery"><span class="service-no">05</span><div class="service-icon">▤</div><h3>Photo Albums</h3><p>Printed keepsakes to revisit your favourite memories.</p></article>
 </div>
 </section>
+
+<div class="service-gallery-modal" id="serviceGalleryModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="serviceGalleryTitle">
+  <div class="service-gallery-panel">
+    <div class="service-gallery-top">
+      <div><div class="service-gallery-kicker">AKRITI PHOTO STUDIOZ · SERVICE COLLECTION</div><h2 class="service-gallery-title" id="serviceGalleryTitle">Service Gallery</h2><p class="service-gallery-description" id="serviceGalleryDescription"></p></div>
+      <button class="service-gallery-close" id="serviceGalleryClose" type="button" aria-label="Close gallery">×</button>
+    </div>
+    <div class="service-gallery-grid" id="serviceGalleryGrid"></div>
+    <div class="service-gallery-empty" id="serviceGalleryEmpty" hidden><strong>Genuine photo collection is being prepared</strong>इस सेवा की वास्तविक तस्वीरें और उनके उपयोग-अधिकार जाँचकर ही यहाँ जोड़ी जाएँगी। इस Gallery में AI से बनी तस्वीरें नहीं लगाई जाएँगी।</div>
+    <div class="service-gallery-actions"><a id="serviceGalleryBook" href="#booking">Book this service</a><button id="serviceGalleryBack" type="button">Close gallery</button></div>
+  </div>
+</div>
 
 <section class="gallery-section section" id="gallery">
 <div class="section-heading">
@@ -529,6 +565,55 @@ document.addEventListener("DOMContentLoaded", function () {
     if (event.key === "ArrowRight") showPhoto(currentIndex + 1);
   });
 
+});
+</script>
+
+<!-- SERVICE GALLERY NAVIGATION -->
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  const modal=document.getElementById("serviceGalleryModal");
+  const title=document.getElementById("serviceGalleryTitle");
+  const description=document.getElementById("serviceGalleryDescription");
+  const grid=document.getElementById("serviceGalleryGrid");
+  const empty=document.getElementById("serviceGalleryEmpty");
+  const close=document.getElementById("serviceGalleryClose");
+  const back=document.getElementById("serviceGalleryBack");
+  const book=document.getElementById("serviceGalleryBook");
+  if(!modal||!title||!description||!grid||!empty||!close||!back||!book)return;
+  const collections={
+    wedding:{title:"Wedding Photography",description:"बिहार की पारंपरिक शादी, रस्में और परिवार के खास पलों की वास्तविक तस्वीरें।",photos:[
+      ["wedding1.jpg","Wedding photograph 1"],["wedding2.jpg","Wedding photograph 2"],["wedding3.jpg","Wedding photograph 3"],["wedding4.jpg","Wedding photograph 4"],["wedding5.jpg","Wedding photograph 5"],["wedding6.jpg","Wedding photograph 6"]
+    ]},
+    prewedding:{title:"Pre-Wedding",description:"गाँव और बिहार की स्थानीय जगहों पर कपल पोर्ट्रेट और प्री-वेडिंग कहानियाँ।",photos:[]},
+    birthday:{title:"Birthday Photography",description:"जन्मदिन, परिवार, बच्चों और गाँव के उत्सवों के खास पल।",photos:[]},
+    editing:{title:"Video Editing",description:"Wedding highlights, cinematic films और event-video editing के नमूने।",photos:[]},
+    albums:{title:"Photo Albums",description:"शादी और पारिवारिक अवसरों के प्रिंटेड एल्बम और डिजाइन के नमूने।",photos:[]}
+  };
+  let previousFocus=null;
+  function openGallery(key){
+    const item=collections[key];if(!item)return;
+    previousFocus=document.activeElement;
+    title.textContent=item.title;description.textContent=item.description;
+    grid.replaceChildren();empty.hidden=item.photos.length>0;
+    item.photos.forEach(photo=>{
+      const figure=document.createElement("figure");figure.className="service-gallery-photo";
+      const img=document.createElement("img");img.src=photo[0];img.alt=photo[1];img.loading="lazy";
+      const caption=document.createElement("span");caption.textContent=photo[1];
+      figure.append(img,caption);grid.append(figure);
+    });
+    book.href="#booking";
+    const serviceSelect=document.getElementById("serviceType");
+    if(serviceSelect){const match=Array.from(serviceSelect.options).find(option=>option.text.trim().toLowerCase()===item.title.toLowerCase()|| (key==="albums"&&option.text.trim().toLowerCase()==="photo album"));if(match)match.selected=true;}
+    modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";close.focus();
+  }
+  function closeGallery(){modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+  document.querySelectorAll("[data-service-gallery]").forEach(card=>{
+    card.addEventListener("click",()=>openGallery(card.dataset.serviceGallery));
+    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openGallery(card.dataset.serviceGallery);}});
+  });
+  close.addEventListener("click",closeGallery);back.addEventListener("click",closeGallery);
+  modal.addEventListener("click",event=>{if(event.target===modal)closeGallery();});
+  document.addEventListener("keydown",event=>{if(modal.classList.contains("active")&&event.key==="Escape")closeGallery();});
 });
 </script>
 
