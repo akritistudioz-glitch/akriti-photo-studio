@@ -132,16 +132,13 @@
 .service-gallery-title{margin:7px 0;color:#102b65;font:700 clamp(25px,4vw,38px) "Playfair Display",serif}
 .service-gallery-description{color:#69758a;font-size:14px;line-height:1.7;margin:0}
 .service-gallery-close{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;background:#102b65;color:#fff;font-size:26px;cursor:pointer}
-.service-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.service-gallery-photo{overflow:hidden;border-radius:10px;background:#eef1f6}
-.service-gallery-photo img{display:block;width:100%;height:220px;object-fit:cover}
-.service-gallery-photo span{display:block;padding:10px 12px;color:#102b65;font-size:12px;font-weight:700}
+.service-gallery-grid{display:block;max-width:850px;margin:0 auto}.service-gallery-photo{overflow:hidden;border-radius:10px;background:#eef1f6;margin:0}.service-gallery-photo img{display:block;width:100%;height:min(62vh,560px);object-fit:contain;background:#101827}.service-gallery-photo span{display:block;padding:12px;color:#102b65;font-size:13px;font-weight:700;text-align:center}.service-gallery-controls{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}.service-gallery-controls button{width:42px;height:42px;border:1px solid #d7b66c;border-radius:50%;background:#fff;color:#102b65;font-size:22px;cursor:pointer}.service-gallery-counter{color:#69758a;font:600 13px "DM Sans",sans-serif;min-width:70px;text-align:center}
 .service-gallery-empty{padding:34px 20px;border:1px dashed #cbd3e0;border-radius:12px;text-align:center;color:#69758a;line-height:1.8}
 .service-gallery-empty strong{display:block;color:#102b65;font:700 19px "Playfair Display",serif;margin-bottom:8px}
 .service-gallery-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .service-gallery-actions a{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:6px;background:#102b65;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
 .service-gallery-actions button{padding:12px 18px;border:1px solid #d7b66c;border-radius:6px;background:#fff;color:#102b65;font:700 12px "DM Sans",sans-serif;cursor:pointer}
-@media(max-width:650px){.service-gallery-modal{padding:10px}.service-gallery-panel{margin:12px auto;padding:18px}.service-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service-gallery-photo img{height:155px}.service-gallery-title{font-size:27px}}
+@media(max-width:650px){.service-gallery-modal{padding:10px}.service-gallery-panel{margin:12px auto;padding:18px}.service-gallery-photo img{height:52vh}.service-gallery-title{font-size:27px}}
 
 </style>
 </head>
@@ -262,6 +259,7 @@
       <button class="service-gallery-close" id="serviceGalleryClose" type="button" aria-label="Close gallery">×</button>
     </div>
     <div class="service-gallery-grid" id="serviceGalleryGrid"></div>
+    <div class="service-gallery-controls" id="serviceGalleryControls" hidden><button id="serviceGalleryPrev" type="button" aria-label="Previous photo">‹</button><span class="service-gallery-counter" id="serviceGalleryCounter" aria-live="polite">1 / 1</span><button id="serviceGalleryNext" type="button" aria-label="Next photo">›</button></div>
     <div class="service-gallery-empty" id="serviceGalleryEmpty" hidden><strong>Genuine photo collection is being prepared</strong>इस सेवा की वास्तविक तस्वीरें और उनके उपयोग-अधिकार जाँचकर ही यहाँ जोड़ी जाएँगी। इस Gallery में AI से बनी तस्वीरें नहीं लगाई जाएँगी।</div>
     <div class="service-gallery-actions"><a id="serviceGalleryBook" href="#booking">Book this service</a><button id="serviceGalleryBack" type="button">Close gallery</button></div>
   </div>
@@ -576,10 +574,14 @@ document.addEventListener("DOMContentLoaded",function(){
   const description=document.getElementById("serviceGalleryDescription");
   const grid=document.getElementById("serviceGalleryGrid");
   const empty=document.getElementById("serviceGalleryEmpty");
+  const controls=document.getElementById("serviceGalleryControls");
+  const counter=document.getElementById("serviceGalleryCounter");
+  const prev=document.getElementById("serviceGalleryPrev");
+  const next=document.getElementById("serviceGalleryNext");
   const close=document.getElementById("serviceGalleryClose");
   const back=document.getElementById("serviceGalleryBack");
   const book=document.getElementById("serviceGalleryBook");
-  if(!modal||!title||!description||!grid||!empty||!close||!back||!book)return;
+  if(!modal||!title||!description||!grid||!empty||!controls||!counter||!prev||!next||!close||!back||!book)return;
   const collections={
     wedding:{title:"Wedding Photography",description:"बिहार की पारंपरिक शादी, रस्में और परिवार के खास पलों की वास्तविक तस्वीरें।",photos:[
       ["wedding1.jpg","Wedding photograph 1"],["wedding2.jpg","Wedding photograph 2"],["wedding3.jpg","Wedding photograph 3"],["wedding4.jpg","Wedding photograph 4"],["wedding5.jpg","Wedding photograph 5"],["wedding6.jpg","Wedding photograph 6"]
@@ -589,31 +591,54 @@ document.addEventListener("DOMContentLoaded",function(){
     editing:{title:"Video Editing",description:"Wedding highlights, cinematic films और event-video editing के नमूने।",photos:[]},
     albums:{title:"Photo Albums",description:"शादी और पारिवारिक अवसरों के प्रिंटेड एल्बम और डिजाइन के नमूने।",photos:[]}
   };
-  let previousFocus=null;
+  let previousFocus=null,currentPhotos=[],currentIndex=0,rotationTimer=null;
+  function stopRotation(){if(rotationTimer){clearInterval(rotationTimer);rotationTimer=null;}}
+  function showPhoto(index){
+    if(!currentPhotos.length)return;
+    currentIndex=(index+currentPhotos.length)%currentPhotos.length;
+    grid.replaceChildren();
+    const photo=currentPhotos[currentIndex];
+    const figure=document.createElement("figure");figure.className="service-gallery-photo";
+    const img=document.createElement("img");img.src=photo[0];img.alt=photo[1];img.loading="eager";
+    const caption=document.createElement("span");caption.textContent=photo[1];
+    figure.append(img,caption);grid.append(figure);
+    counter.textContent=(currentIndex+1)+" / "+currentPhotos.length;
+  }
   function openGallery(key){
     const item=collections[key];if(!item)return;
-    previousFocus=document.activeElement;
+    stopRotation();previousFocus=document.activeElement;
     title.textContent=item.title;description.textContent=item.description;
-    grid.replaceChildren();empty.hidden=item.photos.length>0;
-    item.photos.forEach(photo=>{
-      const figure=document.createElement("figure");figure.className="service-gallery-photo";
-      const img=document.createElement("img");img.src=photo[0];img.alt=photo[1];img.loading="lazy";
-      const caption=document.createElement("span");caption.textContent=photo[1];
-      figure.append(img,caption);grid.append(figure);
-    });
+    currentPhotos=item.photos;currentIndex=0;
+    empty.hidden=currentPhotos.length>0;controls.hidden=currentPhotos.length<2;
+    grid.hidden=currentPhotos.length===0;grid.replaceChildren();
+    if(currentPhotos.length){
+      showPhoto(0);
+      if(currentPhotos.length>1)rotationTimer=setInterval(()=>showPhoto(currentIndex+1),3000);
+    }
     book.href="#booking";
     const serviceSelect=document.getElementById("serviceType");
-    if(serviceSelect){const match=Array.from(serviceSelect.options).find(option=>option.text.trim().toLowerCase()===item.title.toLowerCase()|| (key==="albums"&&option.text.trim().toLowerCase()==="photo album"));if(match)match.selected=true;}
+    if(serviceSelect){const match=Array.from(serviceSelect.options).find(option=>option.text.trim().toLowerCase()===item.title.toLowerCase()||(key==="albums"&&option.text.trim().toLowerCase()==="photo album"));if(match)match.selected=true;}
     modal.classList.add("active");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";close.focus();
   }
-  function closeGallery(){modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+  function closeGallery(){
+    stopRotation();modal.classList.remove("active");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+    if(previousFocus&&previousFocus.focus)previousFocus.focus();
+  }
   document.querySelectorAll("[data-service-gallery]").forEach(card=>{
     card.addEventListener("click",()=>openGallery(card.dataset.serviceGallery));
     card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openGallery(card.dataset.serviceGallery);}});
   });
+  prev.addEventListener("click",()=>showPhoto(currentIndex-1));
+  next.addEventListener("click",()=>showPhoto(currentIndex+1));
   close.addEventListener("click",closeGallery);back.addEventListener("click",closeGallery);
   modal.addEventListener("click",event=>{if(event.target===modal)closeGallery();});
-  document.addEventListener("keydown",event=>{if(modal.classList.contains("active")&&event.key==="Escape")closeGallery();});
+  document.addEventListener("keydown",event=>{
+    if(!modal.classList.contains("active"))return;
+    if(event.key==="Escape")closeGallery();
+    if(event.key==="ArrowLeft")showPhoto(currentIndex-1);
+    if(event.key==="ArrowRight")showPhoto(currentIndex+1);
+  });
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRotation();else if(modal.classList.contains("active")&&currentPhotos.length>1&&!rotationTimer)rotationTimer=setInterval(()=>showPhoto(currentIndex+1),3000);});
 });
 </script>
 
