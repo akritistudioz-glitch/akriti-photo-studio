@@ -12,14 +12,31 @@
 <div id="photoGrid" class="photo-grid"></div><div id="emptyNote" class="gallery-note" hidden><strong>Real photo collection is being prepared</strong>इस Gallery में केवल वास्तविक और उपयोग-अधिकार वाली तस्वीरें जोड़ी जाएँगी। AI से बनी तस्वीरें नहीं लगाई जाएँगी।</div>
 <div class="gallery-actions"><a id="bookNow" href="#">Book Now</a></div></main>
 <script>
-const photos=["wedding1.jpg","wedding2.jpg","wedding3.jpg","wedding4.jpg","wedding5.jpg","wedding6.jpg"];
 const grid=document.getElementById("photoGrid"),note=document.getElementById("emptyNote"),count=document.getElementById("photoCount");
-const service="Wedding Photography";
-function render(){grid.replaceChildren();if(!photos.length){note.hidden=false;count.textContent="0 verified photographs currently available";return;}
-note.hidden=true;count.textContent=photos.length+" verified photographs currently available";
-photos.forEach((src,i)=>{const f=document.createElement("figure");f.className="photo-tile";const im=document.createElement("img");im.src=src;im.alt="Wedding Photography"+" photograph "+(i+1);im.loading="lazy";const cap=document.createElement("figcaption");cap.textContent="Wedding Photography"+" · "+(i+1);f.append(im,cap);grid.append(f);});
+const service="Wedding Photography",keywords="indian,wedding,ceremony",slug="wedding";
+const total=100,intervalMs=250;
+const photoUrl=(index,turn=0)=>"https://loremflickr.com/640/480/"+keywords+"?lock="+(700000+index+turn*total);
+function render(){
+ grid.replaceChildren();note.hidden=true;
+ count.textContent="100 sample photographs · Auto-changing every 0.25 seconds";
+ const images=[];
+ for(let i=0;i<total;i++){
+  const f=document.createElement("figure");f.className="photo-tile";
+  const im=document.createElement("img");im.alt=service+" sample photograph "+(i+1);
+  im.loading=i<12?"eager":"lazy";im.decoding="async";im.src=photoUrl(i);
+  im.onerror=()=>{im.onerror=null;im.src="https://picsum.photos/seed/akriti-"+slug+"-"+i+"/640/480";};
+  const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
+  f.append(im,cap);grid.append(f);images.push(im);
+ }
+ let turn=0;
+ window.setInterval(()=>{
+  turn++;
+  images.forEach((im,i)=>{
+   im.style.opacity="0";
+   window.setTimeout(()=>{im.src=photoUrl(i,turn);im.style.opacity="1";},40);
+  });
+ },intervalMs);
 }
 render();
-if(photos.length>1){let offset=0;setInterval(()=>{offset=(offset+1)%photos.length;grid.querySelectorAll("img").forEach((img,i)=>{img.style.opacity="0";setTimeout(()=>{img.src=photos[(i+offset)%photos.length];img.style.opacity="1";},220);});},3500);}
-document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent(service);
+document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Wedding Photography");
 </script></body></html>
