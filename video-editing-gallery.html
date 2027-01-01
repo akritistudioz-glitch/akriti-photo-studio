@@ -16,7 +16,13 @@ const grid=document.getElementById("photoGrid"),note=document.getElementById("em
 const service="Video Editing";
 const total=10,intervalMs=5000;
 const sources=["https://fiverr-res.cloudinary.com/images/q_auto%2Cf_auto/gigs2/142563364/original/a82de7dff9c3cdb0df62bb4803b81c5ba413c811/edit-a-professional-wedding-highlight-film-for-you.jpg","https://storage.ghost.io/c/eb/7d/eb7d4c74-db89-4536-8fac-dd9ab04659f6/content/images/2026/07/inline1-11.jpg","https://www.motionedits.com/wp-content/uploads/2025/04/Wedding-Video-Editing-Techniques-We-Swear-by-in-2025.webp","https://images.wondershare.com/filmora/ai-prompt/wedding-video-caption-prompts/wedding-captions-prompts-4.png","https://assets.nichedirectories.nz/Articles/2282/znvx52cy.jpeg","https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800","https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=800","https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?w=800","https://images.unsplash.com/photo-1485846234645-a62644f84728?w=800","https://images.unsplash.com/photo-1536240478700-b869070f9279?w=800"];
-const fallbackSources=["https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1519225421980-888cb4b1b0da?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85"];
+const fallbackSources=["https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1519225421980-888cb4b1b0da?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85"];
+function setTileImage(im,tileIndex,sourceIndex){
+ const primary=sources[sourceIndex];
+ const fallback=fallbackSources[tileIndex];
+ im.onerror=()=>{im.onerror=null;im.src=fallback;};
+ im.src=primary;
+}
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
@@ -24,8 +30,8 @@ function render(){
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
-  im.loading="eager";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;im.src=fallbackSources[i];im.alt=service+" sample photo "+(i+1);};
+  im.loading="eager";im.decoding="async";
+  setTileImage(im,i,i);
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
@@ -34,6 +40,6 @@ render();
 let offset=0;
 window.setInterval(()=>{
  offset=(offset+1)%total;
- tiles.forEach((im,i)=>{im.src=sources[(i+offset)%total];});
+ tiles.forEach((im,i)=>{setTileImage(im,i,(i+offset)%total);});
 },intervalMs);
 document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Video Editing");</script></body></html>
