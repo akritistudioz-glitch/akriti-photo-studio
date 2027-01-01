@@ -16,7 +16,13 @@ const grid=document.getElementById("photoGrid"),note=document.getElementById("em
 const service="Birthday Photography";
 const total=10,intervalMs=5000;
 const sources=["https://files.idyllic.app/files/static/3885610?optimizer=image&width=640","https://www.wallpics.com/cdn/shop/articles/capture-every-special-moment-top-birthday-party-photography-tips_9bc1b9dd-49d9-4fe2-9b99-c56e618c88a1.png?v=1779453654","https://static.wixstatic.com/media/36c8e4_3db2055bf88c4fe08b6548e8d5b896fb~mv2.jpg/v1/fill/w_640%2Ch_426%2Cal_c%2Cq_80%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/36c8e4_3db2055bf88c4fe08b6548e8d5b896fb~mv2.jpg","https://images-pw.pixieset.com/site/BAxvyK/Z1z3JW/Groupphotomomentfilledwithhappyfacesandballoonclouds.CakeCuttingMomentsimpresiostudioBirthdayPhotography.-2a10a55f-1000.jpg","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800","https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800","https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?w=800","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800","https://images.unsplash.com/photo-1533294455009-a7f3c6a5e4e2?w=800"];
-const fallbackSources=["https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1519225421980-888cb4b1b0da?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85"];
+const fallbackSources=["https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1519225421980-888cb4b1b0da?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1507504031003-b417219a0uaa?auto=format&fit=crop&w=1000&q=85","https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85"];
+function setTileImage(im,tileIndex,sourceIndex){
+ const primary=sources[sourceIndex];
+ const fallback=fallbackSources[tileIndex];
+ im.onerror=()=>{im.onerror=null;im.src=fallback;};
+ im.src=primary;
+}
 const tiles=[];
 function render(){
  grid.replaceChildren();note.hidden=true;
@@ -24,8 +30,8 @@ function render(){
  for(let i=0;i<total;i++){
   const f=document.createElement("figure");f.className="photo-tile";
   const im=document.createElement("img");im.alt=service+" sample photo "+(i+1);
-  im.loading="eager";im.decoding="async";im.src=sources[i];
-  im.onerror=()=>{im.onerror=null;im.src=fallbackSources[i];im.alt=service+" sample photo "+(i+1);};
+  im.loading="eager";im.decoding="async";
+  setTileImage(im,i,i);
   const cap=document.createElement("figcaption");cap.textContent=service+" · "+(i+1);
   f.append(im,cap);grid.append(f);tiles.push(im);
  }
@@ -34,6 +40,6 @@ render();
 let offset=0;
 window.setInterval(()=>{
  offset=(offset+1)%total;
- tiles.forEach((im,i)=>{im.src=sources[(i+offset)%total];});
+ tiles.forEach((im,i)=>{setTileImage(im,i,(i+offset)%total);});
 },intervalMs);
 document.getElementById("bookNow").href="dashboard.html?section=bookingSection&service="+encodeURIComponent("Birthday Photography");</script></body></html>
